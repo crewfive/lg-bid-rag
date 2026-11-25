@@ -1,0 +1,253 @@
+from rag.paths import data_path
+from rag.evaluation_tools import weighted_rrf, provenance
+from rag.retrieval_config import default_manifest
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import chromadb
+from kiwipiepy import Kiwi
+from rank_bm25 import BM25Okapi
+
+from rag.common import (
+    EMBEDDING_MODEL,
+    RetrievalError,
+    build_predicate,
+    build_where,
+    chroma_path,
+    date_unverified,
+    from_exception,
+    make_embedding_client,
+    rrf,
+    validate_filters,
+)
+
+
+DEFAULT_MANIFEST = None
+
+
+@lru_cache(maxsize=1)
+def get_tokenizer():
+    # 같은 프로세스에서 Kiwi를 반복 생성하지 않습니다.
+    return Kiwi(num_workers=1)
+
+
+def tokenize(text):
+    return [
+        token.form.lower()
+        for token in get_tokenizer().tokenize(text)
+        if token.form.strip()
+        and token.tag.startswith(("N", "V", "M", "SL", "SN", "XR"))
+    ]
+
+
+def retrieve(
+    query,
+    filters,
+    top_k=5,
+    *,
+    method="hybrid",
+    pool_size=20,
+    manifest_path=DEFAULT_MANIFEST,
+    vector_weight=1.0, bm25_weight=1.0,
+    trace=None, _source="R3",
+):
+    """
+    R3 선례 검색.
+
+    method:
+        vector : 벡터 검색
+        bm25   : BM25 검색
+        hybrid : 벡터 + BM25를 공용 RRF로 결합
+
+    반환:
+        [{"id": ..., "text": ..., "score": ..., "metadata": ...}]
+
+    정상 검색 0건은 [].
+    실행 실패는 RetrievalError.
+    내부 재시도 없음.
+    """
+    try:
+        if _source not in {"R2", "R3"}: raise ValueError("invalid source")
+        validate_filters(filters, source=_source)
+        if manifest_path is None:
+            manifest_path = default_manifest(_source)
+        weighted_rrf([[], []], (vector_weight, bm25_weight))
+
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("query는 비어 있지 않은 문자열이어야 합니다.")
+        if type(top_k) is not int or top_k < 1:
+            raise ValueError("top_k는 1 이상의 정수여야 합니다.")
+        if type(pool_size) is not int or pool_size < top_k:
+            raise ValueError("pool_size는 top_k 이상의 정수여야 합니다.")
+        if method not in {"vector", "bm25", "hybrid", "hybrid_weighted", "title_overlap"}:
+            raise ValueError("method는 vector, bm25, hybrid, hybrid_weighted, title_overlap 중 하나입니다.")
+
+        config = json.loads(
+            Path(manifest_path).read_text(encoding="utf-8")
+        )
+        if config["embedding_model"] != EMBEDDING_MODEL:
+            raise ValueError("색인 모델과 현재 공용 임베딩 모델이 다릅니다.")
+
+        storage_path = Path(chroma_path(_source))
+        indexed_path = Path(config["chroma_path"])
+        if storage_path.resolve() != indexed_path.resolve():
+            if not __import__("os").environ.get("RAG_CHROMA_PATH"):
+                raise ValueError("Chroma 경로 변경 시 RAG_CHROMA_PATH를 명시하세요.")
+
+        db = chromadb.PersistentClient(path=str(storage_path))
+        collection = db.get_collection(
+            name=config["collection_name"],
+            embedding_function=None,
+        )
+
+        if collection.count() != config["document_count"]:
+            raise ValueError("manifest와 색인 문서 수 불일치")
+
+        where = build_where(filters, source=_source)
+        keep = build_predicate(filters, source=_source)
+
+        stored = collection.get(
+            include=["documents", "metadatas"]
+        )
+        candidates = [
+            {"id": doc_id, "text": text, "metadata": meta}
+            for doc_id, text, meta in zip(
+                stored["ids"],
+                stored["documents"],
+                stored["metadatas"],
+            )
+            if keep(meta)
+        ]
+        candidates.sort(key=lambda doc: doc["id"])
+        by_id = {doc["id"]: doc for doc in candidates}
+
+        # 두 검색이 같은 후보를 사용하는지 확인합니다.
+        chroma_ids = set(
+            collection.get(where=where, include=[])["ids"]
+        )
+        if chroma_ids != set(by_id):
+            raise RuntimeError("벡터와 BM25의 필터 후보가 다릅니다.")
+
+        if trace is not None:
+            trace.update(indexed_ids=stored["ids"], candidate_ids=list(by_id), collection_name=config["collection_name"], embedding_model=config["embedding_model"], embedding_tokens=0)
+        if not candidates:
+            return []
+
+        limit = min(pool_size, len(candidates))
+        vector_ids = []
+        bm25_ids = []
+        vector_scores = {}
+        bm25_scores = {}
+
+        if method in {"vector", "hybrid", "hybrid_weighted"}:
+            client = make_embedding_client()
+            response = client.embeddings.create(
+                model=config["embedding_model"],
+                input=[query],
+            )
+            embedding = response.data[0].embedding
+            if trace is not None:
+                trace["embedding_tokens"] = response.usage.total_tokens
+
+            result = collection.query(
+                query_embeddings=[embedding],
+                n_results=limit,
+                where=where,
+                include=["distances"],
+            )
+            vector_ids = result["ids"][0]
+
+            # 모든 반환 score는 클수록 높은 순위가 되도록 합니다.
+            # 음수 거리이며, 확률이나 RRF 점수와 같은 척도는 아닙니다.
+            vector_scores = {
+                doc_id: -float(distance)
+                for doc_id, distance in zip(
+                    vector_ids, result["distances"][0]
+                )
+            }
+
+            if not set(vector_ids).issubset(by_id):
+                raise RuntimeError("벡터 검색에 필터 위반 결과가 있습니다.")
+
+        if method in {"bm25", "hybrid", "hybrid_weighted", "title_overlap"}:
+            corpus = [tokenize(doc["metadata"].get("title", "") if method == "title_overlap" else doc["text"]) for doc in candidates]
+            query_tokens = tokenize(query)
+
+            if any(corpus) and query_tokens:
+                scores = ([len(set(tokens) & set(query_tokens)) for tokens in corpus] if method == "title_overlap" else BM25Okapi(corpus).get_scores(query_tokens))
+                query_terms = set(query_tokens)
+
+                matched = [
+                    i for i, tokens in enumerate(corpus)
+                    if query_terms.intersection(tokens)
+                ]
+                matched.sort(
+                    key=lambda i: (
+                        -float(scores[i]),
+                        candidates[i]["id"],
+                    )
+                )
+
+                bm25_ids = [
+                    candidates[i]["id"] for i in matched[:limit]
+                ]
+                bm25_scores = {
+                    candidates[i]["id"]: float(scores[i])
+                    for i in matched
+                }
+
+        if trace is not None:
+            trace.update(vector_ids=vector_ids, bm25_ids=bm25_ids)
+
+        if method == "hybrid_weighted":
+            ranked = weighted_rrf([vector_ids, bm25_ids], (vector_weight, bm25_weight))
+            score_type = "weighted_rrf_experiment"
+        elif method == "hybrid":
+            ranked = rrf([vector_ids, bm25_ids])
+            score_type = "rrf"
+        elif method == "vector":
+            ranked = [
+                (doc_id, vector_scores[doc_id])
+                for doc_id in vector_ids
+            ]
+            score_type = "negative_distance"
+        else:
+            ranked = [
+                (doc_id, bm25_scores[doc_id])
+                for doc_id in bm25_ids
+            ]
+            score_type = "title_overlap_count" if method == "title_overlap" else "bm25"
+
+        results = []
+        for doc_id, score in ranked[:top_k]:
+            doc = by_id[doc_id]
+            metadata = dict(doc["metadata"])
+            metadata["retrieval_method"] = method
+            metadata["score_type"] = score_type
+            display_source = provenance(metadata)
+            metadata["bid_ord_status"] = display_source["bid_ord_status"]
+            if not (metadata.get("evidence_file") or metadata.get("source_file")) and display_source["file"]:
+                metadata["source_file"] = display_source["file"]
+                metadata["source_file_basis"] = "ordinal_source_file: 공고목록·첨부파일 연결 확인"
+
+            if filters["mode"] == "OPERATION":
+                unverified = date_unverified(metadata)
+                metadata["date_unverified"] = unverified
+                metadata["date_notice"] = (
+                    "날짜 미확인" if unverified else ""
+                )
+
+            results.append({
+                "id": doc_id,
+                "text": doc["text"],
+                "score": float(score),
+                "metadata": metadata,
+            })
+
+        return results
+
+    except RetrievalError:
+        raise
+    except Exception as exc:
+        raise from_exception(exc, source=_source) from exc

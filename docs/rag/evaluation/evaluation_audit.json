@@ -1,0 +1,89 @@
+{
+  "R2": {
+    "legacy_title": {
+      "matched_links": 3,
+      "ordinal_value_hits": 3,
+      "total_links": 7,
+      "diagnosis": {
+        "필터 통과·반환 범위 밖": 4,
+        "상위 5건 회수": 3
+      }
+    },
+    "vector": {
+      "matched_links": 7,
+      "ordinal_value_hits": 7,
+      "total_links": 7,
+      "diagnosis": {
+        "상위 5건 회수": 7
+      }
+    },
+    "bm25": {
+      "matched_links": 6,
+      "ordinal_value_hits": 6,
+      "total_links": 7,
+      "diagnosis": {
+        "상위 5건 회수": 6,
+        "후순위 회수": 1
+      }
+    },
+    "hybrid": {
+      "matched_links": 7,
+      "ordinal_value_hits": 7,
+      "total_links": 7,
+      "diagnosis": {
+        "상위 5건 회수": 7
+      }
+    },
+    "hybrid_weighted": {
+      "matched_links": 6,
+      "ordinal_value_hits": 6,
+      "total_links": 7,
+      "diagnosis": {
+        "상위 5건 회수": 6,
+        "후순위 회수": 1
+      }
+    }
+  },
+  "R3": {
+    "vector": {
+      "matched_links": 6,
+      "ordinal_value_hits": 6,
+      "total_links": 16,
+      "diagnosis": {
+        "상위 5건 회수": 6,
+        "후순위 회수": 7,
+        "필터 통과·반환 범위 밖": 3
+      }
+    },
+    "bm25": {
+      "matched_links": 7,
+      "ordinal_value_hits": 7,
+      "total_links": 16,
+      "diagnosis": {
+        "상위 5건 회수": 7,
+        "후순위 회수": 6,
+        "필터 통과·반환 범위 밖": 3
+      }
+    },
+    "hybrid": {
+      "matched_links": 7,
+      "ordinal_value_hits": 7,
+      "total_links": 16,
+      "diagnosis": {
+        "상위 5건 회수": 7,
+        "후순위 회수": 6,
+        "필터 통과·반환 범위 밖": 3
+      }
+    },
+    "hybrid_weighted": {
+      "matched_links": 7,
+      "ordinal_value_hits": 7,
+      "total_links": 16,
+      "diagnosis": {
+        "상위 5건 회수": 7,
+        "후순위 회수": 6,
+        "필터 통과·반환 범위 밖": 3
+      }
+    }
+  }
+}

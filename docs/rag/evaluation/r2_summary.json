@@ -1,0 +1,65 @@
+{
+  "evaluation_type": "개발용 평가; 최종 Agent 판정 미평가",
+  "hashes": {
+    "queries": "184ce45b2cfc16536a53ad5591f78f7b6d15871034a8fe628f84b54efcb764e7",
+    "gold": "51adf71c7724f5292c94db88f0c92faea360cbc0017ed54ea8a9b124101bfede",
+    "documents": "df80534b36179b9aea4464424c8114c27983e37057775753c819175d776c0513",
+    "manifest": "fa4e8f3658aac59ffc5d98f69b709962cb5d5752ea6a7314f9326463e52a41e8"
+  },
+  "pool_size": 20,
+  "top_k": 5,
+  "vector_weight": 1.0,
+  "bm25_weight": 2.0,
+  "methods": {
+    "legacy_title": {
+      "errors": 0,
+      "matched_links": 3,
+      "total_links": 7,
+      "micro_recall_at_5": 0.42857142857142855,
+      "macro_recall_at_5": 0.42857142857142855,
+      "ordinal_value_hits": 3,
+      "elapsed_seconds": 0.0011032999996132276,
+      "embedding_tokens": 0
+    },
+    "vector": {
+      "errors": 0,
+      "matched_links": 7,
+      "total_links": 7,
+      "micro_recall_at_5": 1.0,
+      "macro_recall_at_5": 1.0,
+      "ordinal_value_hits": 7,
+      "elapsed_seconds": 2.1912501000010707,
+      "embedding_tokens": 1318
+    },
+    "bm25": {
+      "errors": 0,
+      "matched_links": 6,
+      "total_links": 7,
+      "micro_recall_at_5": 0.8571428571428571,
+      "macro_recall_at_5": 0.8571428571428571,
+      "ordinal_value_hits": 6,
+      "elapsed_seconds": 1.428982399999768,
+      "embedding_tokens": 0
+    },
+    "hybrid": {
+      "errors": 0,
+      "matched_links": 7,
+      "total_links": 7,
+      "micro_recall_at_5": 1.0,
+      "macro_recall_at_5": 1.0,
+      "ordinal_value_hits": 7,
+      "elapsed_seconds": 1.4559421000003567,
+      "embedding_tokens": 1318
+    },
+    "hybrid_weighted": {
+      "errors": 0,
+      "matched_links": 6,
+      "total_links": 7,
+      "micro_recall_at_5": 0.8571428571428571,
+      "macro_recall_at_5": 0.8571428571428571,
+      "ordinal_value_hits": 6,
+      "elapsed_seconds": 1.9112530999996125,
+      "embedding_tokens": 1318
+    }
+  }
+}

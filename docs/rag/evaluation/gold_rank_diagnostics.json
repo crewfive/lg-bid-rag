@@ -1,0 +1,893 @@
+[
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01377439:000",
+    "link_id": "R2-001",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01503129:000",
+    "link_id": "R2-002",
+    "candidate_bid_no": "R25BK00727391",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01325836:000",
+    "link_id": "R2-003",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01300553:000",
+    "link_id": "R2-004",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01547755:000",
+    "link_id": "R2-005",
+    "candidate_bid_no": "R26BK01422662",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01544932:000",
+    "link_id": "R2-006",
+    "candidate_bid_no": "R25BK00887553",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R2",
+    "method": "legacy_title",
+    "query_id": "R2Q:R26BK01547046:000",
+    "link_id": "R2-007",
+    "candidate_bid_no": "R26BK01439676",
+    "rank": 5,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01377439:000",
+    "link_id": "R2-001",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 4,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01503129:000",
+    "link_id": "R2-002",
+    "candidate_bid_no": "R25BK00727391",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01325836:000",
+    "link_id": "R2-003",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01300553:000",
+    "link_id": "R2-004",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01547755:000",
+    "link_id": "R2-005",
+    "candidate_bid_no": "R26BK01422662",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01544932:000",
+    "link_id": "R2-006",
+    "candidate_bid_no": "R25BK00887553",
+    "rank": 5,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "vector",
+    "query_id": "R2Q:R26BK01547046:000",
+    "link_id": "R2-007",
+    "candidate_bid_no": "R26BK01439676",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01377439:000",
+    "link_id": "R2-001",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01503129:000",
+    "link_id": "R2-002",
+    "candidate_bid_no": "R25BK00727391",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01325836:000",
+    "link_id": "R2-003",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01300553:000",
+    "link_id": "R2-004",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01547755:000",
+    "link_id": "R2-005",
+    "candidate_bid_no": "R26BK01422662",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01544932:000",
+    "link_id": "R2-006",
+    "candidate_bid_no": "R25BK00887553",
+    "rank": 6,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R2",
+    "method": "bm25",
+    "query_id": "R2Q:R26BK01547046:000",
+    "link_id": "R2-007",
+    "candidate_bid_no": "R26BK01439676",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01377439:000",
+    "link_id": "R2-001",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01503129:000",
+    "link_id": "R2-002",
+    "candidate_bid_no": "R25BK00727391",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01325836:000",
+    "link_id": "R2-003",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01300553:000",
+    "link_id": "R2-004",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01547755:000",
+    "link_id": "R2-005",
+    "candidate_bid_no": "R26BK01422662",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01544932:000",
+    "link_id": "R2-006",
+    "candidate_bid_no": "R25BK00887553",
+    "rank": 5,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid",
+    "query_id": "R2Q:R26BK01547046:000",
+    "link_id": "R2-007",
+    "candidate_bid_no": "R26BK01439676",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01377439:000",
+    "link_id": "R2-001",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01503129:000",
+    "link_id": "R2-002",
+    "candidate_bid_no": "R25BK00727391",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01325836:000",
+    "link_id": "R2-003",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01300553:000",
+    "link_id": "R2-004",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01547755:000",
+    "link_id": "R2-005",
+    "candidate_bid_no": "R26BK01422662",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01544932:000",
+    "link_id": "R2-006",
+    "candidate_bid_no": "R25BK00887553",
+    "rank": 6,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R2",
+    "method": "hybrid_weighted",
+    "query_id": "R2Q:R26BK01547046:000",
+    "link_id": "R2-007",
+    "candidate_bid_no": "R26BK01439676",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R25BK00599984:000",
+    "link_id": "R3-011",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01259560:000",
+    "link_id": "R3-001",
+    "candidate_bid_no": "R25BK00734441",
+    "rank": 5,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01265640:000",
+    "link_id": "R3-014",
+    "candidate_bid_no": "R25BK00690290",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01266001:000",
+    "link_id": "R3-002",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01277333:000",
+    "link_id": "R3-015",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 12,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01284664:000",
+    "link_id": "R3-003",
+    "candidate_bid_no": "R25BK00599984",
+    "rank": 7,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01357934:000",
+    "link_id": "R3-004",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 7,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01407824:000",
+    "link_id": "R3-005",
+    "candidate_bid_no": "R25BK00648759",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01439676:000",
+    "link_id": "R3-016",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 4,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01454082:000",
+    "link_id": "R3-006",
+    "candidate_bid_no": "R25BK00878783",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01493479:000",
+    "link_id": "R3-007",
+    "candidate_bid_no": "R26BK01313224",
+    "rank": 19,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-012",
+    "candidate_bid_no": "R26BK01266001",
+    "rank": 8,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-013",
+    "candidate_bid_no": "R25BK00699458",
+    "rank": 6,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01545165:000",
+    "link_id": "R3-009",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 13,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01547046:000",
+    "link_id": "R3-008",
+    "candidate_bid_no": "R26BK01259560",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "vector",
+    "query_id": "R3Q:R26BK01648665:000",
+    "link_id": "R3-010",
+    "candidate_bid_no": "R26BK01443600",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R25BK00599984:000",
+    "link_id": "R3-011",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01259560:000",
+    "link_id": "R3-001",
+    "candidate_bid_no": "R25BK00734441",
+    "rank": 3,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01265640:000",
+    "link_id": "R3-014",
+    "candidate_bid_no": "R25BK00690290",
+    "rank": 5,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01266001:000",
+    "link_id": "R3-002",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01277333:000",
+    "link_id": "R3-015",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 14,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01284664:000",
+    "link_id": "R3-003",
+    "candidate_bid_no": "R25BK00599984",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01357934:000",
+    "link_id": "R3-004",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 16,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01407824:000",
+    "link_id": "R3-005",
+    "candidate_bid_no": "R25BK00648759",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01439676:000",
+    "link_id": "R3-016",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 3,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01454082:000",
+    "link_id": "R3-006",
+    "candidate_bid_no": "R25BK00878783",
+    "rank": 4,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01493479:000",
+    "link_id": "R3-007",
+    "candidate_bid_no": "R26BK01313224",
+    "rank": 8,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-012",
+    "candidate_bid_no": "R26BK01266001",
+    "rank": 7,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-013",
+    "candidate_bid_no": "R25BK00699458",
+    "rank": 8,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01545165:000",
+    "link_id": "R3-009",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01547046:000",
+    "link_id": "R3-008",
+    "candidate_bid_no": "R26BK01259560",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "bm25",
+    "query_id": "R3Q:R26BK01648665:000",
+    "link_id": "R3-010",
+    "candidate_bid_no": "R26BK01443600",
+    "rank": 17,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R25BK00599984:000",
+    "link_id": "R3-011",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01259560:000",
+    "link_id": "R3-001",
+    "candidate_bid_no": "R25BK00734441",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01265640:000",
+    "link_id": "R3-014",
+    "candidate_bid_no": "R25BK00690290",
+    "rank": 3,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01266001:000",
+    "link_id": "R3-002",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01277333:000",
+    "link_id": "R3-015",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 14,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01284664:000",
+    "link_id": "R3-003",
+    "candidate_bid_no": "R25BK00599984",
+    "rank": 3,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01357934:000",
+    "link_id": "R3-004",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 11,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01407824:000",
+    "link_id": "R3-005",
+    "candidate_bid_no": "R25BK00648759",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01439676:000",
+    "link_id": "R3-016",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 3,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01454082:000",
+    "link_id": "R3-006",
+    "candidate_bid_no": "R25BK00878783",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01493479:000",
+    "link_id": "R3-007",
+    "candidate_bid_no": "R26BK01313224",
+    "rank": 13,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-012",
+    "candidate_bid_no": "R26BK01266001",
+    "rank": 8,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-013",
+    "candidate_bid_no": "R25BK00699458",
+    "rank": 6,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01545165:000",
+    "link_id": "R3-009",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 18,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01547046:000",
+    "link_id": "R3-008",
+    "candidate_bid_no": "R26BK01259560",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid",
+    "query_id": "R3Q:R26BK01648665:000",
+    "link_id": "R3-010",
+    "candidate_bid_no": "R26BK01443600",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R25BK00599984:000",
+    "link_id": "R3-011",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01259560:000",
+    "link_id": "R3-001",
+    "candidate_bid_no": "R25BK00734441",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01265640:000",
+    "link_id": "R3-014",
+    "candidate_bid_no": "R25BK00690290",
+    "rank": 4,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01266001:000",
+    "link_id": "R3-002",
+    "candidate_bid_no": "R25BK00587559",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01277333:000",
+    "link_id": "R3-015",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": 14,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01284664:000",
+    "link_id": "R3-003",
+    "candidate_bid_no": "R25BK00599984",
+    "rank": 1,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01357934:000",
+    "link_id": "R3-004",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 13,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01407824:000",
+    "link_id": "R3-005",
+    "candidate_bid_no": "R25BK00648759",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01439676:000",
+    "link_id": "R3-016",
+    "candidate_bid_no": "R25BK00741336",
+    "rank": 2,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01454082:000",
+    "link_id": "R3-006",
+    "candidate_bid_no": "R25BK00878783",
+    "rank": 3,
+    "reason": "상위 5건 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01493479:000",
+    "link_id": "R3-007",
+    "candidate_bid_no": "R26BK01313224",
+    "rank": 9,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-012",
+    "candidate_bid_no": "R26BK01266001",
+    "rank": 7,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01503970:000",
+    "link_id": "R3-013",
+    "candidate_bid_no": "R25BK00699458",
+    "rank": 6,
+    "reason": "후순위 회수"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01545165:000",
+    "link_id": "R3-009",
+    "candidate_bid_no": "R25BK00621847",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01547046:000",
+    "link_id": "R3-008",
+    "candidate_bid_no": "R26BK01259560",
+    "rank": null,
+    "reason": "필터 통과·반환 범위 밖"
+  },
+  {
+    "source": "R3",
+    "method": "hybrid_weighted",
+    "query_id": "R3Q:R26BK01648665:000",
+    "link_id": "R3-010",
+    "candidate_bid_no": "R26BK01443600",
+    "rank": 19,
+    "reason": "후순위 회수"
+  }
+]
