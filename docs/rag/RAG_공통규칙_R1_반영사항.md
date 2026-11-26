@@ -323,6 +323,42 @@ R1은 **판정할 조건마다 질의를 따로** 날립니다. 질의 하나가
 - "중소기업·소상공인 확인서를 소지한 자" 형식은 원래대로 표시어로 잡지 않고 근거 검증 Agent가 판단합니다.
 - "중견" 제외는 위 1건으로 확인했습니다. 부정형 제외("(으)로 제한" 뒤 "하지 않·되지 않·없음")는 해당 문장이 데이터에 없어 확인하지 못했습니다. 구현할 때 테스트 문장으로 확인합니다.
 
+### 3-12. 그래프 연동 계약 (2026-11-26, 수현 님 설계 공유본 "맞출 사항 1" 답변)
+
+LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치(`rag/r1/`)는 원본 코드를 어디에 둘지 정해진 뒤 확정합니다. 함수 모양과 State 필드는 위치와 상관없이 이대로 맞춥니다.
+
+**R1이 제공하는 함수**
+
+| 함수 | 쓰는 노드 | 입력 → 출력 | 0건 / 실패 |
+|---|---|---|---|
+| `index_notice(bid_no, bid_ord, docs)` | 1. 첨부 문서 파싱 직후 | 파싱된 문서 목록 → 색인 결과(청크 수 등). 같은 (bid_no, bid_ord, file_id)는 다시 임베딩하지 않음 | 실패 시 `RetrievalError` |
+| `qualification_evidence(bid_no, bid_ord, filters)` | 2. R1 자격 근거 검색 | → 원본 `find_qualification_pages`와 같은 `[{file_id, file_name, kind, page, text}]` 목록. 각 항목에 `section_path`, 걸린 질의(`query_ids`)를 더함 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+| `rfp_context(bid_no, bid_ord, filters)` | 5. RFP 분석 | → 원본 `documents_text`와 같은 문자열. 문서 전체가 40,000자 이하면 전부, 넘으면 칸별 질의 결과로 40,000자까지 채움 | 실패는 `RetrievalError` |
+| `search_documents(query, bid_no, bid_ord, filters, top_k=3)` | Agent의 문서 검색 도구 | → 원본 도구와 같은 쪽 목록 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+
+- R1 함수는 **재시도하지 않습니다.** 재시도는 노드가 `retryable=True`일 때 1회 합니다(공통 규칙).
+- **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
+- `filters`는 그래프가 State에서 만든 공통 세 값(`mode`, `target_posted_at`, `target_business_group_id`)을 그대로 넘깁니다. `bid_no`·`bid_ord`는 R1이 범위 조건으로 씁니다.
+- **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. `mode`는 평가 모드에서 제안요청정보 파일 중 등록일시가 분석 차수 게시일 이후인 것을 색인에서 빼는 데 씁니다.
+
+**State에 남길 R1 정보** (자격 근거와 RFP 입력을 따로 기록)
+
+```
+r1 = {
+  "qualification": {"status", "retry_count", "error", "fallback_used", "evidence"},
+  "rfp":           {"status", "retry_count", "error", "fallback_used"},
+}
+```
+
+| 필드 | 값 |
+|---|---|
+| `status` | `"ok"`(결과 있음) / `"empty"`(정상 0건) / `"fallback"`(최종 실패 후 원본 방식으로 대체) / `"skipped"`(입력 문서 없음 등으로 부르지 않음) |
+| `retry_count` | 0 또는 1. 근거 검증 재작업 횟수와 따로 셈 |
+| `error` | 마지막 실패의 `RetrievalError.to_state()` 결과(없으면 `None`) |
+| `fallback_used` | 원본 방식으로 대체했으면 `True` |
+| `evidence` | 판정에 넘긴 근거의 `{file_id, page, section_path, query_ids}` 목록. 화면에서 어느 조항을 왜 넣었는지 보여 줄 때 씀 |
+
+
 ---
 
 ## 4. 담당별로 영향 있는 부분
