@@ -1,0 +1,668 @@
+[
+  {
+    "bid_no": "R25BK00900001",
+    "name": "2025년 해양수산과학기술진흥원 정보시스템 통합 유지관리",
+    "org": "해양수산과학기술진흥원",
+    "posted_at": "2025-09-30",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "에스케이"
+      },
+      {
+        "rank": 2,
+        "name": "대우정보시스템"
+      }
+    ],
+    "winner": "에스케이",
+    "amount": 1750000000
+  },
+  {
+    "bid_no": "R25BK00900002",
+    "name": "2025년 기상청 날씨누리 유지관리",
+    "org": "기상청",
+    "posted_at": "2025-12-01",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "쌍용정보통신"
+      },
+      {
+        "rank": 2,
+        "name": "케이티"
+      }
+    ],
+    "winner": "쌍용정보통신",
+    "amount": 900000000
+  },
+  {
+    "bid_no": "R25BK01190487",
+    "name": "2026년 사법업무전산화시스템 운영 및 유지관리 사업",
+    "org": "대법원",
+    "posted_at": "2025-12-08",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 21122000000
+  },
+  {
+    "bid_no": "R26BK01259560",
+    "name": "전송형 전자영장 집행시스템 구축사업",
+    "org": "법무부",
+    "posted_at": "2026-01-06",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 19163000000
+  },
+  {
+    "bid_no": "R26BK01262966",
+    "name": "차세대 119통합시스템 구축 ISMP 수립",
+    "org": "소방청",
+    "posted_at": "2026-01-08",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "케이티"
+      },
+      {
+        "rank": 2,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "케이티",
+    "amount": 1404000000
+  },
+  {
+    "bid_no": "R26BK01265640",
+    "name": "2026년 사법업무전산화시스템 운영 및 유지관리 사업",
+    "org": "대법원",
+    "posted_at": "2026-01-09",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 21122000000
+  },
+  {
+    "bid_no": "R26BK01100001",
+    "name": "한국특허정보원 특허정보 검색서비스 유지관리",
+    "org": "한국특허정보원",
+    "posted_at": "2026-01-15",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "윕스"
+      },
+      {
+        "rank": 2,
+        "name": "케이티"
+      },
+      {
+        "rank": 3,
+        "name": "삼성에스디에스"
+      }
+    ],
+    "winner": "윕스",
+    "amount": 1200000000
+  },
+  {
+    "bid_no": "R26BK01284664",
+    "name": "2026년 예보시스템 개선",
+    "org": "기상청",
+    "posted_at": "2026-01-20",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 2670000000
+  },
+  {
+    "bid_no": "R26BK01293881",
+    "name": "2026년 사법업무전산화시스템 운영 및 유지관리 사업",
+    "org": "대법원",
+    "posted_at": "2026-01-26",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 21122000000
+  },
+  {
+    "bid_no": "R26BK01302656",
+    "name": "국가전략비축자원 지능형 공급망관리 시스템 구축 ISP",
+    "org": "조달청",
+    "posted_at": "2026-01-29",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 633000000
+  },
+  {
+    "bid_no": "R26BK01100002",
+    "name": "○○시 스마트시티 통합플랫폼 구축",
+    "org": "○○시",
+    "posted_at": "2026-02-02",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "케이티"
+      },
+      {
+        "rank": 2,
+        "name": "엘지유플러스"
+      }
+    ],
+    "winner": "케이티",
+    "amount": 3000000000
+  },
+  {
+    "bid_no": "R26BK01312746",
+    "name": "전송형 전자영장 집행시스템 구축사업",
+    "org": "법무부",
+    "posted_at": "2026-02-03",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 19163000000
+  },
+  {
+    "bid_no": "R26BK01313224",
+    "name": "2026년 전자소송 등 전자지불대행서비스",
+    "org": "대법원",
+    "posted_at": "2026-02-04",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 8088000000
+  },
+  {
+    "bid_no": "R26BK01324568",
+    "name": "토큰증권 플랫폼 운영 구축 사업 SI 용역",
+    "org": "한국예탁결제원",
+    "posted_at": "2026-02-09",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 8658000000
+  },
+  {
+    "bid_no": "R26BK01352627",
+    "name": "국가전략비축자원 지능형 공급망관리 시스템 구축 ISP",
+    "org": "조달청",
+    "posted_at": "2026-02-24",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "에스케이"
+      },
+      {
+        "rank": 2,
+        "name": "웨어비즈"
+      }
+    ],
+    "winner": "에스케이",
+    "amount": 633000000
+  },
+  {
+    "bid_no": "R26BK01353779",
+    "name": "2026년 예보시스템 개선",
+    "org": "기상청",
+    "posted_at": "2026-02-24",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 2670000000
+  },
+  {
+    "bid_no": "R26BK01345970",
+    "name": "전송형 전자영장 집행시스템 구축사업",
+    "org": "법무부",
+    "posted_at": "2026-02-25",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 19163000000
+  },
+  {
+    "bid_no": "R26BK01357934",
+    "name": "방위사업 관리 등을 위한 생성형 AI 서비스 ISP",
+    "org": "방위사업청",
+    "posted_at": "2026-03-04",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "삼성에스디에스"
+      },
+      {
+        "rank": 2,
+        "name": "케이티"
+      },
+      {
+        "rank": 3,
+        "name": "데이타트렌드"
+      }
+    ],
+    "winner": "삼성에스디에스",
+    "amount": 395000000
+  },
+  {
+    "bid_no": "R26BK01374622",
+    "name": "토큰증권 플랫폼 운영 구축 사업 SI 용역",
+    "org": "한국예탁결제원",
+    "posted_at": "2026-03-06",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 8658000000
+  },
+  {
+    "bid_no": "R26BK01404313",
+    "name": "2026년 예보시스템 개선",
+    "org": "기상청",
+    "posted_at": "2026-03-18",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 2670000000
+  },
+  {
+    "bid_no": "R26BK01406050",
+    "name": "2026년 전자소송 등 전자지불대행서비스",
+    "org": "대법원",
+    "posted_at": "2026-03-19",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 8088000000
+  },
+  {
+    "bid_no": "R26BK01407824",
+    "name": "2026년 해양산업 AI 전환 및 기술 실증·확산 지원 용역",
+    "org": "한국해양진흥공사",
+    "posted_at": "2026-03-24",
+    "contract": "경쟁",
+    "outcome": "미확인",
+    "bidders": [],
+    "winner": null,
+    "amount": 2500000000
+  },
+  {
+    "bid_no": "R26BK01425776",
+    "name": "2026년 지능형 업무관리 플랫폼 구축사업",
+    "org": "행정안전부",
+    "posted_at": "2026-03-31",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 18404000000
+  },
+  {
+    "bid_no": "R26BK01437052",
+    "name": "토큰증권 플랫폼 운영 구축 사업 SI 용역",
+    "org": "한국예탁결제원",
+    "posted_at": "2026-04-02",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "삼성에스디에스"
+      }
+    ],
+    "winner": "삼성에스디에스",
+    "amount": 8658000000
+  },
+  {
+    "bid_no": "R26BK01439676",
+    "name": "KAC AI 중장기 마스터플랜(ISMP) 수립",
+    "org": "한국공항공사",
+    "posted_at": "2026-04-02",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      },
+      {
+        "rank": 2,
+        "name": "한국아이비엠"
+      },
+      {
+        "rank": 3,
+        "name": "이와이컨설팅 유한책임회사"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 2970000000
+  },
+  {
+    "bid_no": "R26BK01441309",
+    "name": "2026년 예보시스템 개선",
+    "org": "기상청",
+    "posted_at": "2026-04-03",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 2670000000
+  },
+  {
+    "bid_no": "R26BK01443120",
+    "name": "특허심사 효율화를 위한 Agentic AI 적용 연구 용역",
+    "org": "한국특허정보원",
+    "posted_at": "2026-04-08",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 991000000
+  },
+  {
+    "bid_no": "R26BK01443600",
+    "name": "2026년도 경찰 수사지원AI 고도화 사업",
+    "org": "경찰청",
+    "posted_at": "2026-04-09",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 4684000000
+  },
+  {
+    "bid_no": "R26BK01453533",
+    "name": "2026년 해양산업 AI 전환 및 기술 실증·확산 지원 용역",
+    "org": "한국해양진흥공사",
+    "posted_at": "2026-04-10",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 2500000000
+  },
+  {
+    "bid_no": "R26BK01476857",
+    "name": "중대범죄수사청 형사사법정보시스템 구축 사업",
+    "org": "행정안전부",
+    "posted_at": "2026-04-21",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 4229000000
+  },
+  {
+    "bid_no": "R26BK01480851",
+    "name": "2026년 전자소송 등 전자지불대행서비스",
+    "org": "대법원",
+    "posted_at": "2026-04-22",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 8088000000
+  },
+  {
+    "bid_no": "R26BK01481598",
+    "name": "2026년 해양산업 AI 전환 및 기술 실증·확산 지원 용역",
+    "org": "한국해양진흥공사",
+    "posted_at": "2026-04-28",
+    "contract": "수의시담",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 2500000000
+  },
+  {
+    "bid_no": "R26BK01492884",
+    "name": "2026년 지능형 업무관리 플랫폼 구축사업",
+    "org": "행정안전부",
+    "posted_at": "2026-04-28",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 18404000000
+  },
+  {
+    "bid_no": "R26BK01493479",
+    "name": "특허심사 효율화를 위한 Agentic AI 적용 연구 용역",
+    "org": "한국특허정보원",
+    "posted_at": "2026-04-28",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      },
+      {
+        "rank": null,
+        "name": "퓨처워크랩"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 991000000
+  },
+  {
+    "bid_no": "R26BK01489866",
+    "name": "국세청 AI 시스템 구축 사업 예비타당성조사 대응 지원",
+    "org": "국세청",
+    "posted_at": "2026-04-29",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      },
+      {
+        "rank": 2,
+        "name": "사단법인 한국건설관리연구원"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 265000000
+  },
+  {
+    "bid_no": "R26BK01507874",
+    "name": "중대범죄수사청 형사사법정보시스템 구축 사업",
+    "org": "행정안전부",
+    "posted_at": "2026-05-07",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 4229000000
+  },
+  {
+    "bid_no": "R26BK01534680",
+    "name": "2026년도 경찰 수사지원AI 고도화 사업",
+    "org": "경찰청",
+    "posted_at": "2026-05-20",
+    "contract": "경쟁",
+    "outcome": "유찰",
+    "bidders": [],
+    "winner": null,
+    "amount": 4684000000
+  },
+  {
+    "bid_no": "R26BK01541965",
+    "name": "중대범죄수사청 형사사법정보시스템 구축 사업",
+    "org": "행정안전부",
+    "posted_at": "2026-05-26",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 4229000000
+  },
+  {
+    "bid_no": "R26BK01545871",
+    "name": "2026년 지능형 업무관리 플랫폼 구축사업",
+    "org": "행정안전부",
+    "posted_at": "2026-05-27",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "삼성에스디에스"
+      }
+    ],
+    "winner": "삼성에스디에스",
+    "amount": 18404000000
+  },
+  {
+    "bid_no": "R26BK01547046",
+    "name": "지능형 차세대 학자금 통합지원 시스템 ISMP 수립",
+    "org": "한국장학재단",
+    "posted_at": "2026-05-27",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      },
+      {
+        "rank": 2,
+        "name": "삼성에스디에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 3310000000
+  },
+  {
+    "bid_no": "R26BK01555876",
+    "name": "국가정보자원관리원 혁신 정보화 전략계획(ISP) 수립",
+    "org": "한국지능정보사회진흥원",
+    "posted_at": "2026-06-04",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "케이티"
+      },
+      {
+        "rank": 2,
+        "name": "삼성에스디에스"
+      },
+      {
+        "rank": 3,
+        "name": "컨셉위드인사이트"
+      }
+    ],
+    "winner": "케이티",
+    "amount": 1512000000
+  },
+  {
+    "bid_no": "R26BK01567888",
+    "name": "2026년도 경찰 수사지원AI 고도화 사업",
+    "org": "경찰청",
+    "posted_at": "2026-06-09",
+    "contract": "수의(유찰 후)",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "엘지씨엔에스"
+      }
+    ],
+    "winner": "엘지씨엔에스",
+    "amount": 4684000000
+  },
+  {
+    "bid_no": "R26BK01632516",
+    "name": "국방 지능형 플랫폼 고도화 구축",
+    "org": "한국지능정보사회진흥원",
+    "posted_at": "2026-07-24",
+    "contract": "경쟁",
+    "outcome": "취소",
+    "bidders": [],
+    "winner": null,
+    "amount": 21507000000
+  },
+  {
+    "bid_no": "R26BK01648665",
+    "name": "국방 지능형 플랫폼 고도화 구축",
+    "org": "한국지능정보사회진흥원",
+    "posted_at": "2026-07-24",
+    "contract": "경쟁",
+    "outcome": "낙찰",
+    "bidders": [
+      {
+        "rank": 1,
+        "name": "케이티"
+      },
+      {
+        "rank": 2,
+        "name": "엘지씨엔에스"
+      },
+      {
+        "rank": 3,
+        "name": "삼성에스디에스"
+      }
+    ],
+    "winner": "케이티",
+    "amount": 21507000000
+  }
+]

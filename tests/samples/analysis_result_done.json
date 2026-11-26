@@ -1,0 +1,91 @@
+{
+  "notice_id": "n1",
+  "notice": {
+    "bid_no": "R26BK00123456",
+    "bid_ord": "000",
+    "name": "○○ AI 데이터 플랫폼 구축",
+    "org": "○○부",
+    "amount": 3500000000,
+    "period": "계약일로부터 12개월",
+    "deadline_at": "2026-10-16T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/..."
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "reason_summary": "기준표 3개 중 2개 충족, 1개 확인 필요",
+  "attachments": [
+    { "file_id": "f1", "file_name": "○○ 입찰공고서.hwp", "url": "https://example.com/files/notice.hwp", "kind": "NOTICE_DOC", "parse_status": "SUCCESS", "page_count": 12 },
+    { "file_id": "f2", "file_name": "○○ 제안요청서.pdf", "url": "https://example.com/files/rfp.pdf", "kind": "RFP", "parse_status": "SUCCESS", "page_count": 129 },
+    { "file_id": "f3", "file_name": "○○ 붙임.hwp", "url": "https://example.com/files/attach.hwp", "kind": "ETC", "parse_status": "FAILED", "page_count": null, "fail_reason": "지원하지 않는 HWP 버전" }
+  ],
+  "eligibility": {
+    "overall": "ELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY", "item_label": "대기업 참여제한", "screen_text": "아니오",
+        "doc_text": "…대기업 참여제한 예외사업으로…", "match": "DOC_PRIORITY", "verdict": "ELIGIBLE",
+        "evidence": { "source": "NOTICE_DOC", "file_id": "f1", "page": 2, "quote": "…대기업 참여제한 예외사업으로…", "label": "공고서 p.2" }
+      },
+      {
+        "item": "INDUSTRY", "item_label": "업종제한", "screen_text": "공고서참조",
+        "doc_text": "소프트웨어사업자로 등록한 자", "match": "DOC_PRIORITY", "verdict": "ELIGIBLE",
+        "evidence": { "source": "NOTICE_DOC", "file_id": "f1", "page": 3, "quote": "소프트웨어사업자로 등록한 자", "label": "공고서 p.3" }
+      },
+      {
+        "item": "SME_COMPETITION", "item_label": "중기간경쟁제품", "screen_text": "아니오",
+        "doc_text": null, "match": "MATCH", "verdict": "ELIGIBLE",
+        "evidence": { "source": "SCREEN", "file_id": null, "page": null, "quote": null, "label": "상세 화면" }
+      },
+      {
+        "item": "JOINT_CONTRACT", "item_label": "공동수급", "screen_text": "허용",
+        "doc_text": null, "match": "MATCH", "verdict": "ELIGIBLE", "evidence": null
+      }
+    ]
+  },
+  "rfp_summary": {
+    "scope": { "text": "○○ 데이터 수집·분석 플랫폼 구축, 기존 시스템 연계", "evidence": { "source": "RFP", "file_id": "f2", "page": 12, "quote": "…", "label": "제안요청서 p.12" } },
+    "period": { "text": "계약일로부터 12개월", "evidence": { "source": "RFP", "file_id": "f2", "page": 5, "quote": "…", "label": "제안요청서 p.5" } },
+    "budget": { "amount": 3500000000, "vat_included": true, "evidence": { "source": "RFP", "file_id": "f2", "page": 5, "quote": "…", "label": "제안요청서 p.5" } },
+    "staffing": { "text": "PM 경력 10년 이상, 상주 5명", "evidence": null },
+    "track_record": { "text": "최근 3년 내 10억 이상 유사 사업 1건", "evidence": null },
+    "evaluation": { "text": "기술 90 : 가격 10", "evidence": null },
+    "cautions": { "text": "기재 없음", "evidence": null },
+    "domains": ["AI_INTELLIGENT"]
+  },
+  "fitness": {
+    "opinion": "HIGH",
+    "opinion_summary": "우선 분야·금액 기준 충족, 요구 실적 인정 범위만 확인 필요",
+    "criteria": [
+      { "criterion_id": "C1", "criterion": "사법·수사 분야", "result": "NOT_MET", "basis": "사업 범위", "evidence": null, "few_samples": true },
+      { "criterion_id": "C2", "criterion": "사업금액 20억 이상", "result": "MET", "basis": "헤더", "evidence": null, "few_samples": false }
+    ],
+    "history": {
+      "sample_size": 7,
+      "same_org": { "bid_count": 3, "win_count": 1 },
+      "similar_projects": { "bid_count": 4, "win_count": 1, "label": "○○ 사업 외 3건" },
+      "basis": "개찰결과 7건 (조회일 2026-10-08)"
+    },
+    "competition": {
+      "sample_size": 5,
+      "avg_bidders": 3.4,
+      "incumbent": { "name": "○○", "is_us": false, "prev_bid_no": "R25BK00098765" },
+      "top_competitors": ["○○", "△△"],
+      "basis": "유사 공고 5건"
+    },
+    "similar_cases": [
+      { "bid_no": "R25BK00011111", "name": "○○ 데이터 플랫폼", "result": "LG CNS 낙찰", "why_similar": "같은 수요기관, AI 플랫폼", "why_not_followed": null }
+    ]
+  },
+  "questions": [
+    { "question_id": "q1", "question": "요구 실적의 \"유사 사업\"에 ○○ 사업이 포함되는지 발주기관 확인 필요", "source_item": "C3", "source_label": "③ 요구 실적 보유" }
+  ],
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": "2026-10-08T09:35:00+09:00"
+  }
+}

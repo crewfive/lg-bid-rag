@@ -1,0 +1,44 @@
+{
+  "request_id": "req_20261008_0001",
+  "notice_id": "n1",
+  "mode": "OPERATION",
+  "notice": {
+    "bid_no": "R26BK00123456",
+    "bid_ord": "000",
+    "biz_no": "2026-0001234",
+    "name": "○○ AI 데이터 플랫폼 구축",
+    "org": "○○부",
+    "demand_org": "○○부",
+    "notice_kind": "PPS",
+    "notice_type": "NEW",
+    "contract_method": "LIMITED_COMPETITION",
+    "work_type": "SERVICE",
+    "amount": 3500000000,
+    "period": "계약일로부터 12개월",
+    "posted_at": "2026-10-02T09:00:00+09:00",
+    "deadline_at": "2026-10-16T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/..."
+  },
+  "screen_values": {
+    "large_company_allowed": "NO",
+    "is_info_project": "YES",
+    "sme_competition_product": "NO",
+    "industry_restriction": "SEE_NOTICE",
+    "industry_restriction_text": "공고서참조",
+    "joint_contract": "ALLOWED",
+    "evaluation_method": "협상에 의한 계약",
+    "tech_price_ratio": "90:10"
+  },
+  "attachments": [
+    { "file_id": "f1", "file_name": "○○ 입찰공고서.hwp", "url": "https://.../download?f1" },
+    { "file_id": "f2", "file_name": "○○ 제안요청서.pdf", "url": "https://.../download?f2" },
+    { "file_id": "f3", "file_name": "○○ 붙임.hwp", "url": "https://.../download?f3" }
+  ],
+  "filter_flags": [
+    { "code": "LIKELY_INELIGIBLE", "message": "대기업 '아니오' + 정보화사업 '예' + 처음 공고" }
+  ],
+  "related_notices": [
+    { "notice_id": "n0", "bid_no": "R26BK00123456", "bid_ord": "000", "notice_type": "NEW", "posted_at": "2026-09-01T09:00:00+09:00", "eligibility_overall": "INELIGIBLE" }
+  ],
+  "restored": null
+}

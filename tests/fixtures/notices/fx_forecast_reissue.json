@@ -1,0 +1,56 @@
+{
+  "request_id": "req_fx_forecast_reissue",
+  "notice_id": "fx_forecast_reissue",
+  "mode": "OPERATION",
+  "notice": {
+    "bid_no": "R26BK01353779",
+    "bid_ord": "000",
+    "biz_no": null,
+    "name": "2026년 예보시스템 개선",
+    "org": "기상청",
+    "demand_org": "기상청",
+    "notice_kind": "PPS",
+    "notice_type": "REISSUE",
+    "contract_method": "제한경쟁",
+    "work_type": "SERVICE",
+    "amount": 2670000000,
+    "period": "계약일로부터 10개월",
+    "posted_at": "2026-02-24T10:00:00+09:00",
+    "deadline_at": "2026-03-10T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/R26BK01353779"
+  },
+  "screen_values": {
+    "large_company_allowed": "NO",
+    "is_info_project": "YES",
+    "sme_competition_product": "NO",
+    "industry_restriction": "SEE_NOTICE",
+    "industry_restriction_text": "공고서참조",
+    "joint_contract": "ALLOWED",
+    "evaluation_method": "협상에 의한 계약",
+    "tech_price_ratio": "90:10"
+  },
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "2026년 예보시스템 개선 재공고 입찰공고서.pdf",
+      "url": "fixture://documents/forecast_notice.json"
+    },
+    {
+      "file_id": "f2",
+      "file_name": "2026년 예보시스템 개선 제안요청서.pdf",
+      "url": "fixture://documents/forecast_rfp.json"
+    }
+  ],
+  "filter_flags": [],
+  "related_notices": [
+    {
+      "notice_id": "fx_forecast_first",
+      "bid_no": "R26BK01284664",
+      "bid_ord": "000",
+      "notice_type": "NEW",
+      "posted_at": "2026-01-20T10:00:00+09:00",
+      "eligibility_overall": "INELIGIBLE"
+    }
+  ],
+  "restored": null
+}
