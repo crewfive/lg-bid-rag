@@ -56,18 +56,16 @@ def _industry_rules(req: AnalyzeRequest) -> dict[str, str]:
             "industry_quote_rule": "   - 화면 값이 SEE_NOTICE인 업종 제한은 공고서·제안요청서의 업종 요구 문장을 NOTICE_DOC 또는 RFP로 인용합니다 (file_id, page, quote 모두 필수).\n"}
 
 
-def build_crew(
+ROLE = "공공 SW 입찰 참가자격 검토자"
+GOAL = "공고의 입찰 참가자격을 문서 기준으로 회사 정보와 대조해 조건별로 판정하고 자격확인_2026 신호 코드를 붙인다"
+MAX_ITER = 8
+
+
+def task_description(
     *, request: AnalyzeRequest, docs: list[ParsedDocument], knowledge: Knowledge, cases: list[EligibilityCase],
     feedback: list[VerifyResult], human_notes: list[str],
-) -> Crew:
-    agent = Agent(
-        role="공공 SW 입찰 참가자격 검토자",
-        goal="공고의 입찰 참가자격을 문서 기준으로 회사 정보와 대조해 조건별로 판정하고 자격확인_2026 신호 코드를 붙인다",
-        backstory=BACKSTORY,
-        tools=[DocumentSearchTool(docs)],
-        llm=build_llm("eligibility"), allow_delegation=False, max_iter=8, verbose=False,
-    )
-    description = TASK_DESCRIPTION.safe_substitute(
+) -> str:
+    return TASK_DESCRIPTION.safe_substitute(
         **notice_values(request),
         screen_values=screen_values_text(request),
         filter_flags="\n".join(f"- {f.code}: {f.message}" for f in request.filter_flags) or "- 없음",
@@ -82,8 +80,20 @@ def build_crew(
         human_notes=human_notes_text(human_notes),
         feedback=feedback_text(feedback),
     )
+
+
+def build_crew(
+    *, request: AnalyzeRequest, docs: list[ParsedDocument], knowledge: Knowledge, cases: list[EligibilityCase],
+    feedback: list[VerifyResult], human_notes: list[str],
+) -> Crew:
+    agent = Agent(
+        role=ROLE, goal=GOAL, backstory=BACKSTORY,
+        tools=[DocumentSearchTool(docs)],
+        llm=build_llm("eligibility"), allow_delegation=False, max_iter=MAX_ITER, verbose=False,
+    )
     task = Task(
-        description=description,
+        description=task_description(request=request, docs=docs, knowledge=knowledge, cases=cases,
+                                     feedback=feedback, human_notes=human_notes),
         expected_output="EligibilityDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=EligibilityDraft,

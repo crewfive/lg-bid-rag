@@ -20,22 +20,28 @@ def _candidates(rows: list[BidResult]) -> str:
     )
 
 
+ROLE = "경쟁 환경 조사자"
+GOAL = "과거 개찰결과에서 대상 공고와 실제로 비슷한 공고와 직전 사업을 골라 이유를 적는다"
+
+
+def task_description(*, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult]) -> str:
+    return TASK_DESCRIPTION.safe_substitute(
+        **notice_values(request), scope=requirements.scope.text,
+        domains=", ".join(d.value for d in requirements.domains) or "없음",
+        candidates=_candidates(candidates),
+    )
+
+
 def build_crew(
     *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult], bid_source: BidResultSource
 ) -> Crew:
     agent = Agent(
-        role="경쟁 환경 조사자",
-        goal="과거 개찰결과에서 대상 공고와 실제로 비슷한 공고와 직전 사업을 골라 이유를 적는다",
-        backstory=BACKSTORY,
+        role=ROLE, goal=GOAL, backstory=BACKSTORY,
         tools=[BidResultSearchTool(bid_source, before=request.notice.posted_at.date())],
         llm=build_llm("matcher"), allow_delegation=False, max_iter=5, verbose=False,
     )
     task = Task(
-        description=TASK_DESCRIPTION.safe_substitute(
-            **notice_values(request), scope=requirements.scope.text,
-            domains=", ".join(d.value for d in requirements.domains) or "없음",
-            candidates=_candidates(candidates),
-        ),
+        description=task_description(request=request, requirements=requirements, candidates=candidates),
         expected_output="MatchDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=MatchDraft,

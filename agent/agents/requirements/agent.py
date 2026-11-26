@@ -20,22 +20,31 @@ from agent.sources.documents import ParsedDocument
 from agent.tools.crew_tools import DocumentSearchTool
 
 
+ROLE = "제안요청서(RFP) 분석가"
+GOAL = "정밀 검토에 필요한 사업 요구사항과 평가 기준을 원문 근거와 함께 추출한다. 응찰 여부는 판단하지 않는다"
+MAX_ITER = 8
+
+
+def task_description(
+    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str], **_
+) -> str:
+    ordered = sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)  # 제안요청서 먼저
+    return TASK_DESCRIPTION.safe_substitute(
+        **notice_values(request), documents=documents_text(ordered),
+        human_notes=human_notes_text(human_notes), feedback=feedback_text(feedback),
+    )
+
+
 def build_crew(
     *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str], **_
 ) -> Crew:
-    ordered = sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)  # 제안요청서 먼저
     agent = Agent(
-        role="제안요청서(RFP) 분석가",
-        goal="정밀 검토에 필요한 사업 요구사항과 평가 기준을 원문 근거와 함께 추출한다. 응찰 여부는 판단하지 않는다",
-        backstory=BACKSTORY,
+        role=ROLE, goal=GOAL, backstory=BACKSTORY,
         tools=[DocumentSearchTool(docs)],
-        llm=build_llm("requirements"), allow_delegation=False, max_iter=8, verbose=False,
+        llm=build_llm("requirements"), allow_delegation=False, max_iter=MAX_ITER, verbose=False,
     )
     task = Task(
-        description=TASK_DESCRIPTION.safe_substitute(
-            **notice_values(request), documents=documents_text(ordered),
-            human_notes=human_notes_text(human_notes), feedback=feedback_text(feedback),
-        ),
+        description=task_description(request=request, docs=docs, feedback=feedback, human_notes=human_notes),
         expected_output="RequirementsDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=RequirementsDraft,
