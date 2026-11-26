@@ -120,9 +120,9 @@ class CrewBidReviewAgent(BidReviewAgent):
         knowledge: Knowledge | None = None,
     ):
         if runner is None:
-            from agent.agents.runner import CrewAgentRunner
+            from agent.agents.chain_runner import ChainAgentRunner
 
-            runner = CrewAgentRunner()
+            runner = ChainAgentRunner()  # CrewAI runner와 회귀 비교 결과: docs/measurement/runner_regression/랭체인회귀테스트결과.md
         self.runner = runner
         if doc_source is None:
             raise ValueError("doc_source가 필요합니다 (서버는 G2BDocumentSource, 테스트는 tests.fixtures.FixtureDocumentSource)")
