@@ -358,6 +358,21 @@ r1 = {
 | `fallback_used` | 원본 방식으로 대체했으면 `True` |
 | `evidence` | 판정에 넘긴 근거의 `{file_id, page, section_path, query_ids}` 목록. 화면에서 어느 조항을 왜 넣었는지 보여 줄 때 씀 |
 
+**연결 위치**
+
+- 원본 코드는 lg-bid-rag 안으로 옮겼습니다(`0e64b6c`). 실행 환경은 `lg-bid-rag/.venv` 하나입니다(`a5a3832`).
+- 새 R1 함수 4개는 `rag/r1/`에 둡니다.
+- 대체 함수(노드에서 R1이 최종 실패했을 때 호출):
+
+| 대상 | 대체 함수 |
+|---|---|
+| 자격 | `agent/tools/document_search.py` `find_qualification_pages` |
+| RFP | `agent/agents/base.py` `documents_text`(limit 40,000) |
+| 문서 검색 | `agent/tools/document_search.py` `search_documents(docs, query, kind, top_k)` |
+
+- 원본 `search_documents`와 R1 `search_documents`는 이름은 같고 인자가 다릅니다. import할 때 경로로 구분합니다.
+- 원본 Agent 진입은 async입니다(`CrewBidReviewAgent.analyze` / `resume` / `reanalyze`).
+
 
 ---
 
