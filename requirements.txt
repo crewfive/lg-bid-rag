@@ -1,0 +1,25 @@
+# Python 3.13. Versions are pinned to the installed versions.
+# Comments are ASCII only: pip on Korean Windows reads this file as cp949.
+
+# API server
+fastapi==0.136.1
+uvicorn[standard]==0.47.0
+pydantic==2.12.5
+requests==2.34.2
+python-dotenv==1.2.2
+extract-hwp==0.2.1
+pypdf==6.20.0
+openpyxl==3.1.5
+
+# Agent (crewai 1.15.21 requires chromadb~=1.1.0)
+crewai==1.15.21
+
+# UI
+streamlit==1.66.0
+
+# RAG
+openai==2.41.1
+chromadb==1.1.1
+kiwipiepy==0.25.1
+rank-bm25==0.2.2
+langgraph==1.2.0
