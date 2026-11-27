@@ -84,9 +84,22 @@ HARD_RESTRICTION_MARKERS = {
     ConditionItem.LARGE_COMPANY: tuple(normalize(k) for k in ("참여할 수 없", "참여 불가", "참가할 수 없")),
     # '확인서'는 넣지 않는다: 참가 필수 서류인지 '해당자 제출'(가점 등)인지는 문맥을 읽어야 해서 근거 검증 Agent가 판단한다
     ConditionItem.SME_COMPETITION: tuple(normalize(k) for k in (
-        "만 참여", "참여할 수 없", "제한경쟁", "중소기업자간", "중기간경쟁", "로 한정",
+        "만 참여", "참여할 수 없", "제한경쟁", "중소기업자간", "중기간경쟁",
     )),
 }
+# 중소기업 한정 근접 규칙 (normalize() 후 글자 수). '로 한정' 단순 포함은 '관리확인서(사업분야가 … 으로 한정)'에 걸려서 바꿨다.
+# '중소기업|소상공인' 뒤 10글자 안에 끝말이 오면 걸림. '로 제한' 바로 뒤 부정형이거나 일치 구간에 '중견'이 있으면 제외
+SME_NEAR_START = re.compile(r"중소기업|소상공인")
+SME_NEAR_RULE = re.compile(r"(?:중소기업|소상공인).{0,10}?(?:로한정|에한하여|에한함|만입찰|만참여|만참가|로제한(?!하지않|되지않|없음))")
+
+
+def _sme_near_restriction(text: str) -> bool:
+    k = normalize(text)
+    for s in SME_NEAR_START.finditer(k):
+        m = SME_NEAR_RULE.match(k, s.start())
+        if m and "중견" not in m.group(0):
+            return True
+    return False
 # 참여 제한 문장이라면 들어 있어야 하는 표현. Agent가 고른 '제한 문장'에 이 표현이 하나도 없으면 제한 근거로 인정하지 않는다
 PARTICIPATION_WORDS = tuple(normalize(k) for k in ("참여", "참가", "자격", "제한", "한정", "확인서", "소지", "입찰"))
 MAX_CANDIDATES = 20  # 조건마다 Agent에게 보여 줄 문장 수 상한
@@ -328,7 +341,9 @@ def sme_clause_clear(item: ConditionItem, docs: list[ParsedDocument]) -> bool:
 
 
 def has_hard_restriction(item: ConditionItem, cands: list[Candidate]) -> bool:
-    return any(m in normalize(x.text) for x in cands for m in HARD_RESTRICTION_MARKERS.get(item, ()))
+    if any(m in normalize(x.text) for x in cands for m in HARD_RESTRICTION_MARKERS.get(item, ())):
+        return True
+    return item is ConditionItem.SME_COMPETITION and any(_sme_near_restriction(x.text) for x in cands)
 
 
 def absence_applicable(c: DraftCondition, value: ScreenValue | None, docs: list[ParsedDocument]) -> bool:

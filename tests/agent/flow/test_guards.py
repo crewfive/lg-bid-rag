@@ -559,3 +559,42 @@ def test_g11_agent_pick_unrelated_to_participation_is_not_a_restriction():
     review = {SME: RestrictionResult(item="SME_COMPETITION", restricted=True, sentence_id=sid, reason="대출 안내")}
     sme = row(run_self(draft(nc(SME)), docs, review), SME)
     assert sme.verdict is Verdict.ELIGIBLE and "무관한 안내 문장" in sme.doc_text
+
+
+# 중소기업 한정 근접 규칙 (2026-11-23 확정): '중소기업|소상공인' 뒤 10글자 안 끝말, 부정형·'중견'은 제외
+from agent.flow.guards import Candidate, has_hard_restriction  # noqa: E402
+
+
+def sme_hard(text):
+    return has_hard_restriction(SME, [Candidate(sid="S1", file_id="f1", page=1, text=text, kind=AttachmentKind.NOTICE_DOC)])
+
+
+def test_sme_marker_skips_management_certificate_limited_field():
+    # R26BK01439676 f4 p.14: 원본 '로 한정' 단순 포함에 걸리던 오탐
+    assert not sme_hard(
+        "「소프트웨어진흥법」 제58조에 따라 발급된 소프트웨어사업자 일반 현황 관리확인서(사업분야가 "
+        "“컴퓨터관련 서비스사업” 또는 “패키지소프트웨어 개발·공급사업” 으로 한정)를 소지한 자 "
+        "ㅇ 본 사업은 「소프트웨어 진흥법」 제48조에 따른 중소기업 사업참여 지원 예외"
+    )
+
+
+def test_sme_marker_detects_limited_to_sme():
+    assert sme_hard("「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함")
+
+
+def test_sme_marker_skips_negated_limit():
+    assert not sme_hard("본 입찰은 참가자격을 중소기업으로 제한하지 않음")
+
+
+def test_sme_marker_skips_sme_and_midsize_only():
+    assert not sme_hard("(중소기업 및 중견기업만 입찰참가 가능)")
+
+
+def test_sme_marker_skips_amount_words_beyond_ten_chars():
+    # '미만 입찰'·'5억만 참가'의 '만' 끝말이 10글자 밖이면 걸리지 않음
+    assert not sme_hard("중소기업 확인서 제출 대상은 추정가격 10억원 미만 입찰 건입니다")
+    assert not sme_hard("중소기업 지원 대상 사업비 총 25억만 참가 신청 시 확인합니다")
+
+
+def test_sme_marker_skips_certificate_notice_beyond_ten_chars():
+    assert not sme_hard("중소기업·소상공인 확인서를 제출하여야 하며, 가점은 확인서를 발급받지 못한 업체에 한함")

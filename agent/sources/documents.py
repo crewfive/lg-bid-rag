@@ -52,7 +52,8 @@ class ParsedDocument(BaseModel):
 def classify_kind(file_name: str) -> AttachmentKind:
     if any(k in file_name for k in ("제안요청서", "RFP", "과업지시서", "과업내용서")):
         return AttachmentKind.RFP
-    if any(k in file_name for k in ("공고서", "공고문", "입찰공고")):  # '1. 입찰공고(제2026-24호).pdf' 같은 이름
+    # '1. 입찰공고(제2026-24호).pdf', '재공고_….hwp', '공고(STEP …).hwp' 같은 이름. '정정공고'는 키워드로 넣지 않는다
+    if any(k in file_name for k in ("공고서", "공고문", "입찰공고", "재공고", "공고(")):
         return AttachmentKind.NOTICE_DOC
     return AttachmentKind.ETC
 
