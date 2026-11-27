@@ -11,15 +11,16 @@ extract-hwp==0.2.1
 pypdf==6.20.0
 openpyxl==3.1.5
 
-# Agent (crewai 1.15.21 requires chromadb~=1.1.0)
-crewai==1.15.21
+# Agent (crewai 1.15.27 requires chromadb~=1.5.9)
+crewai==1.15.27
 
 # UI
 streamlit==1.66.0
 
 # RAG
 openai==2.41.1
-chromadb==1.1.1
+chromadb==1.5.9
 kiwipiepy==0.25.1
 rank-bm25==0.2.2
 langgraph==1.2.0
+langchain-core==1.8.5
