@@ -26,25 +26,31 @@ MAX_ITER = 8
 
 
 def task_description(
-    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str], **_
+    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str],
+    rfp_text: str | None = None, **_
 ) -> str:
-    ordered = sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)  # 제안요청서 먼저
+    """rfp_text: 그래프 노드가 미리 구한 문서 입력(R1 rfp_context). 없으면 원본 documents_text(제안요청서 먼저)."""
+    if rfp_text is None:
+        ordered = sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)  # 제안요청서 먼저
+        rfp_text = documents_text(ordered)
     return TASK_DESCRIPTION.safe_substitute(
-        **notice_values(request), documents=documents_text(ordered),
+        **notice_values(request), documents=rfp_text,
         human_notes=human_notes_text(human_notes), feedback=feedback_text(feedback),
     )
 
 
 def build_crew(
-    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str], **_
+    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str],
+    rfp_text: str | None = None, r1_scope=None, **_
 ) -> Crew:
     agent = Agent(
         role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[DocumentSearchTool(docs)],
+        tools=[DocumentSearchTool(docs, r1_scope=r1_scope)],
         llm=build_llm("requirements"), allow_delegation=False, max_iter=MAX_ITER, verbose=False,
     )
     task = Task(
-        description=task_description(request=request, docs=docs, feedback=feedback, human_notes=human_notes),
+        description=task_description(request=request, docs=docs, feedback=feedback, human_notes=human_notes,
+                                     rfp_text=rfp_text),
         expected_output="RequirementsDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=RequirementsDraft,

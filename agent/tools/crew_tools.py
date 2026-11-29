@@ -19,13 +19,15 @@ class DocumentSearchTool(BaseTool):
     description: str = search_tool.DESCRIPTION
     args_schema: type[BaseModel] = DocumentSearchInput
     _docs: list[ParsedDocument] = PrivateAttr(default_factory=list)
+    _r1_scope: search_tool.R1Scope | None = PrivateAttr(default=None)
 
-    def __init__(self, docs: list[ParsedDocument], **kw):
+    def __init__(self, docs: list[ParsedDocument], r1_scope: search_tool.R1Scope | None = None, **kw):
         super().__init__(**kw)
         self._docs = docs
+        self._r1_scope = r1_scope
 
     def _run(self, query: str, file_kind: str | None = None) -> str:
-        return search_tool.run_search(self._docs, query, file_kind)
+        return search_tool.run_search(self._docs, query, file_kind, self._r1_scope)
 
 
 class BidResultSearchInput(BaseModel):

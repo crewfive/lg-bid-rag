@@ -218,9 +218,11 @@ def _nlog(notice_id: str, msg: str, *args, level: int = logging.INFO) -> None:
 
 
 def judge_eligibility(
-    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str]
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
+    qualification_pages: list[dict] | None = None,
 ) -> tuple[Eligibility, bool | None, str]:
-    """자격 확인 단계 (Flow와 LangGraph 노드가 같이 쓴다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다."""
+    """자격 확인 단계 (Flow와 LangGraph 노드가 같이 쓴다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다.
+    qualification_pages: 노드가 미리 구한 참가자격 근거(R1). 주어질 때만 runner에 넘긴다(없으면 원본 find_qualification_pages)."""
     d, nid = deps, request.notice_id
     core = [x for x in docs if x.ok and x.kind is not AttachmentKind.ETC]
     if not core:  # G5 / 보류-3
@@ -234,6 +236,8 @@ def judge_eligibility(
     _nlog(nid, "자격 사례 %d/%d건 사용 (누출 방지 %s), 담당자 메모 %d건", len(cases), len(k.eligibility_cases),
           request.mode.value, len(human_notes))
     kwargs = dict(request=request, docs=docs, knowledge=k, cases=cases, human_notes=human_notes)
+    if qualification_pages is not None:
+        kwargs["qualification_pages"] = qualification_pages
     draft = _fallback_restriction_quotes(_snap_quotes(d.runner.judge_eligibility(feedback=[], **kwargs), docs, nid), docs, nid)
     _log_eligibility_draft(nid, draft, "1차")
     failed = _verify(d.runner, docs, _eligibility_claims(draft, request), "eligibility", nid)
@@ -309,11 +313,14 @@ def _log_eligibility_draft(notice_id: str, draft: EligibilityDraft, label: str) 
 
 def analyze_requirements(
     deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
-    is_sw_project: bool | None, sw_basis: str,
+    is_sw_project: bool | None, sw_basis: str, rfp_text: str | None = None,
 ) -> tuple[RfpSummary, list[Question]]:
-    """제안요청서 분석 단계 (Flow와 LangGraph 노드가 같이 쓴다). (요약, 근거 확인 질문)을 돌려준다. 질문 번호는 아직 없다."""
+    """제안요청서 분석 단계 (Flow와 LangGraph 노드가 같이 쓴다). (요약, 근거 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
+    rfp_text: 노드가 미리 구한 문서 입력(R1 rfp_context). 주어질 때만 runner에 넘긴다(없으면 원본 documents_text)."""
     d, nid = deps, request.notice_id
     kwargs = dict(request=request, docs=docs, knowledge=d.knowledge, human_notes=human_notes)
+    if rfp_text is not None:
+        kwargs["rfp_text"] = rfp_text
     rfp_ok = any(x.ok and x.kind is AttachmentKind.RFP for x in docs)
     _nlog(nid, "제안요청서 %s", "파싱 성공" if rfp_ok else "없음 또는 파싱 실패 → 공고서로 분석 (기재 없음 항목이 많을 수 있음)",
           level=logging.INFO if rfp_ok else logging.WARNING)

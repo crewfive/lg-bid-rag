@@ -353,6 +353,7 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 - R1 함수는 **재시도하지 않습니다.** 재시도는 노드가 `retryable=True`일 때 1회 합니다(공통 규칙).
 - **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
 - `filters`는 그래프가 State에서 만든 공통 세 값(`mode`, `target_posted_at`, `target_business_group_id`)을 그대로 넘깁니다. `bid_no`·`bid_ord`는 R1이 범위 조건으로 씁니다.
+  - 예외(2026-11-29): R1 함수 3개는 평가 모드에서도 `target_business_group_id`가 없어도 됩니다(있으면 형식은 공통 규칙대로 검사). R1은 사업 그룹 누출 필터를 쓰지 않고, Agent 문서 검색 도구는 `request`에 이 값이 없어 넘길 수 없기 때문입니다. 공용 `rag/common`의 `validate_filters`는 그대로입니다.
 - **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. `mode`는 평가 모드에서 제안요청정보 파일 중 등록일시가 분석 차수 게시일 이후인 것을 색인에서 빼는 데 씁니다.
 
 **State에 남길 R1 정보** (자격 근거와 RFP 입력을 따로 기록)
@@ -407,6 +408,16 @@ r1 = {
   - 알려진 차이: PDF는 길이 계산이 1~2자 다를 수 있음. 채울 때 블록 길이를 측정 실험처럼 쪽 표시를 항상 "구간 N"으로 세어 계산하기 때문입니다(실제 글의 PDF 표시는 "p.N").
 - `search_documents`: Agent 질의를 그대로 질의문과 BM25 키워드로 써서 하이브리드 상위 3을 순위 순서대로 돌려줍니다.
 - 실패: Chroma 연결·질의 실패와 임베딩 실패는 `RetrievalError(source="R1")`(reason은 공통 분류, 컬렉션 없음은 `config_error`)입니다. 함수 안에서 재시도하지 않습니다.
+
+**Agent 쪽 연결 (선택 인자, 2026-11-29 구현)**
+
+- 자격: `judge_eligibility(deps, request, docs, human_notes, qualification_pages=None)`(agent/flow/flow.py)와 자격 Agent `task_description`/`build_crew`의 `qualification_pages: list[dict] | None`. 주어지면 `find_qualification_pages(docs)` 대신 씁니다. 노드가 `qualification_evidence` 결과를 넣습니다.
+- RFP: `analyze_requirements(..., rfp_text=None)`와 RFP Agent `task_description`/`build_crew`의 `rfp_text: str | None`. 주어지면 `documents_text(제안요청서 먼저 정렬)` 대신 씁니다. 노드가 `rfp_context` 결과를 넣습니다.
+- 인자가 없으면 runner에 넘기는 인자와 두 runner(LangChain·CrewAI)의 프롬프트가 원본과 글자까지 같습니다. 지금은 아무도 값을 채우지 않습니다(그래프 노드가 채울 예정).
+- 문서 검색 도구: `run_search(docs, query, file_kind, r1_scope=None)`와 두 runner의 도구 생성(`document_search_tool`, `DocumentSearchTool`)에 `r1_scope(bid_no, bid_ord, filters)`. runner가 `request`로 만듭니다: `bid_no`·`bid_ord`는 `request.notice`, `mode`는 `request.mode`, `target_posted_at`은 `notice.posted_at`(정수 YYYYMMDD). `target_business_group_id`는 `request`에 없어 넣지 않습니다.
+  - `r1_scope`가 있으면 `rag.r1.search_documents(query, bid_no, bid_ord, filters, top_k=3, kind=file_kind)`를 씁니다.
+  - R1이 `RetrievalError`를 내면 **재시도 없이 바로** 원본 `search_documents(docs, ...)`로 대체하고 WARNING("R1 검색 실패, 기존 방식 사용")을 남깁니다. 도구 호출은 Agent 안에서 일어나 노드가 끼어들어 재시도할 수 없기 때문입니다(노드 1회 재시도 규칙의 예외).
+  - 설정 `R1_TOOL_SEARCH=1`(`Settings.r1_tool_search`, 기본 꺼짐)일 때만 runner가 `r1_scope`를 만듭니다. 꺼져 있으면 원본 검색 그대로입니다. 색인이 없는 Flow 경로에서 매번 대체 로그가 나오지 않게 하려는 것입니다.
 
 
 ---

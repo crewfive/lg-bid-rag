@@ -33,7 +33,7 @@ from agent.agents.requirements.output import RequirementsDraft
 from agent.agents.verifier import agent as verifier
 from agent.agents.verifier.output import RestrictionCheckDraft, VerificationDraft
 from agent.config import get_settings
-from agent.tools.search_tool import document_search_tool
+from agent.tools.search_tool import document_search_tool, r1_scope_for
 
 log = logging.getLogger(__name__)
 
@@ -135,9 +135,11 @@ def _invoke(agent, role: str, output: type[BaseModel], task: str, tools=(), max_
 
 
 class ChainAgentRunner:
+    # kw는 Flow 단계 함수가 넘긴 그대로 프롬프트에 넘긴다(qualification_pages·rfp_text는 노드가 채울 때만 있음).
+    # 문서 검색 도구의 R1 범위는 request로 만든다(설정 R1_TOOL_SEARCH가 꺼져 있으면 None → 원본 검색).
     def judge_eligibility(self, **kw) -> EligibilityDraft:
         return _invoke(eligibility, "eligibility", EligibilityDraft, eligibility.task_description(**kw),
-                       tools=[document_search_tool(kw["docs"])], max_iter=eligibility.MAX_ITER)
+                       tools=[document_search_tool(kw["docs"], r1_scope_for(kw["request"]))], max_iter=eligibility.MAX_ITER)
 
     def verify(self, *, items, context) -> VerificationDraft:
         return _invoke(verifier, "verifier", VerificationDraft, verifier.task_description(items=items, context=context))
@@ -148,7 +150,7 @@ class ChainAgentRunner:
 
     def analyze_requirements(self, **kw) -> RequirementsDraft:
         return _invoke(requirements, "requirements", RequirementsDraft, requirements.task_description(**kw),
-                       tools=[document_search_tool(kw["docs"])], max_iter=requirements.MAX_ITER)
+                       tools=[document_search_tool(kw["docs"], r1_scope_for(kw["request"]))], max_iter=requirements.MAX_ITER)
 
     def match_similar(self, *, request, requirements, candidates) -> MatchDraft:
         return _invoke(matcher, "matcher", MatchDraft,

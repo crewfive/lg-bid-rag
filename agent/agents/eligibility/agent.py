@@ -63,8 +63,10 @@ MAX_ITER = 8
 
 def task_description(
     *, request: AnalyzeRequest, docs: list[ParsedDocument], knowledge: Knowledge, cases: list[EligibilityCase],
-    feedback: list[VerifyResult], human_notes: list[str],
+    feedback: list[VerifyResult], human_notes: list[str], qualification_pages: list[dict] | None = None,
 ) -> str:
+    """qualification_pages: 그래프 노드가 미리 구한 참가자격 근거(R1 qualification_evidence). 없으면 원본 find_qualification_pages."""
+    pages = qualification_pages if qualification_pages is not None else find_qualification_pages(docs)
     return TASK_DESCRIPTION.safe_substitute(
         **notice_values(request),
         screen_values=screen_values_text(request),
@@ -76,7 +78,7 @@ def task_description(
         signals=_signals(knowledge),
         cautions="\n".join(f"{i}. {c}" for i, c in enumerate(knowledge.eligibility_cautions, 1)),
         cases=_cases(cases),
-        pages=pages_text(find_qualification_pages(docs)),
+        pages=pages_text(pages),
         human_notes=human_notes_text(human_notes),
         feedback=feedback_text(feedback),
     )
@@ -84,16 +86,18 @@ def task_description(
 
 def build_crew(
     *, request: AnalyzeRequest, docs: list[ParsedDocument], knowledge: Knowledge, cases: list[EligibilityCase],
-    feedback: list[VerifyResult], human_notes: list[str],
+    feedback: list[VerifyResult], human_notes: list[str], qualification_pages: list[dict] | None = None,
+    r1_scope=None,
 ) -> Crew:
     agent = Agent(
         role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[DocumentSearchTool(docs)],
+        tools=[DocumentSearchTool(docs, r1_scope=r1_scope)],
         llm=build_llm("eligibility"), allow_delegation=False, max_iter=MAX_ITER, verbose=False,
     )
     task = Task(
         description=task_description(request=request, docs=docs, knowledge=knowledge, cases=cases,
-                                     feedback=feedback, human_notes=human_notes),
+                                     feedback=feedback, human_notes=human_notes,
+                                     qualification_pages=qualification_pages),
         expected_output="EligibilityDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=EligibilityDraft,

@@ -23,6 +23,7 @@ from agent.agents.requirements import agent as requirements
 from agent.agents.requirements.output import RequirementsDraft
 from agent.agents.verifier import agent as verifier
 from agent.agents.verifier.output import RestrictionCheckDraft, VerificationDraft, VerifyItem, VerifyResult
+from agent.tools.search_tool import r1_scope_for
 from agent.flow.criteria_rules import RuleJudgement
 from agent.knowledge.models import EligibilityCase, Knowledge, ProjectCase
 from contracts.schemas import AnalyzeRequest, Competition, Eligibility, History, RfpSummary
@@ -88,8 +89,10 @@ class CrewAgentRunner:
     def __init__(self, bid_source: BidResultSource | None = None):
         self.bid_source = bid_source or FixtureBidResultSource()
 
+    # kw는 Flow 단계 함수가 넘긴 그대로 build_crew에 넘긴다(qualification_pages·rfp_text는 노드가 채울 때만 있음).
+    # 문서 검색 도구의 R1 범위는 request로 만든다(설정 R1_TOOL_SEARCH가 꺼져 있으면 None → 원본 검색).
     def judge_eligibility(self, **kw) -> EligibilityDraft:
-        return _kickoff(lambda: eligibility.build_crew(**kw), EligibilityDraft)
+        return _kickoff(lambda: eligibility.build_crew(**kw, r1_scope=r1_scope_for(kw["request"])), EligibilityDraft)
 
     def verify(self, *, items, context) -> VerificationDraft:
         return _kickoff(lambda: verifier.build_crew(items=items, context=context), VerificationDraft)
@@ -98,7 +101,7 @@ class CrewAgentRunner:
         return _kickoff(lambda: verifier.build_restriction_crew(groups=groups, clause=clause), RestrictionCheckDraft)
 
     def analyze_requirements(self, **kw) -> RequirementsDraft:
-        return _kickoff(lambda: requirements.build_crew(**kw), RequirementsDraft)
+        return _kickoff(lambda: requirements.build_crew(**kw, r1_scope=r1_scope_for(kw["request"])), RequirementsDraft)
 
     def match_similar(self, *, request, requirements, candidates) -> MatchDraft:
         return _kickoff(

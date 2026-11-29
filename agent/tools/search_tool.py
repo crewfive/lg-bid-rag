@@ -1,18 +1,24 @@
 """LangChain 문서 검색 도구. 문서는 생성 시 고정되어 Agent가 바꿀 수 없다.
 
-R1 연동 후에는 R1 search_documents를 부르고, 실패하면 이 키워드 검색으로 대체한다(R1 문서 3-12).
+r1_scope(bid_no, bid_ord, filters)가 있으면 R1 하이브리드 검색(rag.r1.search_documents)을 쓰고, R1이 RetrievalError를
+내면 재시도 없이 바로 원본 키워드 검색으로 대체한다(도구 호출은 Agent 안에서 일어나 노드가 끼어들 수 없다. R1 문서 3-12).
+r1_scope가 없으면 원본 키워드 검색 그대로다. r1_scope는 runner가 request로 만들고, 설정 R1_TOOL_SEARCH가 꺼져 있으면 None이다.
 """
 
 from __future__ import annotations
 
 import json
+import logging
+from typing import NamedTuple
 
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 
 from agent.sources.documents import ParsedDocument
 from agent.tools.document_search import search_documents
-from contracts.schemas import AttachmentKind
+from contracts.schemas import AnalyzeRequest, AttachmentKind
+
+log = logging.getLogger(__name__)
 
 NAME = "document_search"
 DESCRIPTION = "공고서·제안요청서에서 키워드가 많이 나오는 쪽을 찾아 file_id, 쪽 번호, 본문을 돌려준다."
@@ -24,14 +30,46 @@ class DocumentSearchInput(BaseModel):
     file_kind: str | None = Field(description="NOTICE_DOC(공고서) / RFP(제안요청서) / 생략하면 전체")
 
 
-def run_search(docs: list[ParsedDocument], query: str, file_kind: str | None = None) -> str:
+class R1Scope(NamedTuple):
+    """R1 검색 범위. filters는 R1 공통 키(mode, target_posted_at). target_business_group_id는 request에 없어 넣지 않는다."""
+    bid_no: str
+    bid_ord: str
+    filters: dict
+
+
+def r1_scope_for(request: AnalyzeRequest) -> R1Scope | None:
+    """설정 R1_TOOL_SEARCH가 켜져 있을 때만 request에서 R1 검색 범위를 만든다. 꺼져 있으면 None(원본 검색)."""
+    from agent.config import get_settings
+
+    if not get_settings().r1_tool_search:
+        return None
+    n = request.notice
+    filters = {"mode": request.mode.value, "target_posted_at": int(n.posted_at.strftime("%Y%m%d"))}
+    return R1Scope(n.bid_no, n.bid_ord, filters)
+
+
+def run_search(docs: list[ParsedDocument], query: str, file_kind: str | None = None,
+               r1_scope: R1Scope | None = None) -> str:
     kind = AttachmentKind(file_kind) if file_kind in AttachmentKind.__members__ else None
-    hits = search_documents(docs, query, kind=kind, top_k=3)
+    hits = None
+    if r1_scope is not None:
+        from rag.common.errors import RetrievalError
+        from rag.r1 import search_documents as r1_search_documents
+
+        try:
+            hits = r1_search_documents(query, r1_scope.bid_no, r1_scope.bid_ord, r1_scope.filters, top_k=3,
+                                       kind=kind.value if kind else None)
+        except RetrievalError as e:
+            log.warning("[%s/%s] R1 검색 실패, 기존 방식 사용 (문서 검색 도구): %s", r1_scope.bid_no, r1_scope.bid_ord,
+                        e.to_state())
+            hits = None
+    if hits is None:
+        hits = search_documents(docs, query, kind=kind, top_k=3)
     return json.dumps(hits, ensure_ascii=False) if hits else "검색 결과 없음"
 
 
-def document_search_tool(docs: list[ParsedDocument]) -> StructuredTool:
+def document_search_tool(docs: list[ParsedDocument], r1_scope: R1Scope | None = None) -> StructuredTool:
     return StructuredTool.from_function(
-        lambda query, file_kind=None: run_search(docs, query, file_kind),
+        lambda query, file_kind=None: run_search(docs, query, file_kind, r1_scope),
         name=NAME, description=DESCRIPTION, args_schema=DocumentSearchInput,
     )

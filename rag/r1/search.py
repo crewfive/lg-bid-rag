@@ -8,7 +8,8 @@
 공통 규칙:
 - 범위는 분석 중인 (bid_no, bid_ord)만. 자격·RFP 검색은 NOTICE_DOC·RFP만 보고, 그 차수에 NOTICE_DOC이 없을 때만 ETC까지.
 - 설정 INCLUDE_RFP_INFO가 꺼져 있으면 제안요청정보(file_id="rfp_info")를 뺀다.
-- R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. filters는 validate_filters로 입력만 검증한다.
+- R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. filters는 validate_filters로 입력만 검증한다
+  (예외: 평가 모드에서도 target_business_group_id는 요구하지 않는다. _validate_filters 참고).
 - 0건은 []·"", 실패는 RetrievalError(source="R1"). 함수 안에서 재시도하지 않는다.
 - BM25는 검색할 때 필터를 통과한 청크의 metadata `index_text`로 만든다.
 """
@@ -50,6 +51,15 @@ def _kiwi():
 def tokens(text: str) -> list[str]:
     """BM25 토큰: 체언·용언·수식언·접사(N V M X)와 외국어·한자·숫자(SL SH SN)."""
     return [t.form for t in _kiwi().tokenize(text) if t.tag[0] in "NVMX" or t.tag in ("SL", "SH", "SN")]
+
+
+def _validate_filters(filters: dict) -> None:
+    """R1 입력 검증. 공통 validate_filters와 같되, 평가 모드에서도 target_business_group_id를 요구하지 않는다.
+    R1은 누출 필터(사업 그룹)를 쓰지 않고, Agent 문서 검색 도구는 request에 이 값이 없어 넘길 수 없기 때문이다(3-12).
+    값이 있으면 공통 규칙대로 형식을 검사한다. rag/common은 바꾸지 않는다."""
+    if isinstance(filters, dict) and filters.get("mode") == "EVALUATION" and not filters.get("target_business_group_id"):
+        filters = {**filters, "target_business_group_id": "(R1은 쓰지 않음)"}
+    validate_filters(filters, SOURCE)
 
 
 def _include_rfp_info() -> bool:
@@ -150,7 +160,7 @@ def qualification_evidence(bid_no: str, bid_ord: str, filters: dict, *, embed_cl
     가장 낮은 청크부터 뺌) → 원본처럼 (file_id 문자열, page) 순 정렬. page = 청크의 page_start, text = 청크 원문.
     query_ids는 그 청크가 상위 5에 들어간 질의 목록. 0건은 [].
     """
-    validate_filters(filters, SOURCE)
+    _validate_filters(filters)
     col = _collection()
     scope = _Scope(col, _where(bid_no, bid_ord, _scope_kinds(col, bid_no, bid_ord)))
     ranks = _ranks(scope, QUALIFICATION_QUERIES, embed_client)
@@ -198,7 +208,7 @@ def rfp_context(bid_no: str, bid_ord: str, filters: dict, *, docs, embed_client=
     """
     from agent.agents.base import documents_text
 
-    validate_filters(filters, SOURCE)
+    _validate_filters(filters)
     full = documents_text(docs, limit=10 ** 12)
     if len(full) <= RFP_CHAR_LIMIT:
         return full
@@ -248,7 +258,7 @@ def search_documents(query: str, bid_no: str, bid_ord: str, filters: dict, top_k
     범위는 분석 중인 (bid_no, bid_ord)의 모든 kind. 원본 Agent 도구가 LLM에게 file_kind(NOTICE_DOC/RFP)를 받으므로
     kind를 주면 그 kind만 본다. 하이브리드 순위 순서 그대로 돌려준다. 0건은 [].
     """
-    validate_filters(filters, SOURCE)
+    _validate_filters(filters)
     col = _collection()
     scope = _Scope(col, _where(bid_no, bid_ord, [kind] if kind else None))
     if not scope.ids:
