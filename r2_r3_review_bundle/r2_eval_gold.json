@@ -1,0 +1,86 @@
+[
+  {
+    "query_id": "R2Q:R26BK01377439:000",
+    "target_bid_no": "R26BK01377439",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-001",
+        "candidate_bid_no": "R25BK00741336",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  },
+  {
+    "query_id": "R2Q:R26BK01503129:000",
+    "target_bid_no": "R26BK01503129",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-002",
+        "candidate_bid_no": "R25BK00727391",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  },
+  {
+    "query_id": "R2Q:R26BK01325836:000",
+    "target_bid_no": "R26BK01325836",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-003",
+        "candidate_bid_no": "R25BK00587559",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  },
+  {
+    "query_id": "R2Q:R26BK01300553:000",
+    "target_bid_no": "R26BK01300553",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-004",
+        "candidate_bid_no": "R25BK00621847",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  },
+  {
+    "query_id": "R2Q:R26BK01547755:000",
+    "target_bid_no": "R26BK01547755",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-005",
+        "candidate_bid_no": "R26BK01422662",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  },
+  {
+    "query_id": "R2Q:R26BK01544932:000",
+    "target_bid_no": "R26BK01544932",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-006",
+        "candidate_bid_no": "R25BK00887553",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  },
+  {
+    "query_id": "R2Q:R26BK01547046:000",
+    "target_bid_no": "R26BK01547046",
+    "target_bid_ord": "000",
+    "links": [
+      {
+        "link_id": "R2-007",
+        "candidate_bid_no": "R26BK01439676",
+        "candidate_bid_ord": "000"
+      }
+    ]
+  }
+]

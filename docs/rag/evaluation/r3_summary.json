@@ -1,0 +1,55 @@
+{
+  "evaluation_type": "개발용 평가; 최종 Agent 판정 미평가",
+  "hashes": {
+    "queries": "ab1f39229ccfdedd7cb6f4fd3fb0909becb38bd515ad9adf9d3a606520154c21",
+    "gold": "c60601835033de427f59ad41e9f9feee23f952b82b7131bbcada5c72e6b2b25b",
+    "documents": "1395e3fb9e995c1140dc401ae1ae65ef582233749ce31f26153dbcb7636f2314",
+    "manifest": "6bd915c111bb2d4771beb5d3ab69e3ab1fb7d9506e124a9e3fe6fbe6552df129"
+  },
+  "pool_size": 20,
+  "top_k": 5,
+  "vector_weight": 1.0,
+  "bm25_weight": 2.0,
+  "methods": {
+    "vector": {
+      "errors": 0,
+      "matched_links": 6,
+      "total_links": 16,
+      "micro_recall_at_5": 0.375,
+      "macro_recall_at_5": 0.4,
+      "ordinal_value_hits": 6,
+      "elapsed_seconds": 3.4787587000000713,
+      "embedding_tokens": 1556
+    },
+    "bm25": {
+      "errors": 0,
+      "matched_links": 7,
+      "total_links": 16,
+      "micro_recall_at_5": 0.4375,
+      "macro_recall_at_5": 0.4666666666666667,
+      "ordinal_value_hits": 7,
+      "elapsed_seconds": 2.389374499999576,
+      "embedding_tokens": 0
+    },
+    "hybrid": {
+      "errors": 0,
+      "matched_links": 7,
+      "total_links": 16,
+      "micro_recall_at_5": 0.4375,
+      "macro_recall_at_5": 0.4666666666666667,
+      "ordinal_value_hits": 7,
+      "elapsed_seconds": 3.794361799998569,
+      "embedding_tokens": 1556
+    },
+    "hybrid_weighted": {
+      "errors": 0,
+      "matched_links": 7,
+      "total_links": 16,
+      "micro_recall_at_5": 0.4375,
+      "macro_recall_at_5": 0.4666666666666667,
+      "ordinal_value_hits": 7,
+      "elapsed_seconds": 3.797989099998631,
+      "embedding_tokens": 1556
+    }
+  }
+}
