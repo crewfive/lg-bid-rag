@@ -385,6 +385,16 @@ r1 = {
 - 원본 `search_documents`와 R1 `search_documents`는 이름은 같고 인자가 다릅니다. import할 때 경로로 구분합니다.
 - 원본 Agent 진입은 async입니다(`CrewBidReviewAgent.analyze` / `resume` / `reanalyze`).
 
+**색인 (`rag/r1/index.py` `index_notice`, 2026-11-29 구현)**
+
+- 입력: `index_notice(bid_no, bid_ord, docs)`, `docs`는 `ParsedDocument` 목록입니다. 청크는 `rag/r1/chunker.py`(3-4 규칙, 기준 구현 `experiments/r1_eval/chunker_final.py`와 같은 결과)로 만듭니다.
+- 반환: `{"indexed": {file_id: 청크 수}, "skipped": [file_id], "not_indexed": {file_id: 이유}}`. 읽기 실패 문서와 청크가 0개인 문서는 `not_indexed`입니다. 실패하면 `RetrievalError(source="R1")`이고, 그 전에 끝난 file_id는 색인된 채로 남습니다(파일 단위로 한 번에 넣음).
+- 다시 색인할 때: 같은 (bid_no, bid_ord, file_id)가 이미 있으면 내용이 바뀌었어도 다시 임베딩하지 않고 `skipped`로 돌려줍니다. 새 file_id만 더합니다. 차수가 다르면 따로 색인합니다.
+- 저장: 컬렉션 `r1_chunks` 하나, 위치는 `RAG_CHROMA_PATH`(공통 설정). 임베딩은 `index_text`, 저장 문서는 원문 `text`입니다. BM25는 검색할 때 필터를 통과한 청크로 만듭니다.
+- 메타데이터 칸: `bid_no`, `bid_ord`, `file_id`, `kind`, `page_start`, `page_end`, `section_path`, `is_table`(항상 False), `text_type`("source"), `file_name`, `index_text`(조항 제목 접두어를 붙인 색인용 글, BM25용). 누출 방지 칸(`posted_at` 등)은 R1이 쓰지 않아 넣지 않습니다. 제안요청정보(`rfp_info`)도 kind·file_id 그대로 같은 방식으로 색인합니다.
+- `ParsedDocument.fmt`(새 칸, 기본 None): 첫 바이트로 판별한 실제 형식(pdf/hwp/hwpx)입니다. `read_document_structured` 결과의 `"format"` 키로 `G2BDocumentSource`가 채웁니다. 청크의 PDF 줄 잇기가 이 값을 씁니다(없으면 확장자로 판단).
+- 한글 구간 문서의 겹침 제거: 구간 시작을 (n−1)×2700으로 계산합니다. 마지막을 뺀 구간이 정확히 3,000자가 아니면 그 문서만 겹침 제거를 건너뛰고(겹친 채로 청크) WARNING 로그를 남깁니다.
+
 
 ---
 

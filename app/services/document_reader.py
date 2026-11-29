@@ -423,6 +423,8 @@ def read_document_structured(
         .lower()
     )
 
+    fmt = None  # 결과의 "format": 첫 바이트(안 되면 확장자)로 판별한 형식 (2026-11-29)
+
     try:
 
         # 형식은 첫 바이트로 정한다. 첫 바이트로 판별이 안 될 때만 확장자를 쓴다 (2026-11-29, rag.common.filetype).
@@ -454,6 +456,7 @@ def read_document_structured(
                 "success": True,
                 "filename": filename,
                 "extension": extension,
+                "format": fmt,
 
                 "location_type":
                     "page",
@@ -538,6 +541,7 @@ def read_document_structured(
 
                 "extension":
                     extension,
+                "format": fmt,
 
                 "location_type":
                     location_type,
@@ -562,6 +566,7 @@ def read_document_structured(
             "success": False,
             "filename": filename,
             "extension": extension,
+            "format": fmt,
             "location_type": None,
             "unit_count": 0,
             "text_length": 0,
@@ -580,6 +585,7 @@ def read_document_structured(
             "success": False,
             "filename": filename,
             "extension": extension,
+            "format": fmt,
             "location_type": None,
             "unit_count": 0,
             "text_length": 0,

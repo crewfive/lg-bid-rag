@@ -108,4 +108,6 @@ class G2BDocumentSource:
                 if result.get("location_type") == "page"
                 else "chunk"
             ),
+            # 첫 바이트로 판별한 실제 형식 (R1 청크의 PDF 줄 잇기용)
+            fmt=result.get("format"),
         )

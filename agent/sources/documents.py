@@ -23,6 +23,8 @@ class ParsedDocument(BaseModel):
     fail_reason: str | None = None
     # page: 실제 쪽 번호 / chunk: 쪽 경계를 모르는 HWP를 일정 길이로 자른 구간 번호
     unit: Literal["page", "chunk"] = "page"
+    # 첫 바이트로 판별한 실제 형식(pdf/hwp/hwpx). 확장자와 다를 수 있다. 모르면 None (2026-11-29, R1 청크의 PDF 줄 잇기용)
+    fmt: str | None = None
 
     @property
     def ok(self) -> bool:
