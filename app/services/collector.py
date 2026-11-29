@@ -12,6 +12,15 @@ G2B_API_KEY = os.getenv("G2B_API_KEY")
 BASE_URL = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService"
 
 
+def _extra_files(item: dict) -> dict:
+    """나라장터 첨부 4~10 (ntceSpecFileNm4~10, ntceSpecDocUrl4~10). 1~3은 아래에서 따로 읽는다 (2026-11-29)."""
+    out = {}
+    for i in range(4, 11):
+        out[f"file_{i}_name"] = item.get(f"ntceSpecFileNm{i}") or None
+        out[f"file_{i}_url"] = item.get(f"ntceSpecDocUrl{i}") or None
+    return out
+
+
 # -----------------------------
 # 1. 기존 Mock 데이터
 # -----------------------------
@@ -256,6 +265,8 @@ def extract_notice_items(data: dict) -> list[dict]:
                 item.get("ntceSpecDocUrl3")
                 or None
             ),
+
+            **_extra_files(item),
         })
 
     return results
@@ -395,6 +406,8 @@ def convert_to_notice(item: dict) -> Notice:
             item.get("ntceSpecDocUrl3")
             or None
         ),
+
+        **_extra_files(item),
     )
 
 def collect_real_notice_models(

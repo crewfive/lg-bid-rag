@@ -12,19 +12,13 @@ def _get_files(
     (파일명, URL) 형태로 반환한다.
     """
 
+    # 첨부 1~10 (2026-11-29). 제안요청서가 10개 첨부 어디에도 없을 때만 이전 공고 제안요청서를 찾는다.
     return [
         (
-            notice.file_1_name,
-            notice.file_1_url,
-        ),
-        (
-            notice.file_2_name,
-            notice.file_2_url,
-        ),
-        (
-            notice.file_3_name,
-            notice.file_3_url,
-        ),
+            getattr(notice, f"file_{i}_name"),
+            getattr(notice, f"file_{i}_url"),
+        )
+        for i in range(1, 11)
     ]
 
 

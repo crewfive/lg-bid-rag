@@ -93,6 +93,22 @@ class Notice(BaseModel):
     file_3_name: str | None = None
     file_3_url: str | None = None
 
+    # 첨부 4~10 (R1: 나라장터 API 첨부 1~10을 모두 받는다, 2026-11-29)
+    file_4_name: str | None = None
+    file_4_url: str | None = None
+    file_5_name: str | None = None
+    file_5_url: str | None = None
+    file_6_name: str | None = None
+    file_6_url: str | None = None
+    file_7_name: str | None = None
+    file_7_url: str | None = None
+    file_8_name: str | None = None
+    file_8_url: str | None = None
+    file_9_name: str | None = None
+    file_9_url: str | None = None
+    file_10_name: str | None = None
+    file_10_url: str | None = None
+
 
 class ScreenFields(BaseModel):
     large_company_allowed: Literal[

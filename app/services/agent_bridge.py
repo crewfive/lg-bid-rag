@@ -4,7 +4,10 @@
 관련 공고)는 호출하는 쪽(routers/agent_workflow.py)이 미리 구해서 넘긴다.
 """
 
+import logging
+import unicodedata
 from datetime import datetime, timedelta, timezone
+from pathlib import PurePath
 
 from contracts.schemas import (
     AnalyzeRequest,
@@ -32,6 +35,7 @@ from app.schemas import (
 )
 
 KST = timezone(timedelta(hours=9))
+log = logging.getLogger(__name__)
 
 
 # --------------------------------
@@ -163,22 +167,44 @@ def map_notice_type(
     return NoticeType.NEW
 
 
+_HWP_EXTS = {".hwp", ".hwpx"}
+
+
+def _stem(name: str) -> str:
+    return unicodedata.normalize("NFC", PurePath(name).stem).strip()
+
+
 def map_attachments(
     notice: Notice,
     fallback_rfp: dict | None = None,
+    rfp_info: dict | None = None,
 ) -> list[Attachment]:
     """
+    첨부 1~10을 f1~f10으로 넘긴다 (2026-11-29, 원본은 1~3).
+    확장자를 뺀 이름이 같은 PDF와 HWP(hwp/hwpx)가 둘 다 있으면 HWP만 넘기고 PDF는 로그에 남긴다.
+
     fallback_rfp:
         현재 공고에 RFP가 없을 때
         resolve_document()가 찾은 이전 공고의 RFP.
         파일명에 출처를 붙여 함께 넘긴다.
+    rfp_info:
+        제안요청정보 파일({"name", "url"}, API 첨부가 아님). 설정 INCLUDE_RFP_INFO가 켜져 있을 때만
+        file_id="rfp_info"로 넣는다. 실제 수집기 연결은 아직 없다.
     """
 
     files = [
-        ("f1", notice.file_1_name, notice.file_1_url),
-        ("f2", notice.file_2_name, notice.file_2_url),
-        ("f3", notice.file_3_name, notice.file_3_url),
+        (f"f{i}", getattr(notice, f"file_{i}_name"), getattr(notice, f"file_{i}_url"))
+        for i in range(1, 11)
     ]
+    files = [(file_id, name, url) for file_id, name, url in files if name and url]
+
+    hwp_stems = {_stem(name) for _, name, _ in files if PurePath(name).suffix.lower() in _HWP_EXTS}
+    kept = []
+    for file_id, name, url in files:
+        if PurePath(name).suffix.lower() == ".pdf" and _stem(name) in hwp_stems:
+            log.info("[%s] 같은 이름의 HWP가 있어 PDF를 넘기지 않음: %s %s", notice.bid_no, file_id, name)
+            continue
+        kept.append((file_id, name, url))
 
     attachments = [
         Attachment(
@@ -186,8 +212,7 @@ def map_attachments(
             file_name=name,
             url=url,
         )
-        for file_id, name, url in files
-        if name and url
+        for file_id, name, url in kept
     ]
 
     if fallback_rfp and fallback_rfp.get("url"):
@@ -201,6 +226,18 @@ def map_attachments(
                 url=fallback_rfp["url"],
             )
         )
+
+    if rfp_info and rfp_info.get("url") and rfp_info.get("name"):
+        from agent.config import get_settings
+
+        if get_settings().include_rfp_info:
+            attachments.append(
+                Attachment(
+                    file_id="rfp_info",
+                    file_name=rfp_info["name"],
+                    url=rfp_info["url"],
+                )
+            )
 
     return attachments
 
@@ -297,6 +334,7 @@ def build_analyze_request(
     license_limits: list[dict] | None = None,
     fallback_rfp: dict | None = None,
     related_notices: list[RelatedNotice] | None = None,
+    rfp_info: dict | None = None,
 ) -> AnalyzeRequest:
     """
     규칙 필터를 통과한 공고를 에이전트 입력으로 바꾼다.
@@ -373,6 +411,7 @@ def build_analyze_request(
         attachments=map_attachments(
             notice,
             fallback_rfp,
+            rfp_info,
         ),
         filter_flags=map_filter_flags(
             prepared.filter.flags

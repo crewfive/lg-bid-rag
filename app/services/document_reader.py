@@ -3,6 +3,8 @@ from pathlib import Path
 
 import requests
 from pypdf import PdfReader
+
+from rag.common.filetype import detect_format
 from extract_hwp import (
     extract_text_from_hwp,
 )
@@ -423,11 +425,21 @@ def read_document_structured(
 
     try:
 
+        # 형식은 첫 바이트로 정한다. 첫 바이트로 판별이 안 될 때만 확장자를 쓴다 (2026-11-29, rag.common.filetype).
+        # 예: 확장자는 .hwpx인데 내용은 hwp(OLE)인 파일. extract_hwp가 확장자로 hwp/hwpx를 고르므로
+        # 임시 파일 확장자를 판별한 형식에 맞춘다.
+        fmt = detect_format(path)
+
+        if fmt in {"hwp", "hwpx"} and path.suffix.lower() != f".{fmt}":
+            renamed = path.with_suffix(f".{fmt}")
+            path.rename(renamed)
+            path = renamed
+
         # -------------------------
         # PDF
         # -------------------------
 
-        if extension == ".pdf":
+        if fmt == "pdf":
 
             units = read_pdf_pages(
                 path
@@ -466,9 +478,9 @@ def read_document_structured(
         # HWP / HWPX
         # -------------------------
 
-        if extension in {
-            ".hwp",
-            ".hwpx",
+        if fmt in {
+            "hwp",
+            "hwpx",
         }:
 
             text = read_hwp(
@@ -555,8 +567,11 @@ def read_document_structured(
             "text_length": 0,
             "text": "",
             "units": [],
-            "error":
-                "지원하지 않는 문서 형식",
+            "error": (
+                "hwpx 구성이 없는 일반 zip"
+                if fmt == "zip"
+                else "지원하지 않는 문서 형식"
+            ),
         }
 
     except Exception as e:

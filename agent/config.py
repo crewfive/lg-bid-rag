@@ -27,6 +27,8 @@ class Settings:
     llm_timeout: int = field(default_factory=lambda: int(os.getenv("LLM_TIMEOUT", "120")))
     use_mock: bool = field(default_factory=lambda: os.getenv("AGENT_MOCK", "0") == "1")
     rework_limit: int = 1
+    # 제안요청정보 파일(file_id="rfp_info", API 첨부가 아님)을 분석 문서에 넣을지. 기본 끔 (2026-11-29)
+    include_rfp_info: bool = field(default_factory=lambda: os.getenv("INCLUDE_RFP_INFO", "0") == "1")
     eligibility_xlsx: Path = field(default_factory=lambda: _data_dir() / "자격확인_2026.xlsx")
     criteria_xlsx: Path = field(default_factory=lambda: _data_dir() / "기준표_2026.xlsx")
     company_csv: Path = field(default_factory=lambda: _data_dir() / "company_industries_lgcns.csv")
