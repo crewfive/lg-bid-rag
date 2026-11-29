@@ -6,6 +6,25 @@ from agent.sources.documents import ParsedDocument
 from contracts.schemas import AnalyzeRequest, Question, RfpSummary
 
 
+class RetrievalStepStatus(TypedDict):
+    """검색 한 단계의 결과. attempts는 실제 검색 함수 호출 횟수다."""
+
+    outcome: Literal["NOT_RUN", "FOUND", "EMPTY", "FAILED", "FALLBACK"]
+    attempts: int
+    error: dict[str, Any] | None
+    fallback: str | None
+
+
+class RetrievalStatus(TypedDict):
+    """실행한 검색 단계만 기록한다. 누락된 단계는 미실행으로 취급한다."""
+
+    r1_qualification: NotRequired[RetrievalStepStatus]
+    r1_rfp: NotRequired[RetrievalStepStatus]
+    r3: NotRequired[RetrievalStepStatus]
+    r2_candidates: NotRequired[RetrievalStepStatus]
+    r2_suitability_references: NotRequired[RetrievalStepStatus]
+
+
 class WorkflowState(TypedDict):
     # build_graph(deps)면 자격 노드가 채운다. deps 없이 부르면 호출자가 검증된 Eligibility를 넣는다.
     eligibility: NotRequired[dict[str, Any]]
@@ -19,3 +38,9 @@ class WorkflowState(TypedDict):
     status: NotRequired[Literal["RUNNING", "EARLY_EXIT", "WAITING_HUMAN"]]
     workflow_step: NotRequired[Literal["rfp_analysis", "early_exit", "waiting_human"]]
     reason_summary: NotRequired[str]
+    r1_qualification_pages: NotRequired[list[dict[str, Any]]]
+    r1_rfp_text: NotRequired[str]
+    r3_hits: NotRequired[list[dict[str, Any]]]
+    r2_candidates: NotRequired[list[dict[str, Any]]]
+    r2_suitability_references: NotRequired[list[dict[str, Any]]]
+    retrieval_status: NotRequired[RetrievalStatus]
