@@ -19,20 +19,26 @@ def _items(items: list[VerifyItem]) -> str:
     )
 
 
+ROLE = "독립 검증자"
+GOAL = "인용이 주장을 의미상 실제로 뒷받침하는지 확인한다"
+
+
 def _agent() -> Agent:
     return Agent(
-        role="독립 검증자",
-        goal="인용이 주장을 의미상 실제로 뒷받침하는지 확인한다",
-        backstory=BACKSTORY,
+        role=ROLE, goal=GOAL, backstory=BACKSTORY,
         tools=[],
         llm=build_llm("verifier"), allow_delegation=False, max_iter=3, verbose=False,
     )
 
 
+def task_description(*, items: list[VerifyItem], context: str) -> str:
+    return TASK_DESCRIPTION.safe_substitute(context=CONTEXT.get(context, context), items=_items(items))
+
+
 def build_crew(*, items: list[VerifyItem], context: str) -> Crew:
     agent = _agent()
     task = Task(
-        description=TASK_DESCRIPTION.safe_substitute(context=CONTEXT.get(context, context), items=_items(items)),
+        description=task_description(items=items, context=context),
         expected_output="VerificationDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=VerificationDraft,
@@ -46,15 +52,19 @@ ITEM_TITLE = {
 }
 
 
-def build_restriction_crew(*, groups: dict[str, list[tuple[str, str]]], clause: str = "") -> Crew:
+def restriction_description(*, groups: dict[str, list[tuple[str, str]]], clause: str = "") -> str:
     """groups: 조건 → [(문장 번호, 문장)]. 코드가 첨부 문서 전체에서 뽑은 문장과 입찰참가자격 조항을 함께 보여 준다."""
-    agent = _agent()
     sentences = "\n\n".join(
         f"## item={item} ({ITEM_TITLE[item]})\n" + "\n".join(f"- [{sid}] {text}" for sid, text in rows)
         for item, rows in groups.items()
     )
+    return RESTRICTION_TASK.safe_substitute(sentences=sentences, clause=clause or "(참가자격 조항을 찾지 못함)")
+
+
+def build_restriction_crew(*, groups: dict[str, list[tuple[str, str]]], clause: str = "") -> Crew:
+    agent = _agent()
     task = Task(
-        description=RESTRICTION_TASK.safe_substitute(sentences=sentences, clause=clause or "(참가자격 조항을 찾지 못함)"),
+        description=restriction_description(groups=groups, clause=clause),
         expected_output="RestrictionCheckDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=RestrictionCheckDraft,

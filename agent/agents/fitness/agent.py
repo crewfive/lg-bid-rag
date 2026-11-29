@@ -79,29 +79,41 @@ def _criterion_line(c: FitnessCriterion, decided: RuleJudgement | None) -> str:
     return s + (f" / 충족 정의: {rule}" if (rule := met_rule(c.name)) else "")
 
 
+ROLE = "참여 적합도 검토자"
+GOAL = "기준표_2026 적합도 기준마다 충족/미충족을 판정하고 유사 사례로 근거를 낸다. 등급은 코드가 점수로 정한다. 공고를 거르지 않는다"
+
+
+def task_description(
+    *, request: AnalyzeRequest, requirements: RfpSummary, eligibility: Eligibility, knowledge: Knowledge,
+    cases: list[ProjectCase], history: History, competition: Competition, human_notes: list[str],
+    decided: dict[str, RuleJudgement] | None = None, similar: list[tuple[BidResult, str]] | None = None,
+) -> str:
+    decided = decided or {}
+    unconfirmed = "- 주의: 자격 미확정 상태(담당자 미응답)입니다. 의견은 참고용입니다." if eligibility.unconfirmed else ""
+    return TASK_DESCRIPTION.safe_substitute(
+        **notice_values(request), eligibility=_eligibility(eligibility), unconfirmed=unconfirmed,
+        requirements=_requirements(requirements),
+        criteria="\n".join(_criterion_line(c, decided.get(c.name)) for c in knowledge.criteria),
+        rules="\n".join(f"{i}. {r}" for i, r in enumerate(knowledge.fitness_rules, 1)),
+        cases=_cases(cases), aggregates=_aggregates(history, competition), similar=_similar(similar or []),
+        human_notes=human_notes_text(human_notes),
+    )
+
+
 def build_crew(
     *, request: AnalyzeRequest, requirements: RfpSummary, eligibility: Eligibility, knowledge: Knowledge,
     cases: list[ProjectCase], history: History, competition: Competition, human_notes: list[str],
     decided: dict[str, RuleJudgement] | None = None, similar: list[tuple[BidResult, str]] | None = None,
 ) -> Crew:
-    decided = decided or {}
-    unconfirmed = "- 주의: 자격 미확정 상태(담당자 미응답)입니다. 의견은 참고용입니다." if eligibility.unconfirmed else ""
     agent = Agent(
-        role="참여 적합도 검토자",
-        goal="기준표_2026 적합도 기준마다 충족/미충족을 판정하고 유사 사례로 근거를 낸다. 등급은 코드가 점수로 정한다. 공고를 거르지 않는다",
-        backstory=BACKSTORY,
+        role=ROLE, goal=GOAL, backstory=BACKSTORY,
         tools=[],
         llm=build_llm("fitness"), allow_delegation=False, max_iter=3, verbose=False,
     )
     task = Task(
-        description=TASK_DESCRIPTION.safe_substitute(
-            **notice_values(request), eligibility=_eligibility(eligibility), unconfirmed=unconfirmed,
-            requirements=_requirements(requirements),
-            criteria="\n".join(_criterion_line(c, decided.get(c.name)) for c in knowledge.criteria),
-            rules="\n".join(f"{i}. {r}" for i, r in enumerate(knowledge.fitness_rules, 1)),
-            cases=_cases(cases), aggregates=_aggregates(history, competition), similar=_similar(similar or []),
-            human_notes=human_notes_text(human_notes),
-        ),
+        description=task_description(request=request, requirements=requirements, eligibility=eligibility,
+                                     knowledge=knowledge, cases=cases, history=history, competition=competition,
+                                     human_notes=human_notes, decided=decided, similar=similar),
         expected_output="FitnessDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=FitnessDraft,

@@ -8,20 +8,15 @@ from datetime import date
 from crewai.tools import BaseTool
 from pydantic import BaseModel, Field, PrivateAttr
 
-from contracts.schemas import AttachmentKind
 from agent.sources.bid_results import BidResultSource
 from agent.sources.documents import ParsedDocument
-from agent.tools.document_search import search_documents
-
-
-class DocumentSearchInput(BaseModel):
-    query: str = Field(description="찾을 키워드들 (공백으로 구분)")
-    file_kind: str | None = Field(default=None, description="NOTICE_DOC(공고서) / RFP(제안요청서) / 생략하면 전체")
+from agent.tools import search_tool
+from agent.tools.search_tool import DocumentSearchInput
 
 
 class DocumentSearchTool(BaseTool):
-    name: str = "document_search"
-    description: str = "공고서·제안요청서에서 키워드가 많이 나오는 쪽을 찾아 file_id, 쪽 번호, 본문을 돌려준다."
+    name: str = search_tool.NAME
+    description: str = search_tool.DESCRIPTION
     args_schema: type[BaseModel] = DocumentSearchInput
     _docs: list[ParsedDocument] = PrivateAttr(default_factory=list)
 
@@ -30,9 +25,7 @@ class DocumentSearchTool(BaseTool):
         self._docs = docs
 
     def _run(self, query: str, file_kind: str | None = None) -> str:
-        kind = AttachmentKind(file_kind) if file_kind in AttachmentKind.__members__ else None
-        hits = search_documents(self._docs, query, kind=kind, top_k=3)
-        return json.dumps(hits, ensure_ascii=False) if hits else "검색 결과 없음"
+        return search_tool.run_search(self._docs, query, file_kind)
 
 
 class BidResultSearchInput(BaseModel):

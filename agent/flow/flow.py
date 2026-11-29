@@ -213,6 +213,144 @@ def select_candidates(request: AnalyzeRequest, results: list[BidResult]) -> list
     return [r for _, r in scored[:MAX_CANDIDATES]]
 
 
+def _nlog(notice_id: str, msg: str, *args, level: int = logging.INFO) -> None:
+    log.log(level, "[%s] " + msg, notice_id, *args)
+
+
+def judge_eligibility(
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str]
+) -> tuple[Eligibility, bool | None, str]:
+    """자격 확인 단계 (Flow와 LangGraph 노드가 같이 쓴다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다."""
+    d, nid = deps, request.notice_id
+    core = [x for x in docs if x.ok and x.kind is not AttachmentKind.ETC]
+    if not core:  # G5 / 보류-3
+        _nlog(nid, "공고서·제안요청서를 받지 못함 → 사람 확인 대기 (보류-3)", level=logging.WARNING)
+        return no_documents_eligibility(request, docs), None, ""
+    k = d.knowledge
+    cases = filter_eligibility_cases(
+        k.eligibility_cases, mode=request.mode, bid_no=request.notice.bid_no,
+        posted_at=request.notice.posted_at, case_dates=case_post_dates(k), project_cases=k.project_cases,
+    )
+    _nlog(nid, "자격 사례 %d/%d건 사용 (누출 방지 %s), 담당자 메모 %d건", len(cases), len(k.eligibility_cases),
+          request.mode.value, len(human_notes))
+    kwargs = dict(request=request, docs=docs, knowledge=k, cases=cases, human_notes=human_notes)
+    draft = _fallback_restriction_quotes(_snap_quotes(d.runner.judge_eligibility(feedback=[], **kwargs), docs, nid), docs, nid)
+    _log_eligibility_draft(nid, draft, "1차")
+    failed = _verify(d.runner, docs, _eligibility_claims(draft, request), "eligibility", nid)
+    gaps = evidence_gaps(draft, request)  # 근거를 비운 행: 재작업만 시키고 판정은 가드가 정한다
+    for i in range(d.rework_limit):
+        if not (failed or gaps):
+            break
+        redo = {f.key for f in failed + gaps}
+        _nlog(nid, "근거 검증 실패 %d건, 근거 누락 %d건 → 자격 판정 재작업 %d회차 (해당 행만 교체)%s", len(failed), len(gaps),
+              i + 1, "".join(f"\n  - {g.key}: {g.reason}" for g in gaps))
+        reworked = _fallback_restriction_quotes(
+            _snap_quotes(d.runner.judge_eligibility(feedback=failed + gaps, **kwargs), docs, nid), docs, nid)
+        _log_eligibility_draft(nid, reworked, f"재작업 {i + 1}회차")
+        draft, taken = _merge_rework(draft, reworked, redo)
+        # 재작업에서 받지 못한 행은 이전 실패를 그대로 둔다
+        failed = [f for f in failed if f.key not in taken]
+        failed += _verify(d.runner, docs, _eligibility_claims(draft, request, taken), "eligibility", nid)
+        gaps = [g for g in evidence_gaps(draft, request) if g.key in taken or g.key in redo]
+    review = _review_restrictions(d.runner, request, draft, docs)
+    e = apply_eligibility_guards(
+        draft, request=request, docs=docs, failed_keys={f.key for f in failed}, restriction_review=review
+    )
+    _nlog(nid, "자격 확인 최종: %s%s%s", e.overall.value, "".join(
+        f"\n  - {c.item_label}: {c.verdict.value} (일치={c.match.value if c.match else '-'}, "
+        f"근거={c.evidence.label if c.evidence else '-'}{'' if not c.evidence or c.evidence.verified else ', 미검증'})"
+        for c in e.conditions
+    ), f"\n  사유: {e.waiting_reason or e.early_exit_reason}" if (e.waiting_reason or e.early_exit_reason) else "")
+    return e, draft.is_sw_project, draft.sw_basis
+
+
+def _review_restrictions(
+    runner: AgentRunner, req: AnalyzeRequest, draft: EligibilityDraft, docs: list[ParsedDocument]
+) -> dict[ConditionItem, RestrictionResult]:
+    """자체공고 대기업·중기간 행: 코드가 문서 전체에서 '대기업'·'중소기업' 문장을 뽑고, 있으면 그 문장만
+    근거 검증 Agent에게 보여 줘 참여 제한 문장인지 묻는다. 문장이 없으면 Agent를 부르지 않는다 (가드가 바로 가능)."""
+    nid = req.notice_id
+    groups: dict[str, list[tuple[str, str]]] = {}
+    for c in draft.conditions:
+        if not needs_restriction_review(c, screen_value(req, c.item), docs):
+            continue
+        cands = restriction_candidates(c.item, docs)
+        _nlog(nid, "제한 문장 후보 %s: %d개%s", c.item.value, len(cands), "".join(
+            f"\n  - [{x.sid}] {x.file_id} p.{x.page}: {x.text[:80]}" for x in cands))
+        if cands and not has_hard_restriction(c.item, cands) and not sme_clause_clear(c.item, docs):
+            # 한정이 분명한 문장이 있거나(불가-3), 참가자격 조항에 중소기업이 없으면(가능) Agent 없이 코드가 정한다
+            groups[c.item.value] = [(x.sid, x.text) for x in cands]
+    if not groups:
+        return {}
+    try:
+        clause = qualification_clause(docs)
+        _nlog(nid, "제한 문장 판단에 함께 보낸 참가자격 조항: %s", clause[:200] or "(찾지 못함)")
+        draft_review = runner.check_restrictions(groups=groups, clause=clause)
+    except Exception as exc:  # noqa: BLE001 판단 실패는 사람 확인으로 둔다
+        _nlog(nid, "제한 문장 판단 실패 → 사람 확인 유지: %s", exc, level=logging.WARNING)
+        return {}
+    out = {ConditionItem(r.item): r for r in draft_review.results if r.item in groups}
+    _nlog(nid, "제한 문장 판단 (근거 검증 Agent):%s", "".join(
+        f"\n  - {k.value}: {'제한 있음 ' + (r.sentence_id or '') if r.restricted else '제한 없음'} | {r.reason}"
+        for k, r in out.items()))
+    return out
+
+
+def _log_eligibility_draft(notice_id: str, draft: EligibilityDraft, label: str) -> None:
+    _nlog(notice_id, "자격 판정 Agent %s 출력: SW 사업=%s, 참가자격 조항 전체 읽음=%s, 제안요청서 확인=%s%s", label,
+          draft.is_sw_project, draft.requirement_clause_fully_parsed, draft.rfp_checked, "".join(
+        f"\n  - {c.item.value}: {c.verdict} 신호={','.join(c.signal_codes) or '-'} 근거="
+        + (f"{c.evidence.source} {c.evidence.file_id or ''} p.{c.evidence.page} \"{(c.evidence.quote or '')[:60]}\""
+           if c.evidence and c.evidence.source else ("출처 인식 실패" if c.evidence else "-"))
+        + f" | {c.reasoning or ''}"
+        for c in draft.conditions
+    ))
+
+
+def analyze_requirements(
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
+    is_sw_project: bool | None, sw_basis: str,
+) -> tuple[RfpSummary, list[Question]]:
+    """제안요청서 분석 단계 (Flow와 LangGraph 노드가 같이 쓴다). (요약, 근거 확인 질문)을 돌려준다. 질문 번호는 아직 없다."""
+    d, nid = deps, request.notice_id
+    kwargs = dict(request=request, docs=docs, knowledge=d.knowledge, human_notes=human_notes)
+    rfp_ok = any(x.ok and x.kind is AttachmentKind.RFP for x in docs)
+    _nlog(nid, "제안요청서 %s", "파싱 성공" if rfp_ok else "없음 또는 파싱 실패 → 공고서로 분석 (기재 없음 항목이 많을 수 있음)",
+          level=logging.INFO if rfp_ok else logging.WARNING)
+    draft = d.runner.analyze_requirements(feedback=[], **kwargs)
+    failed = _verify(d.runner, docs, _requirement_claims(draft, request, docs), "requirements", nid)
+    for i in range(d.rework_limit):
+        if not failed:
+            break
+        _nlog(nid, "근거 검증 실패 %d건 → 제안요청서 분석 재작업 %d회차", len(failed), i + 1)
+        draft = d.runner.analyze_requirements(feedback=failed, **kwargs)
+        failed = _verify(d.runner, docs, _requirement_claims(draft, request, docs), "requirements", nid)
+    summary = build_rfp_summary(draft, docs, request.notice)
+    sw, sw_where = sw_project(request.notice, is_sw_project, sw_basis)
+    domains = [x for x in summary.domains if x is not Domain.NON_SW] + ([Domain.NON_SW] if sw is False else [])
+    summary = summary.model_copy(update={"domains": domains})  # SW가 아닌 용역 분야는 C3와 같은 판정을 쓴다
+    _nlog(nid, "SW 사업 판단: %s (%s)", sw, sw_where or "판단 근거 없음")
+    _nlog(nid, "제안요청서 요약: 분야=%s%s", [x.value for x in summary.domains] or "-", "".join(
+        f"\n  - {f}: "
+        + (f"{item.amount}원" if f == "budget" else (item.text or "")[:60])
+        + f" | 근거={item.evidence.label if item.evidence else '-'}"
+        + ("" if not item.evidence or item.evidence.verified else " (미검증)")
+        for f in REQUIREMENT_FIELDS for item in [getattr(summary, f)]
+    ))
+    questions = []
+    for f in failed:
+        item = getattr(summary, f.key)
+        if item.evidence is not None:
+            summary = summary.model_copy(
+                update={f.key: item.model_copy(update={"evidence": item.evidence.model_copy(update={"verified": False})})}
+            )
+        questions.append(
+            Question(question_id="", question=f"제안요청서 '{f.key}' 항목의 근거 확인 필요: {f.reason}",
+                     source_item=f.key)
+        )
+    return summary, questions
+
+
 class BidReviewFlow(Flow[ReviewState]):
     _deps: FlowDeps = PrivateAttr()
 
@@ -249,90 +387,8 @@ class BidReviewFlow(Flow[ReviewState]):
 
     @listen("eligibility")
     def judge_eligibility(self):
-        s, d = self.state, self._deps
-        docs = s.documents
-        core = [x for x in docs if x.ok and x.kind is not AttachmentKind.ETC]
-        if not core:  # G5 / 보류-3
-            self._log("공고서·제안요청서를 받지 못함 → 사람 확인 대기 (보류-3)", level=logging.WARNING)
-            s.eligibility = no_documents_eligibility(s.request, docs)
-            return
-        k = d.knowledge
-        cases = filter_eligibility_cases(
-            k.eligibility_cases, mode=s.request.mode, bid_no=s.request.notice.bid_no,
-            posted_at=s.request.notice.posted_at, case_dates=case_post_dates(k), project_cases=k.project_cases,
-        )
-        self._log("자격 사례 %d/%d건 사용 (누출 방지 %s), 담당자 메모 %d건", len(cases), len(k.eligibility_cases),
-                  s.request.mode.value, len(s.human_notes))
-        kwargs = dict(request=s.request, docs=docs, knowledge=k, cases=cases, human_notes=s.human_notes)
-        nid = s.request.notice_id
-        draft = _fallback_restriction_quotes(_snap_quotes(d.runner.judge_eligibility(feedback=[], **kwargs), docs, nid), docs, nid)
-        self._log_eligibility_draft(draft, "1차")
-        failed = _verify(d.runner, docs, _eligibility_claims(draft, s.request), "eligibility", nid)
-        gaps = evidence_gaps(draft, s.request)  # 근거를 비운 행: 재작업만 시키고 판정은 가드가 정한다
-        for i in range(d.rework_limit):
-            if not (failed or gaps):
-                break
-            redo = {f.key for f in failed + gaps}
-            self._log("근거 검증 실패 %d건, 근거 누락 %d건 → 자격 판정 재작업 %d회차 (해당 행만 교체)%s", len(failed), len(gaps),
-                      i + 1, "".join(f"\n  - {g.key}: {g.reason}" for g in gaps))
-            reworked = _fallback_restriction_quotes(
-                _snap_quotes(d.runner.judge_eligibility(feedback=failed + gaps, **kwargs), docs, nid), docs, nid)
-            self._log_eligibility_draft(reworked, f"재작업 {i + 1}회차")
-            draft, taken = _merge_rework(draft, reworked, redo)
-            # 재작업에서 받지 못한 행은 이전 실패를 그대로 둔다
-            failed = [f for f in failed if f.key not in taken]
-            failed += _verify(d.runner, docs, _eligibility_claims(draft, s.request, taken), "eligibility", nid)
-            gaps = [g for g in evidence_gaps(draft, s.request) if g.key in taken or g.key in redo]
-        s.is_sw_project, s.sw_basis = draft.is_sw_project, draft.sw_basis
-        review = self._review_restrictions(draft, docs)
-        s.eligibility = apply_eligibility_guards(
-            draft, request=s.request, docs=docs, failed_keys={f.key for f in failed}, restriction_review=review
-        )
-        e = s.eligibility
-        self._log("자격 확인 최종: %s%s%s", e.overall.value, "".join(
-            f"\n  - {c.item_label}: {c.verdict.value} (일치={c.match.value if c.match else '-'}, "
-            f"근거={c.evidence.label if c.evidence else '-'}{'' if not c.evidence or c.evidence.verified else ', 미검증'})"
-            for c in e.conditions
-        ), f"\n  사유: {e.waiting_reason or e.early_exit_reason}" if (e.waiting_reason or e.early_exit_reason) else "")
-
-    def _review_restrictions(self, draft: EligibilityDraft, docs: list[ParsedDocument]) -> dict[ConditionItem, RestrictionResult]:
-        """자체공고 대기업·중기간 행: 코드가 문서 전체에서 '대기업'·'중소기업' 문장을 뽑고, 있으면 그 문장만
-        근거 검증 Agent에게 보여 줘 참여 제한 문장인지 묻는다. 문장이 없으면 Agent를 부르지 않는다 (가드가 바로 가능)."""
-        req = self.state.request
-        groups: dict[str, list[tuple[str, str]]] = {}
-        for c in draft.conditions:
-            if not needs_restriction_review(c, screen_value(req, c.item), docs):
-                continue
-            cands = restriction_candidates(c.item, docs)
-            self._log("제한 문장 후보 %s: %d개%s", c.item.value, len(cands), "".join(
-                f"\n  - [{x.sid}] {x.file_id} p.{x.page}: {x.text[:80]}" for x in cands))
-            if cands and not has_hard_restriction(c.item, cands) and not sme_clause_clear(c.item, docs):
-                # 한정이 분명한 문장이 있거나(불가-3), 참가자격 조항에 중소기업이 없으면(가능) Agent 없이 코드가 정한다
-                groups[c.item.value] = [(x.sid, x.text) for x in cands]
-        if not groups:
-            return {}
-        try:
-            clause = qualification_clause(docs)
-            self._log("제한 문장 판단에 함께 보낸 참가자격 조항: %s", clause[:200] or "(찾지 못함)")
-            draft_review = self._deps.runner.check_restrictions(groups=groups, clause=clause)
-        except Exception as exc:  # noqa: BLE001 판단 실패는 사람 확인으로 둔다
-            self._log("제한 문장 판단 실패 → 사람 확인 유지: %s", exc, level=logging.WARNING)
-            return {}
-        out = {ConditionItem(r.item): r for r in draft_review.results if r.item in groups}
-        self._log("제한 문장 판단 (근거 검증 Agent):%s", "".join(
-            f"\n  - {k.value}: {'제한 있음 ' + (r.sentence_id or '') if r.restricted else '제한 없음'} | {r.reason}"
-            for k, r in out.items()))
-        return out
-
-    def _log_eligibility_draft(self, draft: EligibilityDraft, label: str) -> None:
-        self._log("자격 판정 Agent %s 출력: SW 사업=%s, 참가자격 조항 전체 읽음=%s, 제안요청서 확인=%s%s", label,
-                  draft.is_sw_project, draft.requirement_clause_fully_parsed, draft.rfp_checked, "".join(
-            f"\n  - {c.item.value}: {c.verdict} 신호={','.join(c.signal_codes) or '-'} 근거="
-            + (f"{c.evidence.source} {c.evidence.file_id or ''} p.{c.evidence.page} \"{(c.evidence.quote or '')[:60]}\""
-               if c.evidence and c.evidence.source else ("출처 인식 실패" if c.evidence else "-"))
-            + f" | {c.reasoning or ''}"
-            for c in draft.conditions
-        ))
+        s = self.state
+        s.eligibility, s.is_sw_project, s.sw_basis = judge_eligibility(self._deps, s.request, s.documents, s.human_notes)
 
     @router(judge_eligibility)
     def route_eligibility(self):
@@ -351,45 +407,9 @@ class BidReviewFlow(Flow[ReviewState]):
     @listen(or_("eligible", "requirements"))
     def analyze_requirements(self):
         self._enter(Stage.RFP_ANALYSIS)
-        s, d = self.state, self._deps
-        docs = s.documents
-        kwargs = dict(request=s.request, docs=docs, knowledge=d.knowledge, human_notes=s.human_notes)
-        rfp_ok = any(x.ok and x.kind is AttachmentKind.RFP for x in docs)
-        self._log("제안요청서 %s", "파싱 성공" if rfp_ok else "없음 또는 파싱 실패 → 공고서로 분석 (기재 없음 항목이 많을 수 있음)",
-                  level=logging.INFO if rfp_ok else logging.WARNING)
-        draft = d.runner.analyze_requirements(feedback=[], **kwargs)
-        failed = _verify(d.runner, docs, _requirement_claims(draft, s.request, docs), "requirements", s.request.notice_id)
-        for i in range(d.rework_limit):
-            if not failed:
-                break
-            self._log("근거 검증 실패 %d건 → 제안요청서 분석 재작업 %d회차", len(failed), i + 1)
-            draft = d.runner.analyze_requirements(feedback=failed, **kwargs)
-            failed = _verify(d.runner, docs, _requirement_claims(draft, s.request, docs), "requirements", s.request.notice_id)
-        summary = build_rfp_summary(draft, docs, s.request.notice)
-        sw, sw_where = sw_project(s.request.notice, s.is_sw_project, s.sw_basis)
-        domains = [x for x in summary.domains if x is not Domain.NON_SW] + ([Domain.NON_SW] if sw is False else [])
-        summary = summary.model_copy(update={"domains": domains})  # SW가 아닌 용역 분야는 C3와 같은 판정을 쓴다
-        self._log("SW 사업 판단: %s (%s)", sw, sw_where or "판단 근거 없음")
-        self._log("제안요청서 요약: 분야=%s%s", [x.value for x in summary.domains] or "-", "".join(
-            f"\n  - {f}: "
-            + (f"{item.amount}원" if f == "budget" else (item.text or "")[:60])
-            + f" | 근거={item.evidence.label if item.evidence else '-'}"
-            + ("" if not item.evidence or item.evidence.verified else " (미검증)")
-            for f in REQUIREMENT_FIELDS for item in [getattr(summary, f)]
-        ))
-        questions = []
-        for f in failed:
-            item = getattr(summary, f.key)
-            if item.evidence is not None:
-                summary = summary.model_copy(
-                    update={f.key: item.model_copy(update={"evidence": item.evidence.model_copy(update={"verified": False})})}
-                )
-            questions.append(
-                Question(question_id="", question=f"제안요청서 '{f.key}' 항목의 근거 확인 필요: {f.reason}",
-                         source_item=f.key)
-            )
-        s.rfp_summary = summary
-        s.questions = questions
+        s = self.state
+        s.rfp_summary, s.questions = analyze_requirements(
+            self._deps, s.request, s.documents, s.human_notes, s.is_sw_project, s.sw_basis)
 
     @listen(or_(analyze_requirements, "fitness"))
     def review_fitness(self):
