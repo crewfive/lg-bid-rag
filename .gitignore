@@ -224,3 +224,9 @@ __marimo__/
 
 # 원본 Agent 실행 시 생기는 로컬 DB
 data/workflow_state.db
+
+# macOS
+.DS_Store
+
+# 측정 로그·결과 JSON (로컬 보관)
+log/
