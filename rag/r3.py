@@ -5,10 +5,6 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-import chromadb
-from kiwipiepy import Kiwi
-from rank_bm25 import BM25Okapi
-
 from rag.common import (
     EMBEDDING_MODEL,
     RetrievalError,
@@ -28,6 +24,7 @@ DEFAULT_MANIFEST = None
 
 @lru_cache(maxsize=1)
 def get_tokenizer():
+    from kiwipiepy import Kiwi
     # 같은 프로세스에서 Kiwi를 반복 생성하지 않습니다.
     return Kiwi(num_workers=1)
 
@@ -82,6 +79,8 @@ def retrieve(
             raise ValueError("pool_size는 top_k 이상의 정수여야 합니다.")
         if method not in {"vector", "bm25", "hybrid", "hybrid_weighted", "title_overlap"}:
             raise ValueError("method는 vector, bm25, hybrid, hybrid_weighted, title_overlap 중 하나입니다.")
+
+        import chromadb
 
         config = json.loads(
             Path(manifest_path).read_text(encoding="utf-8")
@@ -175,6 +174,8 @@ def retrieve(
             query_tokens = tokenize(query)
 
             if any(corpus) and query_tokens:
+                if method != "title_overlap":
+                    from rank_bm25 import BM25Okapi
                 scores = ([len(set(tokens) & set(query_tokens)) for tokens in corpus] if method == "title_overlap" else BM25Okapi(corpus).get_scores(query_tokens))
                 query_terms = set(query_tokens)
 
@@ -251,3 +252,158 @@ def retrieve(
         raise
     except Exception as exc:
         raise from_exception(exc, source=_source) from exc
+
+
+def attach_case_references(search_results, filters, *, reference_path):
+    """Convert retrieved ids to Agent cases without changing retrieve() or its ranking.
+
+    Only reviewed, time-eligible fields from a version-bound reference file
+    are forwarded. Missing/unreviewed fields stay null; gold is never read.
+    """
+    from rag.retrieval_config import (
+        load_active_documents, load_reference_records, reference_status,
+        resolve_selected_documents, document_source, optional_text, text_list,
+        source_location, has_source_location, integration_errors,
+    )
+    validate_filters(filters, source="R3")
+    with integration_errors("R3"):
+        documents, digest = load_active_documents("R3")
+        docs = resolve_selected_documents(search_results, documents, filters, "R3")
+        if not docs:
+            return []
+        records, reference_digest = load_reference_records(reference_path, "R3", digest)
+        output = []
+        for doc in docs:
+            meta = doc["metadata"]
+            record = records.get(doc["id"])
+            status = reference_status(record, doc, filters)
+            case = {
+                "id": doc["id"], "summary": None, "judgment": None, "reason": None,
+                "signals": None, "scope_limitations": None,
+                "source": {"document": document_source(doc), "reference": None},
+                "bid_no": meta["bid_no"], "bid_ord": meta["bid_ord"],
+                "content_type": meta.get("content_type", "미기재"),
+                "evidence_verified": meta.get("evidence_verified") is True,
+                "date_unverified": date_unverified(meta),
+                "reference_status": status,
+                "missing_fields": ["summary", "judgment", "reason", "signals", "scope_limitations"],
+                "documents_sha256": digest, "reference_sha256": reference_digest,
+            }
+            if status == "ready":
+                for key in ("summary", "judgment", "reason"):
+                    case[key] = optional_text(record.get(key), key)
+                case["signals"] = text_list(record.get("signals"), "signals")
+                case["scope_limitations"] = text_list(record.get("scope_limitations"), "scope_limitations")
+                case["source"]["reference"] = source_location(record.get("source"))
+                missing = [k for k in ("summary", "judgment", "reason", "signals", "scope_limitations")
+                           if case[k] is None]
+                if not has_source_location(case["source"]["reference"]):
+                    missing.append("source.reference")
+                case["missing_fields"] = missing
+                case["reference_status"] = "partial" if missing else "ready"
+            output.append(case)
+        return output
+
+
+ELIGIBILITY_CASE_FIELDS = (
+    "biz_seq", "name", "bid_no", "is_reissue", "org", "amount_eok",
+    "info_project", "sme_product", "screen_large_company", "verdict",
+    "signal_codes", "evidence_location", "evidence_text",
+)
+
+
+def _case_field_problems(payload):
+    """Validate without coercing unknown values into 0, False or empty strings."""
+    import math
+    problems = []
+    for key in ELIGIBILITY_CASE_FIELDS:
+        value = payload.get(key)
+        if value is None:
+            problems.append(key)
+            continue
+        if key == "biz_seq":
+            valid = type(value) is int and value > 0
+        elif key == "is_reissue":
+            valid = type(value) is bool
+        elif key == "amount_eok":
+            valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+        elif key == "signal_codes":
+            valid = isinstance(value, list) and all(isinstance(x, str) and x.strip() for x in value)
+        else:
+            valid = isinstance(value, str) and bool(value.strip())
+        if not valid:
+            raise ValueError("Invalid EligibilityCase field: " + key)
+    return problems
+
+
+def retrieve_for_agent(
+    query, filters, top_k=5, *, reference_path,
+    method="hybrid", pool_size=20, manifest_path=None,
+    vector_weight=1.0, bm25_weight=1.0, trace=None,
+):
+    """One graph call: retrieve, gate references and enrich metadata.
+
+    No retry, fallback or State writes. Unready hits remain visible.
+    EligibilityCase conversion and pick_cases policy are Agent-owned.
+    """
+    from copy import deepcopy
+    from rag.retrieval_config import (
+        load_active_documents, load_reference_records, integration_errors,
+    )
+    hits = retrieve(
+        query, filters, top_k=top_k, method=method, pool_size=pool_size,
+        manifest_path=manifest_path, vector_weight=vector_weight,
+        bm25_weight=bm25_weight, trace=trace,
+    )
+    if not hits:
+        return []
+    cases = attach_case_references(hits, filters, reference_path=reference_path)
+    with integration_errors("R3"):
+        documents, digest = load_active_documents("R3")
+        records, ref_digest = load_reference_records(reference_path, "R3", digest)
+        docs_by_id = {d["id"]: d for d in documents}
+        cases_by_id = {c["id"]: c for c in cases}
+        output = []
+        for hit in hits:
+            case = cases_by_id[hit["id"]]
+            if case["documents_sha256"] != digest or case["reference_sha256"] != ref_digest:
+                raise ValueError("Reference/corpus changed during case attachment")
+            meta = docs_by_id[hit["id"]]["metadata"]
+            allowed = case["reference_status"] in {"ready", "partial"}
+            extra = records.get(hit["id"], {}).get("agent_fields", {}) if allowed else {}
+            if not isinstance(extra, dict):
+                raise ValueError("agent_fields must be an object")
+            payload = {
+                "biz_seq": extra.get("biz_seq"),
+                "name": meta.get("title") or None,
+                "bid_no": meta["bid_no"],
+                "is_reissue": extra.get("is_reissue"),
+                "org": meta.get("agency") or None,
+                "amount_eok": extra.get("amount_eok"),
+                "info_project": extra.get("info_project"),
+                "sme_product": extra.get("sme_product"),
+                "screen_large_company": extra.get("screen_large_company"),
+                "verdict": case["judgment"],
+                "signal_codes": deepcopy(case["signals"]),
+                "evidence_location": meta.get("evidence_location") or None,
+                "evidence_text": case["reason"],
+            }
+            missing = _case_field_problems(payload)
+            result = deepcopy(hit)
+            result["metadata"].update(payload)
+            result["metadata"].update({
+                "summary": case["summary"],
+                "scope_limitations": deepcopy(case["scope_limitations"]),
+                "reference_source": deepcopy(case["source"]),
+                "agent_fields_source": deepcopy(records.get(hit["id"], {}).get("agent_fields_source")) if allowed else None,
+                "reference_status": case["reference_status"],
+                "reference_missing_fields": list(case["missing_fields"]),
+                "case_ready": allowed and not missing,
+                "case_missing_fields": missing,
+                "content_type": case["content_type"],
+                "evidence_verified": case["evidence_verified"],
+                "documents_sha256": digest,
+                "reference_sha256": ref_digest,
+            })
+            output.append(result)
+        return output

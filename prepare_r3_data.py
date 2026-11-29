@@ -1,4 +1,5 @@
 from rag.paths import data_path
+import argparse
 import json
 from pathlib import Path
 
@@ -271,5 +272,126 @@ def main():
             print(json.dumps(sample, ensure_ascii=False, indent=2))
 
 
+def build_reference_template(workbook_path=None):
+    """Draft from the final active corpus, not from old/raw workbook rows.
+
+    Keep previous source-review corrections. Do not use evaluation gold reasons
+    to invent scope limitations. Pending fields are not forwarded to an Agent.
+    """
+    import re
+    from rag.retrieval_config import load_active_documents, document_source
+    documents, digest = load_active_documents("R3")
+    records = []
+    for doc in documents:
+        meta = doc["metadata"]
+        past = doc.get("reference", {})
+        conditions, marker, evidence = doc["text"].partition("자격 근거:")
+        raw_signal = past.get("past_signal")
+        signals = [part.strip() for part in re.split(r"[,;]", raw_signal) if part.strip()] if isinstance(raw_signal, str) and raw_signal.strip() else None
+        src = document_source(doc)
+        # A workbook row identifies the historical judgment; original evidence
+        # file/location is separately preserved by the runtime result.
+        reference_source = {"file": src["workbook"], "sheet": src["sheet"],
+                            "row": src["row"], "location": meta.get("evidence_column"),
+                            "sha256": None}
+        records.append({
+            "id": doc["id"], "bid_no": meta["bid_no"], "bid_ord": meta["bid_ord"],
+            "review_status": "pending", "review_note": "",
+            "known_at": None, "known_at_basis": "",
+            "summary": conditions.strip() if marker else None,
+            "judgment": past.get("past_judgment") or None,
+            "reason": evidence.strip() if marker and evidence.strip() else None,
+            "signals": signals, "scope_limitations": None,
+            "source": reference_source,
+            "draft_note": "Indexed conditions/evidence are drafting material, not a reviewed reasoning summary. Check historical judgment availability and scope before approval.",
+        })
+    store = {"schema_version": 1, "source": "R3", "documents_sha256": digest,
+             "records": records}
+    return _populate_agent_fields(store, documents, workbook_path or INPUT_FILE)
+
+
+def write_reference_template(output_path, workbook_path=None):
+    store = build_reference_template(workbook_path)
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(store, stream, ensure_ascii=False, indent=2)
+    print("R3 reference draft:", path, "/ records:", len(store["records"]))
+
+
+def _populate_agent_fields(store, documents, workbook_path):
+    """Read six explicit columns only; never use gold links or outcome columns."""
+    import math
+    from rag.retrieval_config import sha256
+    field_names = ("biz_seq", "is_reissue", "amount_eok", "info_project",
+                   "sme_product", "screen_large_company")
+    path = Path(workbook_path)
+    workbook_hash = sha256(path)
+    wb = load_workbook(path, read_only=True, data_only=True)
+    try:
+        # Only named source sheets; do not ingest proposal/gold/outcome sheets.
+        tables = {}
+        for sheet in ("공고별 선례", "새 후보 선례(추가)"):
+            if sheet in wb.sheetnames:
+                rows = list(wb[sheet].iter_rows(values_only=True))
+                if rows:
+                    tables[sheet] = (rows[0], rows)
+        by_id = {d["id"]: d for d in documents}
+        for record in store["records"]:
+            meta = by_id[record["id"]]["metadata"]
+            values = {key: None for key in field_names}
+            record["agent_fields"] = values
+            record["agent_fields_source"] = None
+            record["agent_fields_mapping_status"] = "source_row_unmatched"
+            sheet, row = meta.get("source_sheet"), meta.get("source_row")
+            if Path(str(meta.get("source_workbook", ""))).name != path.name or sheet not in tables:
+                continue
+            headers, rows = tables[sheet]
+            if type(row) is not int or row < 2 or row > len(rows):
+                continue
+            source = dict(zip(headers, rows[row - 1]))
+            if clean(source.get("공고번호")) != record["bid_no"]:
+                continue
+            # The new-candidate sheet has no equivalent verified business id,
+            # reissue flag or business-budget column. Do not infer them.
+            sequence = source.get("사업번호")
+            if type(sequence) in (int, float) and math.isfinite(sequence) and sequence > 0 and int(sequence) == sequence:
+                values["biz_seq"] = int(sequence)
+            reissue = clean(source.get("처음/재공고"))
+            values["is_reissue"] = {"처음": False, "재공고": True}.get(reissue)
+            amount = source.get("사업금액(억)")
+            if type(amount) in (int, float) and math.isfinite(amount) and amount >= 0:
+                values["amount_eok"] = float(amount)
+            for target, column in (
+                ("info_project", "[조건] 정보화사업"),
+                ("sme_product", "[조건] 중기간경쟁제품"),
+                ("screen_large_company", "[조건] 화면 대기업SW 참여제한 예외"),
+            ):
+                values[target] = clean(source.get(column)) or None
+            record["agent_fields_source"] = {
+                "file": path.name, "sheet": sheet, "row": row,
+                "sha256": workbook_hash,
+            }
+            record["agent_fields_mapping_status"] = "row_matched_ordinal_review_pending"
+            # Give the historical reference a source hash, without approving it.
+            if record["source"].get("file") == path.name:
+                record["source"]["sha256"] = workbook_hash
+    finally:
+        wb.close()
+    return store
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reference-template", action="store_true")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--workbook", type=Path)
+    args = parser.parse_args()
+    if args.reference_template:
+        if args.output is None:
+            parser.error("--reference-template requires --output")
+        write_reference_template(args.output, args.workbook)
+    elif args.output is not None or args.workbook is not None:
+        parser.error("--output/--workbook require --reference-template")
+    else:
+        main()
