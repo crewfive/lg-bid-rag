@@ -344,9 +344,11 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 | 함수 | 쓰는 노드 | 입력 → 출력 | 0건 / 실패 |
 |---|---|---|---|
 | `index_notice(bid_no, bid_ord, docs)` | 1. 첨부 문서 파싱 직후 | 파싱된 문서 목록 → 색인 결과(청크 수 등). 같은 (bid_no, bid_ord, file_id)는 다시 임베딩하지 않음 | 실패 시 `RetrievalError` |
-| `qualification_evidence(bid_no, bid_ord, filters)` | 2. R1 자격 근거 검색 | → 원본 `find_qualification_pages`와 같은 `[{file_id, file_name, kind, page, text}]` 목록. 각 항목에 `section_path`, 걸린 질의(`query_ids`)를 더함 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
-| `rfp_context(bid_no, bid_ord, filters)` | 5. RFP 분석 | → 원본 `documents_text`와 같은 문자열. 문서 전체가 40,000자 이하면 전부, 넘으면 칸별 질의 결과로 40,000자까지 채움 | 실패는 `RetrievalError` |
-| `search_documents(query, bid_no, bid_ord, filters, top_k=3)` | Agent의 문서 검색 도구 | → 원본 도구와 같은 쪽 목록 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+| `qualification_evidence(bid_no, bid_ord, filters, *, embed_client=None)` | 2. R1 자격 근거 검색 | → 원본 `find_qualification_pages`와 같은 `[{file_id, file_name, kind, page, text}]` 목록. 각 항목에 `section_path`, 걸린 질의(`query_ids`)를 더함 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+| `rfp_context(bid_no, bid_ord, filters, *, docs, embed_client=None)` | 5. RFP 분석 | `docs`(원본 Requirements Agent에 넘기던 ParsedDocument 목록) → 원본 `documents_text`와 같은 문자열. `documents_text(docs)`가 40,000자 이하면 그대로(검색 안 함), 넘으면 칸별 질의 결과로 40,000자까지 채움 | 채울 청크가 없으면 `""`, 실패는 `RetrievalError` |
+| `search_documents(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, embed_client=None)` | Agent의 문서 검색 도구 | → 원본 도구와 같은 `[{file_id, file_name, kind, page, text}]`. `kind`는 원본 도구처럼 LLM이 고른 `file_kind`(NOTICE_DOC/RFP)를 넘길 때만 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+
+`embed_client`는 바깥에서 임베딩 클라이언트를 넣을 때만 씁니다(테스트·회귀용). 기본은 `make_embedding_client()`(max_retries=0)입니다.
 
 - R1 함수는 **재시도하지 않습니다.** 재시도는 노드가 `retryable=True`일 때 1회 합니다(공통 규칙).
 - **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
@@ -394,6 +396,17 @@ r1 = {
 - 메타데이터 칸: `bid_no`, `bid_ord`, `file_id`, `kind`, `page_start`, `page_end`, `section_path`, `is_table`(항상 False), `text_type`("source"), `file_name`, `index_text`(조항 제목 접두어를 붙인 색인용 글, BM25용). 누출 방지 칸(`posted_at` 등)은 R1이 쓰지 않아 넣지 않습니다. 제안요청정보(`rfp_info`)도 kind·file_id 그대로 같은 방식으로 색인합니다.
 - `ParsedDocument.fmt`(새 칸, 기본 None): 첫 바이트로 판별한 실제 형식(pdf/hwp/hwpx)입니다. `read_document_structured` 결과의 `"format"` 키로 `G2BDocumentSource`가 채웁니다. 청크의 PDF 줄 잇기가 이 값을 씁니다(없으면 확장자로 판단).
 - 한글 구간 문서의 겹침 제거: 구간 시작을 (n−1)×2700으로 계산합니다. 마지막을 뺀 구간이 정확히 3,000자가 아니면 그 문서만 겹침 제거를 건너뛰고(겹친 채로 청크) WARNING 로그를 남깁니다.
+
+**검색 (`rag/r1/search.py`, 2026-11-29 구현)**
+
+- 하이브리드: 범위 필터를 통과한 청크에서 임베딩 검색(Chroma)과 BM25(kiwipiepy 토큰, 청크의 `index_text`로 검색할 때 만듦, 질의는 각 질의의 키워드)를 RRF(k=60)로 합칩니다. 질의마다 순위 목록은 50위까지입니다. 질의 목록은 `rag/r1/queries.py` 한 곳에 있습니다(3-10과 같음).
+- 범위: 분석 중인 (bid_no, bid_ord)만. 자격·RFP 검색은 NOTICE_DOC·RFP만 보고, 그 차수에 NOTICE_DOC 청크가 없을 때만 ETC까지 넓힙니다. 문서 검색 도구는 모든 kind입니다. 설정 `INCLUDE_RFP_INFO`가 꺼져 있으면 `rfp_info`는 검색에서도 뺍니다.
+- `filters`는 `validate_filters`로 입력만 검증합니다(틀리면 `invalid_filter`). 누출 필터는 걸지 않습니다.
+- `qualification_evidence`: Q1~Q6 각 상위 5를 1위 줄부터 번갈아 합치고 중복을 뺍니다. 합계 19,845자 상한을 넘으면 교차 순위가 가장 낮은 청크부터 뺍니다(평가 49건에서는 최대 11,272자로 상한에 걸리지 않음). 원본처럼 (file_id 문자열, page) 순으로 정렬합니다. `page`는 청크의 `page_start`, `text`는 청크 원문, `query_ids`는 그 청크가 상위 5에 든 질의 목록입니다.
+- `rfp_context`: 칸별 질의 5개를 1위 줄부터 번갈아, 이미 넣은 청크와 40,000자를 넘기는 청크는 건너뛰며 50위까지 채웁니다. 고른 청크는 (f번호 순, page_start) 순으로 원본 `documents_text`와 같은 블록(`### 파일 (file_id=…, kind) p.N|구간 N` + 원문)으로 잇습니다. 파일 이름과 쪽 표시(`unit_label`)는 `docs`에서 가져옵니다.
+  - 알려진 차이: PDF는 길이 계산이 1~2자 다를 수 있음. 채울 때 블록 길이를 측정 실험처럼 쪽 표시를 항상 "구간 N"으로 세어 계산하기 때문입니다(실제 글의 PDF 표시는 "p.N").
+- `search_documents`: Agent 질의를 그대로 질의문과 BM25 키워드로 써서 하이브리드 상위 3을 순위 순서대로 돌려줍니다.
+- 실패: Chroma 연결·질의 실패와 임베딩 실패는 `RetrievalError(source="R1")`(reason은 공통 분류, 컬렉션 없음은 `config_error`)입니다. 함수 안에서 재시도하지 않습니다.
 
 
 ---
