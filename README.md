@@ -21,3 +21,10 @@ py -3.13 -m venv .venv
 - 명령 예시: `.venv\Scripts\python.exe -m app.services.rfp_info --bid R26BK01407824` 또는 `--begin 202611010000 --end 202611072359` (규칙 필터를 통과했고 첨부에 제안요청서가 없는 공고만 받는다)
 - 결과 위치: `data/rfp_info/{공고번호}/000/{파일}`과 `data/rfp_info/{공고번호}/fetch_rfp_result.csv` (환경변수 `RFP_INFO_DIR`로 바꿀 수 있음)
 - `app/services/fetch_rfp.py`는 관호 님이 만든 수집기를 그대로 옮긴 것이다.
+
+## 확장: 적합도 배점 갱신
+
+- 무엇: 새 응찰 기록(LG 응찰 / 다른 대기업만 응찰)으로 A 적합도 배점을 다시 계산해 버전(`data/score_versions/v*.json`)으로 저장한다. 기준 판정은 운영 `agent/flow/criteria_rules.py`를 그대로 쓴다.
+- 흐름(`score_update/graph.py`, LangGraph): 라벨 → 금액·세부품명 채우기(나라장터 API, 캐시) → 사례 수 확인 → 배점(반감기 12개월, Laplace, ±5 제한) → 백테스트(AUC) → 나빠지면 rejected / 변화가 크면 승인 대기 / 나머지 approved.
+- 실행: `G2B_API_KEY`를 환경변수로 두고 `build_graph(fetch=fields.api_fetch(키))`로 돌린다. 버전 선택은 `versions.select_version(mode, 게시일)`(평가 모드는 게시일 이전 승인 버전만).
+- 운영 적합도 등급(`agent/flow/score.py`, A+B+C)에는 아직 연결하지 않았다.
