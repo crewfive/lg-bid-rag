@@ -92,3 +92,76 @@ def test_non_sw_falls_back_to_eligibility_judgement():
     assert judge_by_rules(mixed, None, is_sw_project=False)["SW가 아닌 용역"].result is R.MET
     ict = _cat_notice("인터넷지원개발서비스", "ICT 서비스")
     assert judge_by_rules(ict, None, is_sw_project=False)["SW가 아닌 용역"].result is R.NOT_MET
+
+
+# ---------------------------------------------------------------- 부가세 포함 금액
+
+AMOUNT, PLAN = "사업금액 20억 이상", "ISP·ISMP 계획수립"
+
+
+def _money(name, amount, vat):
+    return _notice(name).model_copy(update={"amount": amount, "vat": vat})
+
+
+def _rfp(amount, vat_included=True):
+    nd = TextItem(text="기재 없음")
+    return RfpSummary(scope=nd, period=nd, budget=Budget(amount=amount, vat_included=vat_included), staffing=nd,
+                      track_record=nd, evaluation=nd, cautions=nd)
+
+
+def test_amount_uses_estimated_price_plus_vat():
+    """추정가격 19.1억 + 부가세 1.9억 = 21억 → 20억 이상"""
+    j = judge_by_rules(_money("시스템 구축", 1_909_090_909, 190_909_091), None)[AMOUNT]
+    assert j.result is R.MET and j.basis == "공고 사업금액(추정가격+부가세) 21.0억 ≥ 20억 (코드 판정)"
+
+
+def test_amount_without_vat_uses_estimated_price_and_marks_unknown():
+    # 운영에서는 이때 rfp.budget도 추정가격(부가세 제외)이다. 다른 값이 들어 있어도 쓰지 않는다
+    for rfp in (None, _rfp(1_909_090_909, vat_included=False), _rfp(2_100_000_000)):
+        j = judge_by_rules(_money("시스템 구축", 1_909_090_909, None), rfp)[AMOUNT]
+        assert j.result is R.NOT_MET and j.basis == "공고 추정가격 19.1억 < 20억 (부가세 미확인) (코드 판정)"
+
+
+def test_zero_vat_is_a_known_value():
+    j = judge_by_rules(_money("시스템 구축", 1_573_192_000, 0), None)[AMOUNT]
+    assert j.result is R.NOT_MET and "부가세 미확인" not in j.basis
+
+
+def test_amount_without_both_uses_rfp_amount_or_is_left_to_llm():
+    j = judge_by_rules(_money("통합 ISP 수립", None, None), _rfp(2_100_000_000))
+    assert j[AMOUNT].result is R.MET and j[AMOUNT].basis == "제안요청서 사업금액 21.0억 ≥ 20억 (코드 판정)"
+    assert j[PLAN].result is R.MET
+    j = judge_by_rules(_money("통합 ISP 수립", None, None), _rfp(None))
+    assert AMOUNT not in j and PLAN not in j
+
+
+@pytest.mark.parametrize("criterion,limit", [(AMOUNT, 2_000_000_000), (PLAN, 1_000_000_000)])
+def test_amount_boundaries_include_vat(criterion, limit):
+    vat = limit // 11
+    at = judge_by_rules(_money("통합 ISP 수립", limit - vat, vat), None)[criterion]
+    below = judge_by_rules(_money("통합 ISP 수립", limit - vat - 1, vat), None)[criterion]
+    no_vat = judge_by_rules(_money("통합 ISP 수립", limit - vat, None), None)[criterion]
+    assert at.result is R.MET and below.result is R.NOT_MET
+    assert no_vat.result is R.NOT_MET and "부가세 미확인" in no_vat.basis
+    assert all("(코드 판정)" in x.basis for x in (at, below, no_vat))  # 화면의 '근거 보기' 버튼 조건
+
+
+def test_runner_marks_vat_unknown_only_on_llm_judged_amount_criteria(monkeypatch):
+    from agent.agents import runner as runner_mod
+    from agent.agents.fitness.output import DraftCriterion, FitnessDraft
+
+    knowledge = get_knowledge()
+    ids = {c.name: c.criterion_id for c in knowledge.criteria}
+
+    def review(decided):
+        draft = FitnessDraft(opinion_summary="요약", criteria=[
+            DraftCriterion(criterion_id=i, result=R.NOT_MET, basis="금액을 찾지 못함") for i in ids.values()])
+        monkeypatch.setattr(runner_mod, "_kickoff", lambda build, output: draft)  # LLM을 부르지 않음
+        out = runner_mod.CrewAgentRunner().review_fitness(knowledge=knowledge, decided=decided)
+        by_id = {d.criterion_id: d.basis for d in out.criteria}
+        return {name for name, i in ids.items() if by_id[i] == "금액을 찾지 못함 (부가세 미확인)"}
+
+    # 금액이 전혀 없음 → 금액 기준 둘 다 LLM 판정. 다른 LLM 판정(SW가 아닌 용역)에는 붙지 않는다
+    assert review(judge_by_rules(_money("통합 ISP 수립", None, None), None)) == {AMOUNT, PLAN}
+    # 계획수립 사업이 아니면 ISP 기준은 금액 없이 코드가 판정한다
+    assert review(judge_by_rules(_money("시스템 구축", None, None), None)) == {AMOUNT}

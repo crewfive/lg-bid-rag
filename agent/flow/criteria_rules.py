@@ -2,11 +2,11 @@
 
 같은 공고면 항상 같은 판정이 나오도록, 이 기준들은 LLM 판정을 쓰지 않는다.
 - 사법·수사 분야: 공고명 키워드
-- 사업금액 20억 이상: 공고 사업금액 (없으면 제안요청서 분석 금액)
+- 사업금액 20억 이상: 추정가격 + 부가세 (부가세가 비면 추정가격으로 판정하고 '부가세 미확인' 표시, 추정가격도 없으면 제안요청서 분석 금액)
 - AI·지능형 분야: 공고명 키워드 (점수 0, 참고 표시)
-- ISP·ISMP 계획수립: 공고명 키워드 + 사업금액 10억
+- ISP·ISMP 계획수립: 공고명 키워드 + 사업금액 10억 (금액은 위와 같은 방법)
 - SW가 아닌 용역: 세부품명과 대분류 (ICT 서비스·정보통신방송서비스 → SW 사업, 그 밖의 대분류 → SW가 아닌 용역)
-금액이 필요한데 공고·제안요청서 어디에도 없으면 판정하지 않고 LLM 판정을 쓴다.
+금액이 필요한데 공고·제안요청서 어디에도 없으면 판정하지 않고 LLM 판정을 쓴다 (근거에 '부가세 미확인' 표시, mark_vat_unknown).
 'SW가 아닌 용역'은 공고명만으로 가를 수 없어(예: 기타사업지원서비스인 ISMP 수립) 세부품명으로 가른다.
 기타사업지원서비스(SW·비SW가 섞임)이거나 세부품명·대분류를 모르면 자격 확인 Agent의 SW 사업 판단을 쓴다 (그것도 없으면 LLM 판정).
 키워드는 기준표_2026 사업 사례 18건의 분야 표시와 모두 일치하도록 정했다 (tests/agent/flow/test_criteria_rules.py).
@@ -59,12 +59,28 @@ def _met(ok: bool) -> CriterionResult:
     return CriterionResult.MET if ok else CriterionResult.NOT_MET
 
 
-def _amount(notice: Notice, rfp: RfpSummary | None) -> tuple[int | None, str]:
+VAT_UNKNOWN = "부가세 미확인"
+AMOUNT_CRITERIA = frozenset({"사업금액 20억 이상", "ISP·ISMP 계획수립"})
+
+
+def _amount(notice: Notice, rfp: RfpSummary | None) -> tuple[int | None, str, str]:
+    """(금액, 출처, 근거 끝에 붙일 표시). 화면(ui/app.py)이 "(코드 판정)" 글자로 코드 판정을 구분하므로 그대로 둔다.
+    부가세 0원은 확인된 값으로 본다(빈 값 None과 다름)."""
     if notice.amount is not None:
-        return notice.amount, "공고 사업금액"
+        if notice.vat is not None:
+            return notice.amount + notice.vat, "공고 사업금액(추정가격+부가세)", "(코드 판정)"
+        # 이때 rfp.budget도 추정가격이라(assemble.api_budget) 제안요청서 금액으로 쓰지 않는다
+        return notice.amount, "공고 추정가격", f"({VAT_UNKNOWN}) (코드 판정)"
     if rfp is not None and rfp.budget.amount is not None:
-        return rfp.budget.amount, "제안요청서 사업금액"
-    return None, ""
+        return rfp.budget.amount, "제안요청서 사업금액", "(코드 판정)"
+    return None, "", ""
+
+
+def mark_vat_unknown(criterion: str, basis: str) -> str:
+    """LLM이 금액 기준을 판정했을 때(코드가 쓸 금액이 없을 때) 근거에 '부가세 미확인'을 붙인다."""
+    if criterion not in AMOUNT_CRITERIA or VAT_UNKNOWN in basis:
+        return basis
+    return f"{basis} ({VAT_UNKNOWN})".strip()
 
 
 def _eok(v: int) -> str:
@@ -96,10 +112,10 @@ def judge_by_rules(
         "사법·수사 분야": _keyword(JUDICIAL, notice.name, "사법·수사 분야"),
         "AI·지능형 분야": _keyword(AI, notice.name, "AI·지능형 분야"),
     }
-    amount, src = _amount(notice, rfp)
+    amount, src, tag = _amount(notice, rfp)
     if amount is not None:
         out["사업금액 20억 이상"] = RuleJudgement(
-            _met(amount >= AMOUNT_MIN), f"{src} {_eok(amount)} {'≥' if amount >= AMOUNT_MIN else '<'} 20억 (코드 판정)"
+            _met(amount >= AMOUNT_MIN), f"{src} {_eok(amount)} {'≥' if amount >= AMOUNT_MIN else '<'} 20억 {tag}"
         )
     planning = PLANNING.search(notice.name)
     if planning is None:
@@ -107,7 +123,7 @@ def judge_by_rules(
     elif amount is not None:
         ok = amount >= PLANNING_AMOUNT_MIN
         out["ISP·ISMP 계획수립"] = RuleJudgement(
-            _met(ok), f"공고명에 '{planning.group(0)}' 포함, {src} {_eok(amount)} {'≥' if ok else '<'} 10억 (코드 판정)"
+            _met(ok), f"공고명에 '{planning.group(0)}' 포함, {src} {_eok(amount)} {'≥' if ok else '<'} 10억 {tag}"
         )
     sw, where = sw_project(notice, is_sw_project, sw_basis)
     if sw is not None:
