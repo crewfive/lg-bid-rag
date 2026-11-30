@@ -241,7 +241,7 @@ def judge_eligibility(
     else:
         cases, skipped = precedent_cases(precedents)
         _nlog(nid, "R3 선례 %d/%d건 사용 %s, 담당자 메모 %d건%s", len(cases), len(precedents),
-              [h["id"] for h in precedents if h["metadata"].get("case_ready")], len(human_notes), "".join(
+              [x for x in (h["id"] for h in precedents) if x not in {y["id"] for y in skipped}], len(human_notes), "".join(
             f"\n  - 뺌 {x['id']}: {x['reference_status']} (빠진 필드 {x['case_missing_fields']})" for x in skipped))
         if precedents and not cases:
             _nlog(nid, "R3 검색 성공, Agent 입력 자료 미준비 (선례 없이 진행)", level=logging.WARNING)

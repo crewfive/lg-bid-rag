@@ -8,18 +8,31 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
+from pydantic import ValidationError
+
 from agent.knowledge.models import EligibilityCase
 from agent.sources.bid_results import BidResult
 
 
+USABLE = {"ready", "partial"}  # 검수·날짜 필터를 통과한 참고 정보 (partial = 적용 범위 등 일부 칸 없음)
+
+
 def precedent_cases(hits: list[dict]) -> tuple[list[EligibilityCase], list[dict]]:
-    """R3 retrieve_for_agent 결과 → 자격 사례. case_ready가 아니면(미검수·날짜 미확인·필드 누락) 빼고
-    (id, reference_status, case_missing_fields)를 돌려준다. 결과가 있었는데 전부 빠지면 '0건'이 아니라 '입력 자료 미준비'다."""
+    """R3 retrieve_for_agent 결과 → 자격 사례. 참고 정보가 검수 통과(ready·partial)이고 판단·신호·근거가 있으면 쓴다.
+    화면·사업 정보 6칸이 비어도(새 후보 선례) '미기재'로 쓴다(case_ready는 13칸이 다 있어야 True라 그것만 보면 빠진다).
+    못 쓰는 결과(미검수·날짜 미확인·판단 칸 없음)는 (id, reference_status, case_missing_fields)로 돌려준다.
+    결과가 있었는데 전부 빠지면 '0건'이 아니라 '입력 자료 미준비'다."""
     cases, skipped = [], []
     for hit in hits:
         meta = hit["metadata"]
-        if meta.get("case_ready"):
-            cases.append(EligibilityCase(**{k: meta[k] for k in EligibilityCase.model_fields}))
+        case = None
+        if meta.get("case_ready") or meta.get("reference_status") in USABLE:
+            try:
+                case = EligibilityCase(**{k: meta.get(k) for k in EligibilityCase.model_fields})
+            except ValidationError:
+                case = None
+        if case is not None:
+            cases.append(case)
         else:
             skipped.append({"id": hit["id"], "reference_status": meta.get("reference_status"),
                             "case_missing_fields": meta.get("case_missing_fields")})

@@ -53,6 +53,17 @@ def test_precedent_cases_keeps_only_ready():
                         "case_missing_fields": ["verdict", "signal_codes", "evidence_text"]}]
 
 
+def test_partial_reference_without_screen_fields_is_used():
+    # R3 새 후보 선례: 검수 통과(partial)인데 화면·사업 정보 6칸이 없어 case_ready=False
+    blank = dict.fromkeys(["biz_seq", "is_reissue", "amount_eok", "info_project", "sme_product", "screen_large_company"])
+    hit = r3_hit("R3:new")
+    hit["metadata"].update(blank, case_ready=False, reference_status="partial", case_missing_fields=list(blank))
+    cases, skipped = precedent_cases([hit])
+    assert skipped == [] and cases[0].verdict == "불가" and cases[0].is_reissue is None
+    from agent.agents.eligibility.agent import _cases
+    assert "재공고 여부 미기재, 화면 대기업 표시=미기재" in _cases(cases)
+
+
 @pytest.mark.parametrize(("hits", "expected"), [([r3_hit("R3:a"), r3_hit("R3:b", ready=False)], [EligibilityCase(**CASE)]),
                                                 ([], [])])
 def test_judge_eligibility_uses_precedents(ctx, hits, expected):

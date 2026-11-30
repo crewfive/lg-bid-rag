@@ -17,15 +17,16 @@ class EligibilitySignal(BaseModel):
 
 
 class EligibilityCase(BaseModel):
-    biz_seq: int  # 엑셀 '사업번호' 칸 (같은 사업 묶음 키)
+    # 화면·사업 정보 6칸은 R3 새 후보 선례에 없을 수 있다(None = 미기재). 자격확인 시트 사례는 모두 채워져 있다
+    biz_seq: int | None = None  # 엑셀 '사업번호' 칸 (같은 사업 묶음 키)
     name: str
     bid_no: str
-    is_reissue: bool
+    is_reissue: bool | None = None
     org: str
-    amount_eok: float
-    info_project: str
-    sme_product: str
-    screen_large_company: str
+    amount_eok: float | None = None
+    info_project: str | None = None
+    sme_product: str | None = None
+    screen_large_company: str | None = None
     verdict: str  # 가능 / 불가 / 판단 보류
     signal_codes: list[str]
     evidence_location: str

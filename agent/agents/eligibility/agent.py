@@ -30,10 +30,14 @@ def _signals(k: Knowledge) -> str:
     return "\n".join(f"- {s.code} [{s.group}] {s.signal} | 예시: {s.example} | 2026년 사례 {s.case_count}건" for s in k.signals)
 
 
+_NA = "미기재"  # R3 새 후보 선례처럼 화면·사업 정보가 없는 사례
+_REISSUE = {True: "재공고", False: "처음", None: "재공고 여부 미기재"}
+
+
 def _cases(cases: list[EligibilityCase]) -> str:
     return "\n".join(
-        f"- [{', '.join(c.signal_codes)}] {c.name} ({c.bid_no}, {'재공고' if c.is_reissue else '처음'}, "
-        f"화면 대기업 표시={c.screen_large_company}, 정보화사업={c.info_project}, 중기간={c.sme_product}) "
+        f"- [{', '.join(c.signal_codes)}] {c.name} ({c.bid_no}, {_REISSUE[c.is_reissue]}, "
+        f"화면 대기업 표시={c.screen_large_company or _NA}, 정보화사업={c.info_project or _NA}, 중기간={c.sme_product or _NA}) "
         f"→ 판단={c.verdict} / 근거 위치={c.evidence_location} / 근거 문장: {c.evidence_text}"
         for c in pick_cases(cases)
     ) or "- (참고 사례 없음)"
