@@ -165,6 +165,16 @@ def test_tool_falls_back_to_original_on_r1_failure(ctx, monkeypatch, caplog):
     assert "R1 검색 실패, 기존 방식 사용" in caplog.text and "server_error" in caplog.text
 
 
+def test_tool_falls_back_to_original_when_r1_returns_nothing(ctx, monkeypatch, caplog):
+    # 공고가 색인되지 않았으면 R1은 오류 대신 0건을 준다 → 원본 검색으로 대체
+    monkeypatch.setattr("rag.r1.search_documents", lambda *a, **k: [])
+    scope = search_tool.R1Scope("B1", "000", {"mode": "OPERATION", "target_posted_at": 20261101})
+    with caplog.at_level(logging.WARNING, logger="agent.tools.search_tool"):
+        out = search_tool.run_search(ctx.docs, "입찰참가자격 대기업", None, scope)
+    assert out == search_tool.run_search(ctx.docs, "입찰참가자격 대기업") and out != "검색 결과 없음"
+    assert "R1 검색 실패, 기존 방식 사용" in caplog.text and "R1 0건" in caplog.text
+
+
 def test_tool_without_scope_or_with_setting_off_is_original(ctx, monkeypatch):
     def r1(*a, **k):
         raise AssertionError("R1을 부르면 안 됨")

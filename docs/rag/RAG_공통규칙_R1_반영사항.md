@@ -417,6 +417,7 @@ r1 = {
 - 문서 검색 도구: `run_search(docs, query, file_kind, r1_scope=None)`와 두 runner의 도구 생성(`document_search_tool`, `DocumentSearchTool`)에 `r1_scope(bid_no, bid_ord, filters)`. runner가 `request`로 만듭니다: `bid_no`·`bid_ord`는 `request.notice`, `mode`는 `request.mode`, `target_posted_at`은 `notice.posted_at`(정수 YYYYMMDD). `target_business_group_id`는 `request`에 없어 넣지 않습니다.
   - `r1_scope`가 있으면 `rag.r1.search_documents(query, bid_no, bid_ord, filters, top_k=3, kind=file_kind)`를 씁니다.
   - R1이 `RetrievalError`를 내면 **재시도 없이 바로** 원본 `search_documents(docs, ...)`로 대체하고 WARNING("R1 검색 실패, 기존 방식 사용")을 남깁니다. 도구 호출은 Agent 안에서 일어나 노드가 끼어들어 재시도할 수 없기 때문입니다(노드 1회 재시도 규칙의 예외).
+  - R1이 0건을 돌려줘도 원본 검색으로 대체합니다(WARNING, 이유 "R1 0건"). 공고가 색인되지 않았으면 R1은 오류 대신 0건을 주기 때문입니다(2026-11-30).
   - 설정 `R1_TOOL_SEARCH=1`(`Settings.r1_tool_search`, 기본 꺼짐)일 때만 runner가 `r1_scope`를 만듭니다. 꺼져 있으면 원본 검색 그대로입니다. 색인이 없는 Flow 경로에서 매번 대체 로그가 나오지 않게 하려는 것입니다.
 
 
