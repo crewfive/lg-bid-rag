@@ -1,0 +1,31 @@
+# Python 3.13. Versions are pinned to the installed versions.
+# Comments are ASCII only: pip on Korean Windows reads this file as cp949.
+
+# API server
+fastapi==0.136.1
+uvicorn[standard]==0.47.0
+pydantic==2.12.5
+requests==2.34.2
+python-dotenv==1.2.2
+extract-hwp==0.2.1
+pypdf==7.1.1
+openpyxl==3.1.5
+
+# Agent (crewai 1.15.27 requires chromadb~=1.5.9)
+crewai==1.15.27
+
+# UI
+streamlit==1.66.0
+
+# RAG
+openai==2.54.0
+chromadb==1.5.9
+kiwipiepy==0.25.1
+rank-bm25==0.2.2
+langgraph==1.2.0
+langchain-core==1.8.5
+langchain-openai==1.8.5
+
+# RFP info collector (app/services/fetch_rfp.py). Browser download only when collection is on:
+#   python -m playwright install chromium
+playwright==1.65.2

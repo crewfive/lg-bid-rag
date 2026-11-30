@@ -1,0 +1,52 @@
+{
+  "request_id": "req_fx_kimst_maint",
+  "notice_id": "fx_kimst_maint",
+  "mode": "OPERATION",
+  "notice": {
+    "bid_no": "R26BK01700001",
+    "bid_ord": "000",
+    "biz_no": null,
+    "name": "2026년 해양수산과학기술진흥원 정보시스템 통합 유지관리",
+    "org": "해양수산과학기술진흥원",
+    "demand_org": "해양수산과학기술진흥원",
+    "notice_kind": "PPS",
+    "notice_type": "NEW",
+    "contract_method": "제한경쟁",
+    "work_type": "SERVICE",
+    "amount": 1830000000,
+    "period": "계약일로부터 12개월",
+    "posted_at": "2026-10-01T10:00:00+09:00",
+    "deadline_at": "2026-10-15T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/R26BK01700001"
+  },
+  "screen_values": {
+    "large_company_allowed": "YES",
+    "is_info_project": "YES",
+    "sme_competition_product": "NO",
+    "industry_restriction": "SEE_NOTICE",
+    "industry_restriction_text": "공고서참조",
+    "joint_contract": "ALLOWED",
+    "evaluation_method": "협상에 의한 계약",
+    "tech_price_ratio": "90:10"
+  },
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "정보시스템 통합 유지관리 입찰공고서.pdf",
+      "url": "fixture://documents/kimst_notice.json"
+    },
+    {
+      "file_id": "f2",
+      "file_name": "정보시스템 통합 유지관리 제안요청서.pdf",
+      "url": "fixture://documents/kimst_rfp.json"
+    },
+    {
+      "file_id": "f3",
+      "file_name": "붙임3. 중기간경쟁제품 직접생산확인 안내.hwp",
+      "url": "fixture://fail/kimst_sme.hwp"
+    }
+  ],
+  "filter_flags": [],
+  "related_notices": [],
+  "restored": null
+}

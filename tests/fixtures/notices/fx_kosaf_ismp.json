@@ -1,0 +1,47 @@
+{
+  "request_id": "req_fx_kosaf_ismp",
+  "notice_id": "fx_kosaf_ismp",
+  "mode": "OPERATION",
+  "notice": {
+    "bid_no": "R26BK01547046",
+    "bid_ord": "000",
+    "biz_no": null,
+    "name": "지능형 차세대 학자금 통합지원 시스템 ISMP 수립",
+    "org": "한국장학재단",
+    "demand_org": "한국장학재단",
+    "notice_kind": "SELF",
+    "notice_type": "NEW",
+    "contract_method": "제한경쟁",
+    "work_type": "SERVICE",
+    "amount": 3310000000,
+    "period": "계약일로부터 8개월",
+    "posted_at": "2026-05-27T10:00:00+09:00",
+    "deadline_at": "2026-06-10T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/R26BK01547046"
+  },
+  "screen_values": {
+    "large_company_allowed": "NO_FIELD",
+    "is_info_project": "EMPTY",
+    "sme_competition_product": "NO_FIELD",
+    "industry_restriction": "SEE_NOTICE",
+    "industry_restriction_text": "공고서참조",
+    "joint_contract": "ALLOWED",
+    "evaluation_method": "협상에 의한 계약",
+    "tech_price_ratio": "90:10"
+  },
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "지능형 차세대 학자금 통합지원 시스템 ISMP 수립 입찰공고문.pdf",
+      "url": "fixture://documents/kosaf_notice.json"
+    },
+    {
+      "file_id": "f2",
+      "file_name": "지능형 차세대 학자금 통합지원 시스템 ISMP 수립 제안요청서.pdf",
+      "url": "fixture://documents/kosaf_rfp.json"
+    }
+  ],
+  "filter_flags": [],
+  "related_notices": [],
+  "restored": null
+}
