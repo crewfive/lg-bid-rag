@@ -28,7 +28,7 @@ def precedent_cases(hits: list[dict]) -> tuple[list[EligibilityCase], list[dict]
         case = None
         if meta.get("case_ready") or meta.get("reference_status") in USABLE:
             try:
-                case = EligibilityCase(**{k: meta.get(k) for k in EligibilityCase.model_fields})
+                case = EligibilityCase(**{**{k: meta.get(k) for k in EligibilityCase.model_fields}, "case_id": hit["id"]})
             except ValidationError:
                 case = None
         if case is not None:

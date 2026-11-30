@@ -31,6 +31,11 @@ class EligibilityCase(BaseModel):
     signal_codes: list[str]
     evidence_location: str
     evidence_text: str
+    # R3 선례만 채운다(자격확인 시트 사례는 None → 프롬프트가 원본과 같다)
+    case_id: str | None = None  # R3 결과 id. 판정 로그에 쓴 선례로 남는다
+    summary: str | None = None  # 검수된 선례 요약
+    scope_limitations: list[str] | None = None  # None = 적용 범위 미확인, [] = 검수자가 제한 없음으로 확인
+    evidence_verified: bool | None = None  # False = 근거 문장이 원문 대조 전
 
 
 class FitnessCriterion(BaseModel):

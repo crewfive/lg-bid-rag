@@ -43,12 +43,13 @@ def ctx():
 
 def test_r3_contract_fields_match_case_model():
     from rag.r3 import ELIGIBILITY_CASE_FIELDS
-    assert set(ELIGIBILITY_CASE_FIELDS) == set(EligibilityCase.model_fields)
+    assert set(ELIGIBILITY_CASE_FIELDS) <= set(EligibilityCase.model_fields)
+    assert {"summary", "scope_limitations", "evidence_verified"} <= set(EligibilityCase.model_fields)
 
 
 def test_precedent_cases_keeps_only_ready():
     cases, skipped = precedent_cases([r3_hit("R3:a"), r3_hit("R3:b", ready=False)])
-    assert cases == [EligibilityCase(**CASE)]
+    assert cases == [EligibilityCase(**CASE, case_id="R3:a")]
     assert skipped == [{"id": "R3:b", "reference_status": "unreviewed",
                         "case_missing_fields": ["verdict", "signal_codes", "evidence_text"]}]
 
@@ -64,7 +65,18 @@ def test_partial_reference_without_screen_fields_is_used():
     assert "재공고 여부 미기재, 화면 대기업 표시=미기재" in _cases(cases)
 
 
-@pytest.mark.parametrize(("hits", "expected"), [([r3_hit("R3:a"), r3_hit("R3:b", ready=False)], [EligibilityCase(**CASE)]),
+def test_r3_case_prompt_shows_summary_scope_and_unverified_evidence():
+    from agent.agents.eligibility.agent import _cases
+    hit = r3_hit("R3:s")
+    hit["metadata"].update(summary="공고명: 과거 사업\n[조건] 정보화사업: 예", scope_limitations=None, evidence_verified=False)
+    line = _cases(precedent_cases([hit])[0])
+    assert "근거 문장(원문 대조 전): 대기업은 참여할 수 없습니다" in line
+    assert "/ 요약: 공고명: 과거 사업 / [조건] 정보화사업: 예 / 적용 범위 제한: 미확인" in line
+    knowledge_line = _cases([EligibilityCase(**CASE)])  # 자격확인 시트 사례는 원본 모양 그대로
+    assert knowledge_line.endswith("근거 문장: 대기업은 참여할 수 없습니다")
+
+
+@pytest.mark.parametrize(("hits", "expected"), [([r3_hit("R3:a"), r3_hit("R3:b", ready=False)], [EligibilityCase(**CASE, case_id="R3:a")]),
                                                 ([], [])])
 def test_judge_eligibility_uses_precedents(ctx, hits, expected):
     deps, req, docs = ctx

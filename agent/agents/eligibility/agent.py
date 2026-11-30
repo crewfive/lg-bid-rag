@@ -34,11 +34,21 @@ _NA = "미기재"  # R3 새 후보 선례처럼 화면·사업 정보가 없는 
 _REISSUE = {True: "재공고", False: "처음", None: "재공고 여부 미기재"}
 
 
+def _r3_extra(c: EligibilityCase) -> str:
+    """R3 선례에만 붙는 요약·적용 범위. 자격확인 시트 사례(case_id 없음)는 빈 문자열 → 원본 프롬프트와 같다."""
+    if c.case_id is None:
+        return ""
+    scope = "미확인" if c.scope_limitations is None else ("제한 없음" if not c.scope_limitations else "; ".join(c.scope_limitations))
+    summary = f" / 요약: {' / '.join(x.strip() for x in c.summary.splitlines() if x.strip())}" if c.summary else ""
+    return f"{summary} / 적용 범위 제한: {scope}"
+
+
 def _cases(cases: list[EligibilityCase]) -> str:
     return "\n".join(
         f"- [{', '.join(c.signal_codes)}] {c.name} ({c.bid_no}, {_REISSUE[c.is_reissue]}, "
         f"화면 대기업 표시={c.screen_large_company or _NA}, 정보화사업={c.info_project or _NA}, 중기간={c.sme_product or _NA}) "
-        f"→ 판단={c.verdict} / 근거 위치={c.evidence_location} / 근거 문장: {c.evidence_text}"
+        f"→ 판단={c.verdict} / 근거 위치={c.evidence_location} / "
+        f"근거 문장{'(원문 대조 전)' if c.evidence_verified is False else ''}: {c.evidence_text}{_r3_extra(c)}"
         for c in pick_cases(cases)
     ) or "- (참고 사례 없음)"
 
