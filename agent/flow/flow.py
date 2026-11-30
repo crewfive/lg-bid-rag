@@ -19,6 +19,7 @@ from agent.agents.verifier.output import VerifyItem, VerifyResult
 from agent.flow.aggregate import aggregate_cases
 from agent.flow.assemble import api_budget, build_fitness, build_rfp_summary, doc_period
 from agent.flow.criteria_rules import judge_by_rules, sw_project
+from agent.flow.rag_inputs import precedent_cases
 from agent.flow.guards import (
     DOC_SOURCES,
     apply_eligibility_guards,
@@ -219,22 +220,32 @@ def _nlog(notice_id: str, msg: str, *args, level: int = logging.INFO) -> None:
 
 def judge_eligibility(
     deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
-    qualification_pages: list[dict] | None = None,
+    qualification_pages: list[dict] | None = None, precedents: list[dict] | None = None,
 ) -> tuple[Eligibility, bool | None, str]:
     """자격 확인 단계 (Flow와 LangGraph 노드가 같이 쓴다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다.
-    qualification_pages: 노드가 미리 구한 참가자격 근거(R1). 주어질 때만 runner에 넘긴다(없으면 원본 find_qualification_pages)."""
+    qualification_pages: 노드가 미리 구한 참가자격 근거(R1). 주어질 때만 runner에 넘긴다(없으면 원본 find_qualification_pages).
+    precedents: 노드가 구한 R3 retrieve_for_agent 결과. None이면 기존 사례 선택(knowledge + 누출 방지), []이면 선례 없음.
+    누출 방지는 R3 검색이 filters로 이미 걸었다."""
     d, nid = deps, request.notice_id
     core = [x for x in docs if x.ok and x.kind is not AttachmentKind.ETC]
     if not core:  # G5 / 보류-3
         _nlog(nid, "공고서·제안요청서를 받지 못함 → 사람 확인 대기 (보류-3)", level=logging.WARNING)
         return no_documents_eligibility(request, docs), None, ""
     k = d.knowledge
-    cases = filter_eligibility_cases(
-        k.eligibility_cases, mode=request.mode, bid_no=request.notice.bid_no,
-        posted_at=request.notice.posted_at, case_dates=case_post_dates(k), project_cases=k.project_cases,
-    )
-    _nlog(nid, "자격 사례 %d/%d건 사용 (누출 방지 %s), 담당자 메모 %d건", len(cases), len(k.eligibility_cases),
-          request.mode.value, len(human_notes))
+    if precedents is None:
+        cases = filter_eligibility_cases(
+            k.eligibility_cases, mode=request.mode, bid_no=request.notice.bid_no,
+            posted_at=request.notice.posted_at, case_dates=case_post_dates(k), project_cases=k.project_cases,
+        )
+        _nlog(nid, "자격 사례 %d/%d건 사용 (누출 방지 %s), 담당자 메모 %d건", len(cases), len(k.eligibility_cases),
+              request.mode.value, len(human_notes))
+    else:
+        cases, skipped = precedent_cases(precedents)
+        _nlog(nid, "R3 선례 %d/%d건 사용 %s, 담당자 메모 %d건%s", len(cases), len(precedents),
+              [h["id"] for h in precedents if h["metadata"].get("case_ready")], len(human_notes), "".join(
+            f"\n  - 뺌 {x['id']}: {x['reference_status']} (빠진 필드 {x['case_missing_fields']})" for x in skipped))
+        if precedents and not cases:
+            _nlog(nid, "R3 검색 성공, Agent 입력 자료 미준비 (선례 없이 진행)", level=logging.WARNING)
     kwargs = dict(request=request, docs=docs, knowledge=k, cases=cases, human_notes=human_notes)
     if qualification_pages is not None:
         kwargs["qualification_pages"] = qualification_pages
