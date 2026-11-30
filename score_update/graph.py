@@ -166,8 +166,11 @@ def build_graph(fetch=None, checkpointer=None):
         if s["decision"] == "pending":
             a = s.get("approval") or {}
             status = "approved" if a.get("approved") else "rejected"
-            v = {**s["version"], "status": status, "approved_by": a.get("by"), "approved_at": a.get("at"),
-                 "decision_reason": s["reason"] + f" / 사람 판단: {'승인' if a.get('approved') else '거절'}"}
+            ok = status == "approved"  # 거절이면 승인 칸은 비우고 검토자만 decided_by에 남긴다
+            v = {**s["version"], "status": status, "decided_by": a.get("by"), "decided_at": a.get("at"),
+                 "approved_by": a.get("by") if ok else None, "approved_at": a.get("at") if ok else None,
+                 "decision_reason": s["reason"] + f" / 사람 판단: {'승인' if ok else '거절'}"
+                                    + (f" ({a['reason']})" if a.get("reason") else "")}
         else:
             v = _version(s, s["decision"])
         return {"version": v, "saved": str(VS.save(v, s["versions_dir"]))}

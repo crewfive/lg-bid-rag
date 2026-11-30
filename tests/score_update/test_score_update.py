@@ -105,9 +105,28 @@ def test_select_version_date_boundaries(tmp_path):
     assert eq["version"] == "v0" and "버전 미확인" in eq["selection"]
     early = VS.select_version("EVALUATION", "2025-01-02", tmp_path)
     assert early["version"] == "v0" and "버전 미확인" in early["selection"]
-    late = VS.select_version("EVALUATION", 20261201, tmp_path)                                # v0 known_at 20260819 < 게시일
-    assert late["version"] == "v0" and "승인 버전 v0" in late["selection"]
-    assert VS.select_version("OPERATION", 20250101, tmp_path)["version"] == "v0"              # 승인 버전 중 known_at 최신, 대기 v2 제외
+    late = VS.select_version("EVALUATION", 20261201, tmp_path)                                # v0·v1 둘 다 가능 → 나중에 만든 v1
+    assert late["version"] == "v1" and "승인 버전 v1" in late["selection"]
+    assert VS.select_version("OPERATION", 20250101, tmp_path)["version"] == "v1"              # known_at이 더 늦은 v0이 아니라 v1, 대기 v2 제외
+
+
+def test_select_version_uses_latest_approved_by_version_number(tmp_path):
+    v9 = {**V0, "version": "v9", "known_at": 20260701}
+    v10 = {**V0, "version": "v10", "known_at": 20260612}
+    write_versions(tmp_path, V0, v9, v10)
+    assert VS.select_version("OPERATION", 20261201, tmp_path)["version"] == "v10"             # 만든 날이 같아도 번호 순서, v10 > v9
+    assert VS.select_version("EVALUATION", 20260613, tmp_path)["version"] == "v10"
+    early = VS.select_version("EVALUATION", 20260612, tmp_path)                               # known_at이 게시일과 같으면 못 씀
+    assert early["version"] == "v0" and "버전 미확인" in early["selection"]
+    write_versions(tmp_path, {**v10, "status": "rejected"})
+    assert VS.select_version("OPERATION", 20261201, tmp_path)["version"] == "v9"              # 거절된 최신 버전은 건너뜀
+
+
+def test_saved_versions_keep_v0_in_use():
+    """v1(자동 거절)·v2(사람 검토 거절)는 쓰지 않고 v0을 계속 쓴다."""
+    assert VS.select_version("OPERATION", 20261201)["version"] == "v0"
+    v2 = next(v for v in VS.load_all() if v["version"] == "v2")
+    assert v2["status"] == "rejected" and v2["decided_by"] == "조은서(검토)" and v2["approved_by"] is None
 
 
 # ---------------------------------------------------------------- 그래프
@@ -165,6 +184,19 @@ def test_pending_approval_interrupts_and_resumes(tmp_path):
     saved = json.loads((tmp_path / "versions" / "v1.json").read_text(encoding="utf-8"))
     assert out["version"]["status"] == "approved" and saved["status"] == "approved" and saved["approved_by"] == "검토자"
     assert saved["known_at"] == 20250601 and sum(saved["weights"].values()) == pytest.approx(70.0)
+
+
+def test_human_rejection_is_recorded_without_approver(tmp_path):
+    st, fetch, _ = setup_graph_files(tmp_path, synthetic())
+    st["params"] = {"big_change": 0.0, "worse_tolerance": 1.0}
+    g = build_graph(fetch=fetch, checkpointer=MemorySaver())
+    cfg = {"configurable": {"thread_id": "t2"}}
+    g.invoke(st, cfg)
+    g.invoke(Command(resume={"approved": False, "by": "검토자", "at": "2026-12-01", "reason": "높음 등급이 빔"}), cfg)
+    v = json.loads((tmp_path / "versions" / "v1.json").read_text(encoding="utf-8"))
+    assert v["status"] == "rejected" and v["decided_by"] == "검토자" and v["decided_at"] == "2026-12-01"
+    assert v["approved_by"] is None and v["approved_at"] is None and "높음 등급이 빔" in v["decision_reason"]
+    assert VS.select_version("OPERATION", 20270101, tmp_path / "versions")["version"] == "v0"
 
 
 def test_rejected_when_backtest_gets_worse(tmp_path):

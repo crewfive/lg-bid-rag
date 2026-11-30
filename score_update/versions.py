@@ -1,7 +1,8 @@
 """배점 버전 저장·선택.
 
 한 버전 = data/score_versions/{version}.json. known_at(정수 YYYYMMDD)은 그 버전을 만들 때 쓴 사례 중 가장 늦게 알려진 날이다.
-select_version: 운영 모드는 가장 최근 승인 버전, 평가 모드는 known_at < 대상 게시일인 승인 버전 중 가장 최근 것
+select_version: 운영 모드는 가장 최근에 만든 승인 버전, 평가 모드는 known_at < 대상 게시일인 승인 버전 중 가장 최근에 만든 것.
+'최근'은 버전 번호 순서다(known_at은 누출 방지에만 쓴다. 다시 계산하면 만든 날이 바뀌므로 created_at으로 고르지 않는다)
 (rag/common 누출 방지와 같은 원리). 쓸 버전이 없으면 v0에 "버전 미확인" 표시를 붙여 돌려준다.
 """
 
@@ -38,6 +39,11 @@ def _to_int(v) -> int:
     return int(re.sub(r"\D", "", str(v))[:8])
 
 
+def _number(version: dict) -> int:
+    """'v10' → 10 (글자 순서로는 v10이 v9보다 앞이라 숫자로 비교한다)"""
+    return int(version["version"].removeprefix("v"))
+
+
 def select_version(mode: str, target_posted_at, versions_dir: str | Path = VERSIONS_DIR) -> dict:
     """mode: "OPERATION" | "EVALUATION". 반환 버전 dict에 selection 메모를 붙인다."""
     mode = getattr(mode, "value", mode)
@@ -47,7 +53,7 @@ def select_version(mode: str, target_posted_at, versions_dir: str | Path = VERSI
         posted = _to_int(target_posted_at)
         approved = [v for v in approved if v["known_at"] < posted]
     if approved:
-        best = max(approved, key=lambda v: (v["known_at"], v["created_at"]))
+        best = max(approved, key=_number)
         return {**best, "selection": f"{mode}: 승인 버전 {best['version']} (known_at {best['known_at']})"}
     v0 = next((v for v in versions if v["version"] == "v0"), None)
     if v0 is None:
