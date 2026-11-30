@@ -1,12 +1,15 @@
 """R2·R3 결과를 받는 단계 함수 인자 (가짜 runner, LLM 호출 없음).
 - 인자가 None이면 기존 흐름과 같다(기존 테스트가 그대로 통과하는 것으로 확인)
 - R3: case_ready인 선례만 사례로 넘기고 나머지는 뺀다. []이면 선례 없음
+- R2: 개찰결과가 없는 후보도 버리지 않고, 과업 요약·검수된 분야 참고가 프롬프트에 들어간다
 """
 
 import pytest
 
+from agent.agents.fitness import agent as FA
+from agent.agents.matcher import agent as MA
 from agent.flow import flow as FL
-from agent.flow.rag_inputs import precedent_cases
+from agent.flow.rag_inputs import candidate_rows, precedent_cases, reference_notes
 from agent.knowledge.models import EligibilityCase
 from tests.fakes import fake_for
 from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent
@@ -20,6 +23,12 @@ def r3_hit(id_, ready=True):
     meta = {**CASE, "case_ready": ready, "reference_status": "ready" if ready else "unreviewed",
             "case_missing_fields": [] if ready else ["verdict", "signal_codes", "evidence_text"]}
     return {"id": id_, "text": "선례 본문", "score": 0.1, "metadata": meta}
+
+
+def r2_candidate(bid_no, text="과업 요약 글"):
+    return {"id": f"R2:{bid_no}:000:task_summary", "text": text, "score": -0.2,
+            "metadata": {"bid_no": bid_no, "bid_ord": "000", "title": "R2 유사 사업", "agency": "R2기관",
+                         "posted_at": 20250101}}
 
 
 @pytest.fixture
@@ -56,3 +65,50 @@ def test_judge_eligibility_without_precedents_uses_knowledge(ctx):
     deps, req, docs = ctx
     FL.judge_eligibility(deps, req, docs, [])
     assert deps.runner.last_kwargs["judge_eligibility"]["cases"]  # 기존 사례 선택 (누출 방지 후 knowledge)
+
+
+def test_candidate_rows_dedup_and_unknown_result():
+    rows, summaries, ids = candidate_rows([r2_candidate("R99X1"), r2_candidate("R99X1", "중복"),
+                                           {"id": "R2:nodate", "text": "", "metadata": {"bid_no": "R99X2"}}], [])
+    assert [(r.bid_no, r.outcome, r.org) for r in rows] == [("R99X1", "미확인", "R2기관")]
+    assert summaries == {"R99X1": "과업 요약 글"} and ids == {"R99X1": "R2:R99X1:000:task_summary"}
+
+
+def test_reference_notes_skips_unreviewed():
+    refs = [{"bid_no": "A", "fields": [{"name": "분야: 공공행정", "value": "Y", "reason": "과업 근거"}]},
+            {"bid_no": "B", "fields": [], "reference_status": "unreviewed"}]
+    assert reference_notes(refs) == {"A": "분야: 공공행정=Y(과업 근거)"}
+
+
+def test_match_without_candidates_calls_runner_like_before(ctx):
+    deps, req, docs = ctx
+    summary, _ = FL.analyze_requirements(deps, req, docs, [], True, "")
+    m = FL.match_candidates(deps, req, summary)
+    assert "summaries" not in deps.runner.last_kwargs["match_similar"]
+    assert m.r2_ids == {} and m.selected_ids == []
+
+
+def test_r2_candidates_through_matching_and_fitness(ctx):
+    deps, req, docs = ctx
+    e, sw, basis = FL.judge_eligibility(deps, req, docs, [])
+    summary, _ = FL.analyze_requirements(deps, req, docs, [], sw, basis)
+
+    m = FL.match_candidates(deps, req, summary, candidates=[r2_candidate("R99X1")])
+    kw = deps.runner.last_kwargs["match_similar"]
+    assert [c.bid_no for c in kw["candidates"]] == ["R99X1"]
+    assert "과업 요약: 과업 요약 글" in MA.task_description(**kw)
+    assert m.selected_ids == ["R2:R99X1:000:task_summary"] and m.candidate_ids == m.selected_ids
+
+    refs = [{"bid_no": "R99X1", "fields": [{"name": "분야: 공공행정", "value": "Y", "reason": None}]}]
+    fitness, _ = FL.review_fitness(deps, req, docs, e, summary, sw, basis, [], m, suitability_refs=refs)
+    kw = deps.runner.last_kwargs["review_fitness"]
+    assert [r.bid_no for r, _ in kw["similar"]] == ["R99X1"]  # 개찰결과가 없어도 남는다
+    assert "과거 분야 분류(참고값, 현재 공고 판단 아님): 분야: 공공행정=Y" in FA.task_description(**kw)
+    assert fitness.opinion is not None
+
+
+def test_r2_empty_candidates_skips_matching(ctx):
+    deps, req, docs = ctx
+    summary, _ = FL.analyze_requirements(deps, req, docs, [], True, "")
+    m = FL.match_candidates(deps, req, summary, candidates=[])
+    assert "match_similar" not in deps.runner.calls and m.draft.similar == []

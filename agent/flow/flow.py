@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 from crewai.flow.flow import Flow, FlowState, listen, or_, router, start
@@ -19,7 +19,7 @@ from agent.agents.verifier.output import VerifyItem, VerifyResult
 from agent.flow.aggregate import aggregate_cases
 from agent.flow.assemble import api_budget, build_fitness, build_rfp_summary, doc_period
 from agent.flow.criteria_rules import judge_by_rules, sw_project
-from agent.flow.rag_inputs import precedent_cases
+from agent.flow.rag_inputs import candidate_rows, precedent_cases, reference_notes
 from agent.flow.guards import (
     DOC_SOURCES,
     apply_eligibility_guards,
@@ -369,6 +369,85 @@ def analyze_requirements(
     return summary, questions
 
 
+@dataclass
+class Matching:
+    """유사 공고 매칭 결과. review_fitness가 받는다."""
+
+    draft: MatchDraft
+    results: list[BidResult]  # 개찰결과 (과거 이력·경쟁 통계, 직전 낙찰자)
+    candidates: list[BidResult]  # 매칭 Agent에 보인 후보
+    r2_ids: dict[str, str] = field(default_factory=dict)  # 공고번호 → R2 결과 id (R2 후보를 썼을 때만)
+
+    @property
+    def selected_ids(self) -> list[str]:
+        """R2 적합도 참고 조회(get_suitability_references)에 넘길 id: 매칭이 고른 R2 후보만."""
+        return [self.r2_ids[m.bid_no] for m in self.draft.similar if m.bid_no in self.r2_ids]
+
+    @property
+    def candidate_ids(self) -> list[str]:
+        """get_suitability_references의 allowed_candidate_ids."""
+        return list(self.r2_ids.values())
+
+
+def match_candidates(
+    deps: FlowDeps, request: AnalyzeRequest, rfp_summary: RfpSummary, candidates: list[dict] | None = None,
+) -> Matching:
+    """유사 공고 매칭 단계 (Flow와 LangGraph 노드가 같이 쓴다).
+    candidates: 노드가 구한 R2 retrieve_candidates 결과. None이면 기존 후보 방식(select_candidates), []이면 후보 없음."""
+    d, nid = deps, request.notice_id
+    results = d.bid_source.search(before=request.notice.posted_at.date())
+    summaries, ids = None, {}
+    if candidates is None:
+        rows = select_candidates(request, results)
+        how = "기존 후보 방식"
+    else:
+        rows, summaries, ids = candidate_rows(candidates, results)
+        how = f"R2 후보 {len(candidates)}건 중 개찰결과 있음 {sum(r.bid_no in {x.bid_no for x in results} for r in rows)}건"
+    _nlog(nid, "개찰결과 %d건 조회 (공고일 %s 이전), 유사 공고 후보 %d건 (%s)%s", len(results),
+          request.notice.posted_at.date(), len(rows), how, "" if rows else " → 유사 공고 매칭 Agent 생략")
+    kw = {"summaries": summaries} if summaries else {}  # R2를 안 쓰면 runner 호출이 원본과 같다
+    draft = d.runner.match_similar(request=request, requirements=rfp_summary, candidates=rows, **kw) if rows else MatchDraft()
+    return Matching(draft=draft, results=results, candidates=rows, r2_ids=ids)
+
+
+def review_fitness(
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], eligibility: Eligibility,
+    rfp_summary: RfpSummary, is_sw_project: bool | None, sw_basis: str, human_notes: list[str], matching: Matching,
+    suitability_refs: list[dict] | None = None,
+) -> tuple[Fitness, list[Question]]:
+    """적합도 검토 단계 (Flow와 LangGraph 노드가 같이 쓴다). (적합도, 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
+    suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
+    d, nid = deps, request.notice_id
+    req, results = request, matching.results
+    history, competition = aggregate_cases(matching.draft, results, org=req.notice.org)
+    _nlog(nid, "과거 이력: 표본 %d건, 동일 기관=%s, 유사 사업=%s / 경쟁: 표본 %d건, 평균 응찰 %s곳, 직전 낙찰자=%s",
+          history.sample_size, history.same_org.model_dump() if history.same_org else None,
+          history.similar_projects.model_dump() if history.similar_projects else None,
+          competition.sample_size, competition.avg_bidders,
+          competition.incumbent.name if competition.incumbent else None)
+    cases = filter_project_cases(
+        d.knowledge.project_cases, mode=req.mode, bid_no=req.notice.bid_no, posted_at=req.notice.posted_at
+    )
+    _nlog(nid, "기준표 사업 사례 %d/%d건 사용 (누출 방지 %s)", len(cases), len(d.knowledge.project_cases), req.mode.value)
+    rules = judge_by_rules(req.notice, rfp_summary, is_sw_project, sw_basis)
+    _nlog(nid, "적합도 기준 코드 판정 %d건:%s", len(rules), "".join(
+        f"\n  - {name}: {j.result.value} | {j.basis}" for name, j in rules.items()
+    ))
+    by_no = {r.bid_no: r for r in [*results, *matching.candidates]}  # R2 후보는 개찰결과가 없어도 남긴다
+    similar = [(by_no[m.bid_no], m.why_similar) for m in matching.draft.similar if m.bid_no in by_no]
+    references = reference_notes(suitability_refs) if suitability_refs else {}
+    if suitability_refs is not None:
+        _nlog(nid, "R2 적합도 참고 %d건 중 검수된 분야 값 있음 %d건", len(suitability_refs), len(references))
+    kw = {"references": references} if references else {}  # 참고가 없으면 runner 호출이 원본과 같다
+    draft = d.runner.review_fitness(
+        request=req, requirements=rfp_summary, eligibility=eligibility, knowledge=d.knowledge,
+        cases=cases, history=history, competition=competition, human_notes=human_notes, decided=rules,
+        similar=similar, **kw,
+    )
+    return build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
+                         allowed={r.bid_no for r, _ in similar})
+
+
 class BidReviewFlow(Flow[ReviewState]):
     _deps: FlowDeps = PrivateAttr()
 
@@ -433,40 +512,10 @@ class BidReviewFlow(Flow[ReviewState]):
     def review_fitness(self):
         self._enter(Stage.FITNESS)
         s, d = self.state, self._deps
-        req = s.request
-        results = d.bid_source.search(before=req.notice.posted_at.date())
+        matching = match_candidates(d, s.request, s.rfp_summary)
         s.bid_result_queried = True
-        candidates = select_candidates(req, results)
-        self._log("개찰결과 %d건 조회 (공고일 %s 이전), 유사 공고 후보 %d건%s", len(results), req.notice.posted_at.date(),
-                  len(candidates), "" if candidates else " → 유사 공고 매칭 Agent 생략")
-        matches = (
-            d.runner.match_similar(request=req, requirements=s.rfp_summary, candidates=candidates)
-            if candidates
-            else MatchDraft()
-        )
-        history, competition = aggregate_cases(matches, results, org=req.notice.org)
-        self._log("과거 이력: 표본 %d건, 동일 기관=%s, 유사 사업=%s / 경쟁: 표본 %d건, 평균 응찰 %s곳, 직전 낙찰자=%s",
-                  history.sample_size, history.same_org.model_dump() if history.same_org else None,
-                  history.similar_projects.model_dump() if history.similar_projects else None,
-                  competition.sample_size, competition.avg_bidders,
-                  competition.incumbent.name if competition.incumbent else None)
-        cases = filter_project_cases(
-            d.knowledge.project_cases, mode=req.mode, bid_no=req.notice.bid_no, posted_at=req.notice.posted_at
-        )
-        self._log("기준표 사업 사례 %d/%d건 사용 (누출 방지 %s)", len(cases), len(d.knowledge.project_cases), req.mode.value)
-        rules = judge_by_rules(req.notice, s.rfp_summary, s.is_sw_project, s.sw_basis)
-        self._log("적합도 기준 코드 판정 %d건:%s", len(rules), "".join(
-            f"\n  - {name}: {j.result.value} | {j.basis}" for name, j in rules.items()
-        ))
-        by_no = {r.bid_no: r for r in results}
-        similar = [(by_no[m.bid_no], m.why_similar) for m in matches.similar if m.bid_no in by_no]
-        draft = d.runner.review_fitness(
-            request=req, requirements=s.rfp_summary, eligibility=s.eligibility, knowledge=d.knowledge,
-            cases=cases, history=history, competition=competition, human_notes=s.human_notes, decided=rules,
-            similar=similar,
-        )
-        fitness, questions = build_fitness(draft, d.knowledge.criteria, history, competition, results, s.documents, rules,
-                                           allowed={r.bid_no for r, _ in similar})
+        fitness, questions = review_fitness(d, s.request, s.documents, s.eligibility, s.rfp_summary, s.is_sw_project,
+                                            s.sw_basis, s.human_notes, matching)
         merged = s.questions + questions
         s.questions = [q.model_copy(update={"question_id": f"q{i}"}) for i, q in enumerate(merged, start=1)]
         s.fitness = fitness
