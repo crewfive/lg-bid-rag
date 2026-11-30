@@ -263,7 +263,7 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
         return
     item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
     runner = RecordingRunner(ChainAgentRunner())
-    deps = FlowDeps(runner=runner, doc_source=None, bid_source=FixtureBidResultSource(),
+    deps = FlowDeps(runner=runner, doc_source=None, bid_source=FixtureBidResultSource(),  # 자격 판정만 재므로 개찰결과 불필요
                     knowledge=get_knowledge(), progress=lambda *_: None)
     precedents = {"base": None, "pool": item["pool"], "r3": item["r3"]}[cond]
     with get_usage_metadata_callback() as cb:

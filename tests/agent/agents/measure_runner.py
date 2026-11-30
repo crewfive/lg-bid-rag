@@ -13,7 +13,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from agent.service import CrewBidReviewAgent
-from tests.fixtures import FixtureDocumentSource, list_fixtures, load_fixture_request
+from agent.sources.bid_results import FixtureBidResultSource
+from tests.fixtures import BID_RESULTS, FixtureDocumentSource, list_fixtures, load_fixture_request
 
 OUT = Path(__file__).resolve().parents[3] / "log/runner_regression"  # gitignore. 결과 요약은 docs/measurement/runner_regression/
 
@@ -53,7 +54,8 @@ def key_fields(r: dict) -> dict:
 async def run(name: str, rounds: int) -> None:
     for i in range(1, rounds + 1):
         for fid in list_fixtures():
-            agent = CrewBidReviewAgent(runner=make_runner(name), doc_source=FixtureDocumentSource())
+            agent = CrewBidReviewAgent(runner=make_runner(name), doc_source=FixtureDocumentSource(),
+                                       bid_source=FixtureBidResultSource(BID_RESULTS))
             res = await agent.analyze(load_fixture_request(fid))
             path = OUT / name / f"{fid}_{i}.json"
             path.parent.mkdir(parents=True, exist_ok=True)

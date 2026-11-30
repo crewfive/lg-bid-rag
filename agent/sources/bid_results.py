@@ -1,4 +1,6 @@
-"""개찰결과 공급자. POC는 기준표 '경과' 칸으로 만든 fixture, 운영 시 나라장터 개찰결과 OpenAPI로 교체."""
+"""개찰결과 공급자. 낙찰정보 OpenAPI 연동 전이라 기본은 "결과 없음"이다(더미 44건 제거, 11-29 결정).
+
+결과가 없으면 유사 공고 매칭은 R2 후보만("미확인" 행) 쓰고, 점수 B·C는 0건이 아니라 '데이터 없음'으로 빠진다."""
 
 from __future__ import annotations
 
@@ -8,8 +10,6 @@ from pathlib import Path
 from typing import Protocol
 
 from pydantic import BaseModel, Field
-
-from agent.config import get_settings
 
 
 class BidResultError(RuntimeError):
@@ -42,12 +42,10 @@ class BidResultSource(Protocol):
 
 class FixtureBidResultSource:
     def __init__(self, path: Path | None = None, rows: list[BidResult] | None = None):
-        if rows is not None:
-            self._rows = rows
-            return
-        path = path or get_settings().dummy_data_dir / "bid_results.json"
-        data = json.loads(path.read_text(encoding="utf-8"))
-        self._rows = [BidResult.model_validate(r) for r in data]
+        """path·rows가 모두 없으면 빈 공급자(운영 기본값). 테스트는 tests/fixtures/bid_results.json을 넘긴다."""
+        if rows is None and path is not None:
+            rows = [BidResult.model_validate(r) for r in json.loads(path.read_text(encoding="utf-8"))]
+        self._rows = rows or []
 
     def search(
         self, *, before: date, org: str | None = None, keywords: list[str] | None = None

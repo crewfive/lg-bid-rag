@@ -9,7 +9,7 @@ from pathlib import Path
 from contracts.schemas import HumanReview, ScreenValue
 from agent.service import CrewBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
-from tests.fixtures import FixtureDocumentSource, load_fixture_request
+from tests.fixtures import BID_RESULTS, FixtureDocumentSource, load_fixture_request
 from tests.fakes import fake_for
 
 SAMPLES = Path(__file__).parent / "samples"
@@ -21,7 +21,7 @@ def load(name: str) -> dict:
 
 
 def make_agent(runner) -> CrewBidReviewAgent:
-    bid_source = FixtureBidResultSource(rows=[]) if runner.no_bid_results else None
+    bid_source = FixtureBidResultSource(rows=[]) if runner.no_bid_results else FixtureBidResultSource(BID_RESULTS)
     return CrewBidReviewAgent(runner=runner, doc_source=FixtureDocumentSource(), bid_source=bid_source)
 
 
