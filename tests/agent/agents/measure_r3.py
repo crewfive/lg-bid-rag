@@ -145,7 +145,8 @@ def r3_hits(query: str, filters: dict, top_k: int):
     from rag.r3 import retrieve_for_agent
 
     try:
-        return retrieve_for_agent(query, filters, top_k=top_k, pool_size=max(20, top_k), reference_path=str(REFERENCE)), None
+        return retrieve_for_agent(query, filters, top_k=top_k, pool_size=max(20, top_k), reference_path=str(REFERENCE),
+                                  method="hybrid", vector_weight=1.0, bm25_weight=1.0), None  # 측정 조건 고정(PR #5 기본값 변경과 무관)
     except RetrievalError as e:
         return [], e.to_state()
 

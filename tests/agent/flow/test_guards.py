@@ -392,6 +392,20 @@ def test_evidence_gaps_lists_only_rows_the_screen_cannot_explain():
     assert [g.key for g in evidence_gaps(d, req)] == ["INDUSTRY:", "OTHER:수행 실적"]
 
 
+def test_evidence_gaps_sends_back_screen_evidence_that_contradicts_the_screen():
+    # R3 예비 측정 R26BK01404313: 화면 대기업 NO인데 '가능'의 근거를 SCREEN으로 냄 → 재작업 없이 확인 필요로 끝났다
+    from agent.flow.guards import evidence_gaps
+
+    req, _ = ctx("fx_forecast_reissue", large_company_allowed=ScreenValue.NO,
+                 sme_competition_product=ScreenValue.NO)
+    screen = DraftEvidence(source="SCREEN")
+    d = draft(
+        DraftCondition(item=ConditionItem.LARGE_COMPANY, verdict="ELIGIBLE", evidence=screen),  # 화면과 반대 → 재작업
+        DraftCondition(item=ConditionItem.SME_COMPETITION, verdict="ELIGIBLE", evidence=screen),  # 화면과 같음 → 통과
+    )
+    assert [g.key for g in evidence_gaps(d, req)] == ["LARGE_COMPANY:"]
+
+
 # ---------------------------------------------------------------- G11 '제한 문구 없음' (5주차 개선)
 # 코드가 문서 전체에서 '대기업'·'중소기업' 문장을 뽑고, 없으면 바로 가능 / 있으면 그 문장만 근거 검증 Agent가 판단
 from agent.agents.verifier.output import RestrictionResult  # noqa: E402

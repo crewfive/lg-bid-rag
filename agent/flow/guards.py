@@ -482,7 +482,8 @@ def _guard_condition(
 
 
 def evidence_gaps(draft: EligibilityDraft, request: AnalyzeRequest) -> list[VerifyResult]:
-    """가능·불가 판정인데 근거 출처가 없는 행. 화면값만으로 설명되는 '가능'과 공동수급은 제외한다.
+    """가능·불가 판정인데 근거 출처가 없거나, 화면값이 뒷받침하지 않는 판정에 화면(SCREEN)을 근거로 든 행.
+    화면값만으로 설명되는 '가능'과 공동수급은 제외한다.
 
     LLM이 근거 칸을 비우거나 모르는 출처를 쓴 경우로, 자격 판정을 다시 시키는 피드백으로 쓴다.
     """
@@ -490,9 +491,12 @@ def evidence_gaps(draft: EligibilityDraft, request: AnalyzeRequest) -> list[Veri
     for c in draft.conditions:
         if c.verdict not in VERDICT_TEXT or c.item is ConditionItem.JOINT_CONTRACT or code_judged(c, request):
             continue
-        if c.evidence is not None and c.evidence.source is not None:
+        src = c.evidence.source if c.evidence is not None else None
+        implied = _screen_implied(c.item, screen_value(request, c.item))
+        # 화면값과 반대인 판정의 SCREEN 근거는 근거가 아니다(G3에서 확인 필요가 되므로 여기서 재작업을 시킨다)
+        if src is not None and not (src is EvidenceSource.SCREEN and implied is not Verdict(c.verdict)):
             continue
-        if Verdict(c.verdict) is Verdict.ELIGIBLE and _screen_implied(c.item, screen_value(request, c.item)) is Verdict.ELIGIBLE:
+        if Verdict(c.verdict) is Verdict.ELIGIBLE and implied is Verdict.ELIGIBLE:
             continue
         if is_absence_claim(c, draft):  # 없는 문장은 인용할 수 없으므로 재작업을 시키지 않는다
             continue
