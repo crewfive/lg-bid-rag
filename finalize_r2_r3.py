@@ -45,6 +45,8 @@ def main():
     from rag.retrieval_config import load_active, within_root, sha256, METHODS, CONFIG_NAME
     from rag.final_checks import evaluation_audit, verify_index, check_results, load
     config = load_active(root)
+    if config["sources"]["R3"]["method"] == "hybrid_weighted":
+        raise ValueError("이 도구는 이전 정답/Top5 기록용입니다. 가중 R3는 check_r3_selected_default.py와 확장 평가 결과로 확인하세요.")
     if not args.offline and not os.environ.get('OPENAI_API_KEY'):
         raise ValueError('OPENAI_API_KEY 환경변수를 설정하세요. 키를 채팅이나 파일에 공개하지 마세요.')
     out = root / 'processed' / ('r2_r3_finish_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))

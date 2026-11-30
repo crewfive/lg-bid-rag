@@ -1,6 +1,6 @@
 from rag.paths import data_path
 from rag.evaluation_tools import weighted_rrf, provenance
-from rag.retrieval_config import default_manifest
+from rag.retrieval_config import default_manifest, r3_search_defaults
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -43,10 +43,10 @@ def retrieve(
     filters,
     top_k=5,
     *,
-    method="hybrid",
+    method=None,
     pool_size=20,
     manifest_path=DEFAULT_MANIFEST,
-    vector_weight=1.0, bm25_weight=1.0,
+    vector_weight=None, bm25_weight=None,
     trace=None, _source="R3",
 ):
     """
@@ -56,6 +56,8 @@ def retrieve(
         vector : 벡터 검색
         bm25   : BM25 검색
         hybrid : 벡터 + BM25를 공용 RRF로 결합
+        hybrid_weighted : 가중 RRF, 기본 vector 1 : BM25 2
+        None : 활성 설정 사용. 활성 설정이 없으면 hybrid_weighted 1:2
 
     반환:
         [{"id": ..., "text": ..., "score": ..., "metadata": ...}]
@@ -67,6 +69,16 @@ def retrieve(
     try:
         if _source not in {"R2", "R3"}: raise ValueError("invalid source")
         validate_filters(filters, source=_source)
+        if method is None:
+            method, selected_vector, selected_bm25 = r3_search_defaults() if _source == "R3" else ("vector", 1.0, 1.0)
+        else:
+            selected_vector, selected_bm25 = (1.0, 2.0) if method == "hybrid_weighted" and _source == "R3" else (1.0, 1.0)
+        if vector_weight is None:
+            vector_weight = selected_vector
+        if bm25_weight is None:
+            bm25_weight = selected_bm25
+        if trace is not None:
+            trace.update(selected_method=method, vector_weight=vector_weight, bm25_weight=bm25_weight)
         if manifest_path is None:
             manifest_path = default_manifest(_source)
         weighted_rrf([[], []], (vector_weight, bm25_weight))
@@ -226,6 +238,9 @@ def retrieve(
             metadata = dict(doc["metadata"])
             metadata["retrieval_method"] = method
             metadata["score_type"] = score_type
+            if method == "hybrid_weighted":
+                metadata["retrieval_vector_weight"] = vector_weight
+                metadata["retrieval_bm25_weight"] = bm25_weight
             display_source = provenance(metadata)
             metadata["bid_ord_status"] = display_source["bid_ord_status"]
             if not (metadata.get("evidence_file") or metadata.get("source_file")) and display_source["file"]:
@@ -338,8 +353,8 @@ def _case_field_problems(payload):
 
 def retrieve_for_agent(
     query, filters, top_k=5, *, reference_path,
-    method="hybrid", pool_size=20, manifest_path=None,
-    vector_weight=1.0, bm25_weight=1.0, trace=None,
+    method=None, pool_size=20, manifest_path=None,
+    vector_weight=None, bm25_weight=None, trace=None,
 ):
     """One graph call: retrieve, gate references and enrich metadata.
 
