@@ -3,7 +3,8 @@
 조건 (선례 블록만 바꾼다. 문서·R1 근거·모델·프롬프트·가드는 같다)
 - base : 현재 시스템. 자격확인 시트 사례 + pick_cases (precedents=None)
 - pool : R3 선례 72건 풀 전체(누출 필터 후) + pick_cases. 풀 순서는 문서 스냅샷 순서(검색 순위 아님)
-- r3   : R3 검색 상위 5건 (그래프 R3 노드와 같은 질의: R1 자격 근거를 이은 글)
+- r3   : R3 조건별 검색. R1 자격 근거를 질의 종류(query_ids)별로 묶어 조건마다 질의 → 조건별 상위 5를
+         순위대로 번갈아 합치고 중복 제거, 최대 10건 (설계 4-6 build_eligibility_query "현재 조항·조건 → 질의", 4-3 상한 10)
 base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
 
 입력
@@ -38,8 +39,10 @@ DOCS = DATA / "documents/공고문서"
 REFERENCE = DATA / "processed/r3_case_references_measure_20261130.json"
 GOLD = ROOT / "정답파일_공유/정답셋30_제안.xlsx"  # 채점에만 쓴다. Agent 입력에 넣지 않는다
 CONDITIONS = ("base", "pool", "r3")
-# R1 근거 전체를 이은 질의는 47건 중 19건이 임베딩 한도(8,192토큰)를 넘었다(8,903~11,258자). 계획 2-4대로 자르기만 한다.
-R3_QUERY_CHARS = 6000
+# R1 근거 전체를 이은 질의 1개(그래프 r3_query_from_r1)는 47건 중 19건이 임베딩 한도(8,192토큰)를 넘었다(8,903~11,258자).
+# 자르면 뒤쪽 조항이 빠져(44건 잘림) 설계와 달라지므로 조건별 질의로 한다. 조건별 질의는 최대 약 4,000자.
+R3_CONDITION_QUERIES = ("Q2", "Q3", "Q4", "Q5", "Q6")  # 대기업·중소기업·업종·공동수급·지역 (Q1 참가자격 조항 전체는 조건이 아님)
+R3_PER_QUERY, R3_TOTAL = 5, 10
 log = logging.getLogger("measure_r3")
 
 
@@ -154,21 +157,46 @@ def snapshot_order() -> dict[str, int]:
     return {d["id"]: i for i, d in enumerate(docs)}
 
 
-def r3_query(pages) -> str:
-    """그래프 R3 노드(r3_query_from_r1)와 같다: R1 자격 근거 글을 순서대로 잇는다."""
-    return "\n".join(p["text"].strip() for p in pages or [] if isinstance(p.get("text"), str) and p["text"].strip())
+def r3_queries(pages) -> dict[str, str]:
+    """R1 자격 근거를 질의 종류별로 묶어 조건별 질의를 만든다(정답 라벨 없음, 현재 공고 조항만)."""
+    out: dict[str, list[str]] = {}
+    for p in pages or []:
+        text = p.get("text")
+        if not isinstance(text, str) or not text.strip():
+            continue
+        for q in p.get("query_ids") or []:
+            if q in R3_CONDITION_QUERIES:
+                out.setdefault(q, []).append(text.strip())
+    return {q: "\n".join(ts) for q, ts in out.items()}
+
+
+def r3_condition_hits(pages, filters):
+    """조건별로 검색해 순위대로 번갈아 합친다(같은 id는 한 번). 한 조건이라도 실패하면 그 오류를 남기고 나머지로 진행."""
+    queries = r3_queries(pages)
+    ranked, errors = [], []
+    for q, text in queries.items():
+        hits, err = r3_hits(text, filters, R3_PER_QUERY)
+        ranked.append(hits)
+        if err:
+            errors.append({**err, "query": q})
+    merged, seen = [], set()
+    for rank in range(R3_PER_QUERY):
+        for hits in ranked:
+            if rank < len(hits) and hits[rank]["id"] not in seen and len(merged) < R3_TOTAL:
+                seen.add(hits[rank]["id"])
+                merged.append(hits[rank])
+    return merged, errors or None, queries
 
 
 def redo_r3() -> None:
-    """준비된 공고의 R3 검색만 다시 한다(질의 자르기 규칙을 바꿨을 때)."""
+    """준비된 공고의 R3 검색만 다시 한다(질의 방식을 바꿨을 때)."""
     for path in sorted((OUT / "prep").glob("*.pkl")):
         item = pickle.loads(path.read_bytes())
-        query = r3_query(item["pages"])
-        item["r3"], item["r3_error"] = r3_hits(query[:R3_QUERY_CHARS], item["filters"], 5) if query else ([], None)
-        item["r3_query_len"] = len(query)
+        item["r3"], item["r3_error"], queries = r3_condition_hits(item["pages"], item["filters"])
+        item["r3_query_len"] = {q: len(t) for q, t in queries.items()}
         path.write_bytes(pickle.dumps(item))
-        log.info("[%s] R3 %d건%s (질의 %d자 → %d자)", path.stem, len(item["r3"]), " (오류)" if item["r3_error"] else "",
-                 len(query), min(len(query), R3_QUERY_CHARS))
+        log.info("[%s] R3 %d건%s (조건 질의 %s)", path.stem, len(item["r3"]), " (오류)" if item["r3_error"] else "",
+                 item["r3_query_len"])
 
 
 def prep() -> None:
@@ -188,12 +216,11 @@ def prep() -> None:
         filters = target_filters(mode=req.mode, bid_no=bid, posted_at=req.notice.posted_at)
         core = [d for d in docs if d.ok]
         pages, r1_error = r1_pages(req, docs, filters) if core else (None, None)
-        query = r3_query(pages)
-        hits, r3_error = r3_hits(query[:R3_QUERY_CHARS], filters, 5) if query else ([], None)
+        hits, r3_error, query = r3_condition_hits(pages, filters)
         pool, pool_error = r3_hits("입찰 참가자격", filters, 72)
         pool.sort(key=lambda h: order[h["id"]])
         item = dict(request=req, docs=docs, filters=filters, pages=pages, r1_error=r1_error, r3=hits,
-                    r3_error=r3_error, r3_query_len=len(query), pool=pool, pool_error=pool_error)
+                    r3_error=r3_error, r3_query_len={q: len(t) for q, t in query.items()}, pool=pool, pool_error=pool_error)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(pickle.dumps(item))
         log.info("[%s] 문서 %d(성공 %d) R1 %s R3 %d건%s 풀 %d건", bid, len(docs), len(core),
