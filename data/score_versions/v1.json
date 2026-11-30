@@ -36,7 +36,16 @@
   "high": 75.0,
   "medium": 50.0
  },
- "thresholds_rule": "재계산 규칙 미정 → 이전 버전 값 유지",
+ "thresholds_points": {
+  "high": 52.5,
+  "medium": 35.0
+ },
+ "thresholds_rule": "v0 경계가 v0 A 만점에서 차지하는 비율 × 새 버전 A 만점 (학습하지 않고 비율만 유지). 점수는 A 만점 기준 100점 환산이라 A 만점이 같으면 경계도 같다. thresholds_points는 원점수 경계",
+ "decision_params": {
+  "big_change": 10.0,
+  "worse_tolerance": 0.02,
+  "note": "정한 값, 바꿀 수 있음 (score_update/graph.py BIG_CHANGE·WORSE_TOLERANCE 또는 params의 big_change·worse_tolerance)"
+ },
  "params": {
   "half_life_months": 12,
   "max_step": 5.0,

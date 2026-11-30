@@ -19,7 +19,7 @@ from . import backtest as BT
 from . import fields as FD
 from . import labels as LB
 from . import versions as VS
-from .fit import DEFAULT_PARAMS, cap_changes, criterion_stats, enough_samples, fit, target_weights
+from .fit import DEFAULT_PARAMS, THRESHOLDS_RULE, cap_changes, criterion_stats, enough_samples, fit, scale_thresholds, target_weights
 from .judge import judgments
 
 BIG_CHANGE = 10.0      # 배점 변화 합계가 이보다 크면 승인 대기
@@ -40,6 +40,7 @@ class UpdateState(TypedDict):
     judg: NotRequired[dict[str, dict]]
     unknown_fields: NotRequired[list[str]]
     prev: NotRequired[dict]
+    v0: NotRequired[dict]
     as_of: NotRequired[int]
     samples_note: NotRequired[str]
     stats: NotRequired[dict]
@@ -76,8 +77,10 @@ def build_graph(fetch=None, checkpointer=None):
 
     def load_labels(s: UpdateState) -> dict:
         cases = LB.load(s["labels_path"])
-        prev = next(v for v in VS.load_all(s["versions_dir"]) if v["version"] == s["parent_version"])
-        return {"cases": cases, "prev": prev, "params": {**DEFAULT_PARAMS, **(s.get("params") or {})}}
+        allv = VS.load_all(s["versions_dir"])
+        prev = next(v for v in allv if v["version"] == s["parent_version"])
+        v0 = next(v for v in allv if v["version"] == "v0")  # 등급 경계 비율의 기준
+        return {"cases": cases, "prev": prev, "v0": v0, "params": {**DEFAULT_PARAMS, **(s.get("params") or {})}}
 
     def fill_fields(s: UpdateState) -> dict:
         cases = s["cases"]
@@ -104,22 +107,22 @@ def build_graph(fetch=None, checkpointer=None):
 
     def run_backtest(s: UpdateState) -> dict:
         prev = s["prev"]
-        new = {"weights": s["weights"], "thresholds": prev["thresholds"]}
         out = {}
         for tag, keep in (("포함", lambda c: True), ("통신회선 제외", lambda c: not c["telecom"])):
             train = [c for c in s["cases"] if c["period"] in s["train_periods"] and keep(c)]
             test = [c for c in s["cases"] if c["period"] == s["eval_period"] and keep(c)]
-            if tag != "포함":  # 민감도: 통신회선 음성을 뺀 학습 데이터로 다시 계산한 배점
-                new = {"weights": fit(train, s["judg"], prev, s["as_of"], s["params"])["weights"],
-                       "thresholds": prev["thresholds"]}
+            w = s["weights"] if tag == "포함" else fit(train, s["judg"], prev, s["as_of"], s["params"])["weights"]
+            thr = scale_thresholds(s["v0"], w)[0]  # 새 버전 경계 = v0 비율 × 새 A 만점
+            new = {"weights": w, "thresholds": thr}
+            in_sample = s["eval_period"] in s["train_periods"]
             out[tag] = {
                 "본(학습 기간, 이전=고정 / 새=leave-one-out)": {
                     "prev": BT.evaluate(BT.score_with(train, s["judg"], prev), prev["thresholds"]),
-                    "new": BT.evaluate(BT.leave_one_out(train, s["judg"], prev, s["as_of"], s["params"]), prev["thresholds"]),
+                    "new": BT.evaluate(BT.leave_one_out(train, s["judg"], prev, s["as_of"], s["params"]), thr),
                 },
-                f"참고({s['eval_period']})": {
+                f"참고({s['eval_period']}{', 학습에 포함됨' if in_sample else ''})": {
                     "prev": BT.evaluate(BT.score_with(test, s["judg"], prev), prev["thresholds"]),
-                    "new": BT.evaluate(BT.score_with(test, s["judg"], new), prev["thresholds"]),
+                    "new": BT.evaluate(BT.score_with(test, s["judg"], new), thr),
                 },
             }
         return {"backtest": out}
@@ -140,8 +143,13 @@ def build_graph(fetch=None, checkpointer=None):
             "cases": {"positive": sum(c["label"] for c in train), "negative": sum(1 - c["label"] for c in train),
                       "projects": len({c["project"] for c in train}), "telecom_negatives": sum(c["telecom"] for c in train),
                       "fields_unknown": len([b for b in s.get("unknown_fields", []) if b in {c["bid_no"] for c in train}])},
-            "weights": s["weights"], "target_before_cap": s["target"], "thresholds": dict(s["prev"]["thresholds"]),
-            "thresholds_rule": "재계산 규칙 미정 → 이전 버전 값 유지",
+            "weights": s["weights"], "target_before_cap": s["target"],
+            "thresholds": scale_thresholds(s["v0"], s["weights"])[0],
+            "thresholds_points": scale_thresholds(s["v0"], s["weights"])[1],
+            "thresholds_rule": THRESHOLDS_RULE,
+            "decision_params": {"big_change": (s.get("params") or {}).get("big_change") or BIG_CHANGE,
+                                "worse_tolerance": (s.get("params") or {}).get("worse_tolerance", WORSE_TOLERANCE),
+                                "note": "정한 값, 바꿀 수 있음 (score_update/graph.py BIG_CHANGE·WORSE_TOLERANCE 또는 params의 big_change·worse_tolerance)"},
             "params": s["params"], "criterion_stats": s["stats"], "fit_notes": s["fit_notes"], "backtest": s["backtest"],
             "decision_reason": s["reason"], "approved_by": None, "approved_at": None,
         }

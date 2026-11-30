@@ -173,3 +173,19 @@ def test_rejected_when_backtest_gets_worse(tmp_path):
     out = build_graph(fetch=fetch).invoke(st)
     assert out["decision"] == "rejected"
     assert json.loads((tmp_path / "versions" / "v1.json").read_text(encoding="utf-8"))["status"] == "rejected"
+
+
+def test_thresholds_keep_v0_ratio_of_a_total():
+    scaled, points = F.scale_thresholds(V0, dict(W0, **{"AI·지능형 분야": 10.0}))  # A 만점 80
+    assert points == {"high": 60.0, "medium": 40.0} and scaled == {"high": 75.0, "medium": 50.0}
+    scaled, points = F.scale_thresholds(V0, W0)  # 만점 70 그대로 → 경계도 그대로
+    assert points == {"high": 52.5, "medium": 35.0} and scaled == V0["thresholds"]
+
+
+def test_version_records_threshold_rule_and_decision_params(tmp_path):
+    st, fetch, _ = setup_graph_files(tmp_path, synthetic())
+    build_graph(fetch=fetch).invoke(st)
+    v = json.loads((tmp_path / "versions" / "v1.json").read_text(encoding="utf-8"))
+    assert v["thresholds_rule"] == F.THRESHOLDS_RULE and v["thresholds_points"]["high"] == 52.5
+    assert v["decision_params"]["big_change"] == 10.0 and v["decision_params"]["worse_tolerance"] == 0.02
+    assert "바꿀 수 있음" in v["decision_params"]["note"]

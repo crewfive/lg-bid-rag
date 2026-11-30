@@ -5,7 +5,7 @@
 - 응찰률 차이(충족 − 미충족)가 0보다 큰 기준에 A 합계(70)를 차이에 비례해 나눈다. 0 이하면 0점.
 - 기준마다 충족·미충족이 각 min_feature_cases(기본 3) 사업 미만이면 그 기준은 이전 버전 값을 유지한다.
 - 이전 버전 대비 기준당 ±max_step(기본 5)만 바꾼다(합계 70 유지).
-- 등급 경계는 재계산 규칙을 정하지 않아 이전 버전 값을 유지한다.
+- 등급 경계는 학습하지 않는다: v0 경계가 v0 A 만점에서 차지하는 비율 × 새 A 만점 (scale_thresholds).
 """
 
 from __future__ import annotations
@@ -94,6 +94,19 @@ def cap_changes(target: dict[str, float], prev: dict[str, float], max_step: floa
         for c in movable:
             w[c] = min(max(w[c] + share, lo[c]), hi[c])
     return {c: round(v, 2) for c, v in w.items()}
+
+
+THRESHOLDS_RULE = ("v0 경계가 v0 A 만점에서 차지하는 비율 × 새 버전 A 만점 (학습하지 않고 비율만 유지). "
+                   "점수는 A 만점 기준 100점 환산이라 A 만점이 같으면 경계도 같다. thresholds_points는 원점수 경계")
+
+
+def scale_thresholds(v0: dict, weights: dict[str, float]) -> tuple[dict, dict]:
+    """(100점 환산 경계, 원점수 경계). v0 경계(100점 환산)를 v0 A 만점 원점수로 바꾼 비율을 새 A 만점에 곱한다."""
+    new_total = sum(weights.values())
+    # v0 경계 원점수 = t/100 × v0 만점 → 비율 = t/100 → 새 원점수 경계 = t/100 × 새 만점
+    points = {k: round(t / 100 * new_total, 2) for k, t in v0["thresholds"].items()}
+    scaled = {k: round(p / new_total * 100, 2) if new_total else v0["thresholds"][k] for k, p in points.items()}
+    return scaled, points
 
 
 def a_score(j: dict[str, bool | None], weights: dict[str, float]) -> float | None:
