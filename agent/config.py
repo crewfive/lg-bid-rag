@@ -34,6 +34,7 @@ class Settings:
     eligibility_xlsx: Path = field(default_factory=lambda: _data_dir() / "자격확인_2026.xlsx")
     criteria_xlsx: Path = field(default_factory=lambda: _data_dir() / "기준표_2026.xlsx")
     company_csv: Path = field(default_factory=lambda: _data_dir() / "company_industries_lgcns.csv")
+    leak_fields_csv: Path = field(default_factory=lambda: _data_dir() / "leak_fields.csv")  # 누출 방지 칸(공통필드)
     dummy_data_dir: Path = ROOT / "dummy_data"
 
 
