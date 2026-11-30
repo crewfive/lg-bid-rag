@@ -1,60 +1,55 @@
-from datetime import date, datetime, timedelta, timezone
+"""기존 사례 누출 방지 = rag/common 규칙 (사업 그룹 + known_at < 대상 게시일)."""
 
-from agent.knowledge.leakage import (
-    case_post_dates,
-    filter_eligibility_cases,
-    filter_project_cases,
-)
+from datetime import datetime, timedelta, timezone
+
+from agent.knowledge.leakage import filter_eligibility_cases, filter_project_cases, leak_fields, target_filters
 from agent.knowledge.loader import get_knowledge
 from contracts.schemas import Mode
 
 KST = timezone(timedelta(hours=9))
+FORECAST = dict(bid_no="R26BK01353779", posted_at=datetime(2026, 2, 24, tzinfo=KST))  # 예보시스템, BG005
 
 
-def test_evaluation_mode_removes_all_notices_of_same_business():
+def _known(bid_no, kind="notice"):
+    return leak_fields()[(bid_no, kind)]["known_at"]
+
+
+def test_every_knowledge_case_has_leak_fields():
     k = get_knowledge()
-    out = filter_eligibility_cases(
-        k.eligibility_cases, mode=Mode.EVALUATION, bid_no="R26BK01353779",
-        posted_at=datetime(2026, 2, 24, tzinfo=KST), case_dates=case_post_dates(k),
-    )
-    assert not any(c.biz_seq == 5 for c in out)  # 예보시스템 3건 모두 제외
-    assert len(out) == 31 - 3
+    assert all((c.bid_no, "notice") in leak_fields() for c in k.eligibility_cases)
+
+
+def test_target_filters_use_common_group():
+    f = target_filters(mode=Mode.EVALUATION, **FORECAST)
+    assert f == {"mode": "EVALUATION", "target_posted_at": 20260224, "target_business_group_id": "BG005"}
+    assert "target_business_group_id" not in target_filters(mode=Mode.OPERATION, bid_no="R00없음", posted_at=FORECAST["posted_at"])
+
+
+def test_evaluation_mode_removes_same_group_and_later_cases():
+    k = get_knowledge()
+    out = filter_eligibility_cases(k.eligibility_cases, mode=Mode.EVALUATION, **FORECAST)
+    groups = {leak_fields()[(c.bid_no, "notice")]["business_group_id"] for c in out}
+    assert "BG005" not in groups  # 예보시스템 3건 모두 제외
+    assert out and all(_known(c.bid_no) < 20260224 for c in out)
 
 
 def test_operation_mode_removes_only_later_cases():
     k = get_knowledge()
-    out = filter_project_cases(
-        k.project_cases, mode=Mode.OPERATION, bid_no="R26BK01353779",
-        posted_at=datetime(2026, 2, 24, tzinfo=KST),
-    )
-    assert out and all(p.first_posted < date(2026, 2, 24) for p in out)
+    out = filter_eligibility_cases(k.eligibility_cases, mode=Mode.OPERATION, **FORECAST)
+    later = [c for c in k.eligibility_cases if _known(c.bid_no) >= 20260224]
+    assert later and len(out) == len(k.eligibility_cases) - len(later)
 
 
-def test_evaluation_mode_removes_project_by_any_bid_no_in_chain():
+def test_project_cases_use_result_date_and_group():
     k = get_knowledge()
-    out = filter_project_cases(
-        k.project_cases, mode=Mode.EVALUATION, bid_no="R26BK01353779",
-        posted_at=datetime(2026, 2, 24, tzinfo=KST),
-    )
+    out = filter_project_cases(k.project_cases, mode=Mode.EVALUATION, **FORECAST)
     assert "2026년 예보시스템 개선" not in {p.name for p in out}
-    assert len(out) == 17
+    late = datetime(2027, 1, 1, tzinfo=KST)
+    assert len(filter_project_cases(k.project_cases, mode=Mode.OPERATION, bid_no="R00없음", posted_at=late)) == len(k.project_cases)
 
 
-def test_operation_mode_eligibility_cases_before_post_date_only():
+def test_unknown_target_in_evaluation_keeps_date_rule():
     k = get_knowledge()
-    dates = case_post_dates(k)
-    out = filter_eligibility_cases(
-        k.eligibility_cases, mode=Mode.OPERATION, bid_no="R26BK01353779",
-        posted_at=datetime(2026, 2, 24, tzinfo=KST), case_dates=dates,
-    )
-    assert all(dates.get(c.bid_no, date.min) < date(2026, 2, 24) for c in out)
-
-
-def test_evaluation_mode_finds_same_business_via_project_history():
-    # 대상(전자영장 수의 공고)이 자격 사례 시트에 없어도 기준표 '경과' 묶음으로 같은 사업 사례 제외
-    k = get_knowledge()
-    out = filter_eligibility_cases(
-        k.eligibility_cases, mode=Mode.EVALUATION, bid_no="R26BK01345970",
-        posted_at=datetime(2026, 2, 25, tzinfo=KST), case_dates=case_post_dates(k), project_cases=k.project_cases,
-    )
-    assert not any(c.biz_seq == 3 for c in out)
+    out = filter_eligibility_cases(k.eligibility_cases, mode=Mode.EVALUATION, bid_no="R26BK01700001",
+                                   posted_at=datetime(2026, 2, 24, tzinfo=KST))
+    assert out and all(_known(c.bid_no) < 20260224 for c in out)

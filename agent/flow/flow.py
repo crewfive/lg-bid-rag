@@ -38,7 +38,7 @@ from agent.flow.guards import (
     screen_value,
 )
 from agent.agents.verifier.output import RestrictionResult
-from agent.knowledge.leakage import case_post_dates, filter_eligibility_cases, filter_project_cases
+from agent.knowledge.leakage import filter_eligibility_cases, filter_project_cases
 from agent.knowledge.models import Knowledge
 from contracts.schemas import (
     AnalyzeRequest,
@@ -234,8 +234,7 @@ def judge_eligibility(
     k = d.knowledge
     if precedents is None:
         cases = filter_eligibility_cases(
-            k.eligibility_cases, mode=request.mode, bid_no=request.notice.bid_no,
-            posted_at=request.notice.posted_at, case_dates=case_post_dates(k), project_cases=k.project_cases,
+            k.eligibility_cases, mode=request.mode, bid_no=request.notice.bid_no, posted_at=request.notice.posted_at,
         )
         _nlog(nid, "자격 사례 %d/%d건 사용 (누출 방지 %s), 담당자 메모 %d건", len(cases), len(k.eligibility_cases),
               request.mode.value, len(human_notes))
