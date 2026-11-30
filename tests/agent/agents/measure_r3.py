@@ -229,7 +229,27 @@ def prep() -> None:
 
 # ---------------------------------------------------------------- 실행
 
-def run_one(bid: str, cond: str, rnd: int) -> None:
+class RecordingRunner:
+    """LLM 초안을 가드 전에 기록한다(진단용). 판정 경로는 바꾸지 않는다."""
+
+    def __init__(self, inner):
+        self.inner, self.drafts, self.restrictions = inner, [], []
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def judge_eligibility(self, **kw):
+        d = self.inner.judge_eligibility(**kw)
+        self.drafts.append({"feedback": [f.key for f in kw.get("feedback") or []], **d.model_dump(mode="json")})
+        return d
+
+    def check_restrictions(self, **kw):
+        d = self.inner.check_restrictions(**kw)
+        self.restrictions.append({"groups": kw["groups"], **d.model_dump(mode="json")})
+        return d
+
+
+def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     from langchain_core.callbacks import get_usage_metadata_callback
 
     from agent.agents.chain_runner import ChainAgentRunner
@@ -237,11 +257,12 @@ def run_one(bid: str, cond: str, rnd: int) -> None:
     from agent.knowledge.loader import get_knowledge
     from agent.sources.bid_results import FixtureBidResultSource
 
-    out = OUT / "runs" / f"{cond}_{rnd}" / f"{bid}.json"
+    out = OUT / "runs" / f"{tag}{cond}_{rnd}" / f"{bid}.json"
     if out.exists():
         return
     item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
-    deps = FlowDeps(runner=ChainAgentRunner(), doc_source=None, bid_source=FixtureBidResultSource(),
+    runner = RecordingRunner(ChainAgentRunner())
+    deps = FlowDeps(runner=runner, doc_source=None, bid_source=FixtureBidResultSource(),
                     knowledge=get_knowledge(), progress=lambda *_: None)
     precedents = {"base": None, "pool": item["pool"], "r3": item["r3"]}[cond]
     with get_usage_metadata_callback() as cb:
@@ -255,6 +276,9 @@ def run_one(bid: str, cond: str, rnd: int) -> None:
         "conditions": [{"item": c.item.value, "verdict": c.verdict.value} for c in e.conditions],
         "precedent_ids": [h["id"] for h in precedents] if precedents is not None else None,
         "reason": e.waiting_reason or e.early_exit_reason,
+        "final": [{"item": c.item.value, "verdict": c.verdict.value,
+                   "quote": c.evidence.quote if c.evidence else None} for c in e.conditions],
+        "drafts": runner.drafts, "restrictions": runner.restrictions,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[{cond} {rnd}] {bid}: {e.overall.value} (입력 토큰 {usage['input']})", flush=True)
 
@@ -275,7 +299,7 @@ def run(rounds: int, workers: int = 6) -> None:
 def report() -> None:
     answers = gold()
     rows = []
-    for path in sorted((OUT / "runs").glob("*/*.json")):
+    for path in sorted(p for p in (OUT / "runs").glob("*/*.json") if not p.parent.name.startswith("diag_")):
         r = json.loads(path.read_text(encoding="utf-8"))
         r["gold"] = answers[r["bid_no"]]
         rows.append(r)
@@ -312,5 +336,9 @@ if __name__ == "__main__":
         redo_r3()
     elif cmd == "run":
         run(int(sys.argv[2]))
+    elif cmd == "diag":  # diag <회차> <공고번호...>: r3 조건만, 초안 포함, runs/diag_r3_<n>/
+        with ThreadPoolExecutor(4) as ex:
+            list(ex.map(lambda j: run_one(*j, tag="diag_"),
+                        [(b, "r3", r) for r in range(1, int(sys.argv[2]) + 1) for b in sys.argv[3:]]))
     elif cmd == "report":
         report()
