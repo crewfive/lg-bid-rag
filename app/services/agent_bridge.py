@@ -177,7 +177,7 @@ def _stem(name: str) -> str:
 def map_attachments(
     notice: Notice,
     fallback_rfp: dict | None = None,
-    rfp_info: dict | None = None,
+    rfp_info: list[dict] | dict | None = None,
 ) -> list[Attachment]:
     """
     첨부 1~10을 f1~f10으로 넘긴다 (2026-11-29, 원본은 1~3).
@@ -188,8 +188,9 @@ def map_attachments(
         resolve_document()가 찾은 이전 공고의 RFP.
         파일명에 출처를 붙여 함께 넘긴다.
     rfp_info:
-        제안요청정보 파일({"name", "url"}, API 첨부가 아님). 설정 INCLUDE_RFP_INFO가 켜져 있을 때만
-        file_id="rfp_info"로 넣는다. 실제 수집기 연결은 아직 없다.
+        제안요청정보 파일 목록([{"file_id", "name", "url"}], API 첨부가 아님. app.services.rfp_info.load_rfp_info).
+        dict 하나도 받는다. 설정 INCLUDE_RFP_INFO가 켜져 있을 때만 넣는다.
+        file_id가 없으면 순서대로 rfp_info, rfp_info_2, … (2026-11-30)
     """
 
     files = [
@@ -227,17 +228,20 @@ def map_attachments(
             )
         )
 
-    if rfp_info and rfp_info.get("url") and rfp_info.get("name"):
+    items = [rfp_info] if isinstance(rfp_info, dict) else list(rfp_info or [])
+    items = [x for x in items if x and x.get("url") and x.get("name")]
+    if items:
         from agent.config import get_settings
 
         if get_settings().include_rfp_info:
-            attachments.append(
-                Attachment(
-                    file_id="rfp_info",
-                    file_name=rfp_info["name"],
-                    url=rfp_info["url"],
+            for i, x in enumerate(items, 1):
+                attachments.append(
+                    Attachment(
+                        file_id=x.get("file_id") or ("rfp_info" if i == 1 else f"rfp_info_{i}"),
+                        file_name=x["name"],
+                        url=x["url"],
+                    )
                 )
-            )
 
     return attachments
 
@@ -334,7 +338,7 @@ def build_analyze_request(
     license_limits: list[dict] | None = None,
     fallback_rfp: dict | None = None,
     related_notices: list[RelatedNotice] | None = None,
-    rfp_info: dict | None = None,
+    rfp_info: list[dict] | dict | None = None,
 ) -> AnalyzeRequest:
     """
     규칙 필터를 통과한 공고를 에이전트 입력으로 바꾼다.

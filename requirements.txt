@@ -25,3 +25,7 @@ rank-bm25==0.2.2
 langgraph==1.2.0
 langchain-core==1.8.5
 langchain-openai==1.8.5
+
+# RFP info collector (app/services/fetch_rfp.py). Browser download only when collection is on:
+#   python -m playwright install chromium
+playwright==1.65.2
