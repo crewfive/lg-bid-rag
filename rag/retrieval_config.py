@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from rag.paths import data_path
 
+# Legacy activation/finalization contract; new R3 selection uses active settings.
 METHODS = {"R2": "vector", "R3": "hybrid"}
 CONFIG_NAME = "r2_r3_active.json"
 
@@ -40,8 +41,15 @@ def load_active(root=None, required=True):
         raise ValueError("지원하지 않는 활성 설정 버전")
     for source, method in METHODS.items():
         entry = config["sources"][source]
-        if entry["method"] != method or entry["top_k"] != 5 or entry["pool_size"] != 20:
+        allowed = {method} if source == "R2" else {"hybrid", "hybrid_weighted"}
+        if entry["method"] not in allowed or entry["top_k"] != 5 or entry["pool_size"] != 20:
             raise ValueError("활성 설정과 제출 검색 방식 불일치: " + source)
+        if source == "R3":
+            expected_weights = (1.0, 2.0) if entry["method"] == "hybrid_weighted" else (1.0, 1.0)
+            defaults = (None, None) if entry["method"] == "hybrid_weighted" else (1.0, 1.0)
+            actual_weights = (entry.get("vector_weight", defaults[0]), entry.get("bm25_weight", defaults[1]))
+            if any(isinstance(x, bool) for x in actual_weights) or actual_weights != expected_weights:
+                raise ValueError("R3 활성 가중치 불일치")
         for key in ("manifest", "documents"):
             file = within_root(root, entry[key])
             if not file.is_file() or sha256(file) != entry[key + "_sha256"]:
@@ -234,3 +242,14 @@ def integration_errors(source):
     except Exception as exc:
         raise RetrievalError(source, "config_error",
                              "Reference data or active configuration is invalid", exc) from exc
+
+
+def r3_search_defaults():
+    """Honor active selection; no activation uses the selected 1:2 default."""
+    config = load_active(required=False)
+    if config is None:
+        return "hybrid_weighted", 1.0, 2.0
+    entry = config["sources"]["R3"]
+    if entry["method"] == "hybrid_weighted":
+        return "hybrid_weighted", entry["vector_weight"], entry["bm25_weight"]
+    return "hybrid", 1.0, 1.0

@@ -18,7 +18,10 @@ def main():
     root = args.data_root.resolve()
     os.environ['RAG_DATA_ROOT'] = str(root)
     os.environ.setdefault('RAG_CHROMA_PATH', str(root / 'chroma'))
-    from rag.retrieval_config import METHODS, CONFIG_NAME, sha256
+    from rag.retrieval_config import METHODS, CONFIG_NAME, sha256, load_active
+    previous = load_active(root, required=False)
+    if previous and previous["sources"]["R3"]["method"] == "hybrid_weighted":
+        raise ValueError("가중 R3 활성 상태입니다. 기존 활성화 도구로 덮어쓰지 말고 select_r3_default.py를 사용하세요.")
     from rag.final_checks import evaluation_audit, verify_index
     entries = {}
     for source in METHODS:
