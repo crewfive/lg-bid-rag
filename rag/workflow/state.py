@@ -18,6 +18,7 @@ class RetrievalStepStatus(TypedDict):
 class RetrievalStatus(TypedDict):
     """실행한 검색 단계만 기록한다. 누락된 단계는 미실행으로 취급한다."""
 
+    r1_index: NotRequired[RetrievalStepStatus]
     r1_qualification: NotRequired[RetrievalStepStatus]
     r1_rfp: NotRequired[RetrievalStepStatus]
     r3: NotRequired[RetrievalStepStatus]
@@ -41,6 +42,7 @@ class WorkflowState(TypedDict):
     r1_qualification_pages: NotRequired[list[dict[str, Any]]]
     r1_rfp_text: NotRequired[str]
     r3_hits: NotRequired[list[dict[str, Any]]]
+    r3_condition_status: NotRequired[dict[str, RetrievalStepStatus]]
     r2_candidates: NotRequired[list[dict[str, Any]]]
     r2_suitability_references: NotRequired[list[dict[str, Any]]]
     retrieval_status: NotRequired[RetrievalStatus]

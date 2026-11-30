@@ -12,7 +12,7 @@ from tests.fixtures import load_fixture_request
 
 PAGES = [
     {"file_id": "f1", "page": 2, "text": "  참가자격 조항  ", "query_ids": ["Q1"]},
-    {"file_id": "f2", "page": 1, "text": "공동수급 조건", "query_ids": ["Q2"]},
+    {"file_id": "f2", "page": 1, "text": "공동수급 조건", "query_ids": ["Q5"]},
 ]
 HITS = [{"id": "case-1", "text": "과거 선례", "score": 0.7,
          "metadata": {"case_ready": False, "reference_status": "unreviewed",
@@ -39,12 +39,12 @@ def test_r1_success_feeds_r3_query_and_preserves_both_results():
         return HITS
 
     result = handoff(lambda *_args: PAGES, r3_fake)
-    assert seen == [("참가자격 조항\n공동수급 조건",
+    assert seen == [("공동수급 조건",
                      {"mode": "EVALUATION", "target_posted_at": 20261129,
                       "target_business_group_id": "BG-1"},
                      {"top_k": 5, "reference_path": "r3-references.json"})]
     assert result["r1_qualification_pages"] is PAGES and PAGES == pages_before
-    assert result["r3_hits"] is HITS and HITS == hits_before
+    assert result["r3_hits"] == HITS == hits_before
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FOUND"
     assert result["retrieval_status"]["r3"]["outcome"] == "FOUND"
 
@@ -118,7 +118,7 @@ def test_each_retriever_receives_its_filter_contract(mode):
     request = result["request"]
     assert calls == [
         ("R1", request.notice.bid_no, request.notice.bid_ord, r1_filters),
-        ("R3", "참가자격 조항\n공동수급 조건", r3_filters, 5, "r3-references.json"),
+        ("R3", "공동수급 조건", r3_filters, 5, "r3-references.json"),
     ]
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FOUND"
     assert result["retrieval_status"]["r3"]["outcome"] == "FOUND"

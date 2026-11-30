@@ -17,14 +17,18 @@ CASES = [
 
 
 @pytest.mark.parametrize(("fid", "screen", "step"), CASES)
-async def test_graph_matches_flow(fid, screen, step):
+async def test_graph_matches_flow(fid, screen, step, monkeypatch):
+    # 기존 Agent 비교 테스트에서는 검색을 격리한다. 검색 연결 계약은 별도 테스트가 검증한다.
+    monkeypatch.setattr("rag.workflow.graph.search_r1_qualification", lambda *_args, **_kw: {})
+    monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_args, **_kw: {})
+    monkeypatch.setattr("rag.workflow.graph.search_r1_rfp", lambda *_args, **_kw: {})
     req = load_request(fid, screen)
     flow_res = await make_agent(fake_for(fid)).analyze(req)
 
     agent = make_agent(fake_for(fid))  # 같은 문서·개찰결과·지식 소스를 그래프에도 쓴다
     deps = FlowDeps(runner=agent.runner, doc_source=agent.doc_source, bid_source=agent.bid_source,
                     knowledge=agent.knowledge, progress=lambda *_: None)
-    out = build_graph(deps).invoke({"request": req})
+    out = build_graph(deps, reference_path="unused-in-mock.json").invoke({"request": req})
 
     assert out["workflow_step"] == step
     # 상태는 dict라 응답 제외 필드(screen_value·signal_code)가 빠진다. 응답 계약과 같은 덤프로 비교

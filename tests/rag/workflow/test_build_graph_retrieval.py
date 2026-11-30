@@ -1,0 +1,264 @@
+"""Mock 기반 실제 그래프 연결 검사."""
+
+from types import SimpleNamespace
+
+import pytest
+
+from rag.common import RetrievalError
+from rag.workflow import build_graph
+from tests.fixtures import load_fixture_request
+
+
+def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
+        r3_error=None, rfp_text="RFP 조항", rfp_error=None,
+        overall="ELIGIBLE", supplied=False, prior_status=None):
+    calls = []
+    request = load_fixture_request("fx_forecast_reissue")
+    docs = [object()]
+    filters = {"mode": request.mode.value, "target_posted_at": 20261129,
+               "target_business_group_id": "BG-1"}
+    monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **kw: calls.append(("filters", kw)) or filters)
+
+    class Source:
+        def fetch(self, attachment):
+            calls.append(("fetch", attachment.file_id))
+            return docs[0]
+
+    def index(bid_no, bid_ord, passed):
+        calls.append(("index", bid_no, bid_ord, passed))
+        if index_error:
+            raise index_error
+        return {}
+
+    def r1(bid_no, bid_ord, passed):
+        calls.append(("r1", bid_no, bid_ord, passed))
+        if isinstance(r1_error, list) and r1_error:
+            raise r1_error.pop(0)
+        if r1_error and not isinstance(r1_error, list):
+            raise r1_error
+        return [{"text": "자격", "query_ids": ["Q2"]}] if pages is None else pages
+
+    def r3(query, passed, *, top_k, reference_path):
+        calls.append(("r3", query, passed, top_k, reference_path))
+        if r3_error:
+            raise r3_error
+        return [{"id": "case"}] if hits is None else hits
+
+    def rfp(bid_no, bid_ord, passed, *, docs):
+        calls.append(("rfp", bid_no, bid_ord, passed, docs))
+        if isinstance(rfp_error, list) and rfp_error:
+            raise rfp_error.pop(0)
+        if rfp_error and not isinstance(rfp_error, list):
+            raise rfp_error
+        return rfp_text
+
+    monkeypatch.setattr("rag.r1.index_notice", index)
+    monkeypatch.setattr("rag.r1.qualification_evidence", r1)
+    monkeypatch.setattr("rag.r3.retrieve_for_agent", r3)
+    monkeypatch.setattr("rag.r1.rfp_context", rfp)
+
+    def judge(_deps, _request, passed_docs, _notes, *, qualification_pages, precedents):
+        calls.append(("judge", passed_docs, qualification_pages, precedents))
+        return SimpleNamespace(model_dump=lambda **_: {"overall": overall}), True, ""
+
+    monkeypatch.setattr("rag.workflow.graph.judge_eligibility", judge)
+    def analyze(_deps, _request, passed_docs, _notes, _is_sw, _basis, *, rfp_text):
+        calls.append(("analyze", passed_docs, rfp_text))
+        return "summary", []
+
+    monkeypatch.setattr("rag.workflow.graph.analyze_requirements", analyze)
+    initial = {"request": request}
+    if prior_status is not None:
+        initial["retrieval_status"] = prior_status
+    if supplied:
+        initial["documents"] = docs
+    deps = SimpleNamespace(doc_source=Source(), progress=lambda *_: None)
+    result = build_graph(deps, reference_path="reference-from-caller.json").invoke(initial)
+    return result, calls, request, docs, filters
+
+
+def test_order_and_state(monkeypatch):
+    result, calls, request, _, filters = run(monkeypatch)
+    names = [x[0] for x in calls]
+    assert names == ["fetch"] * len(request.attachments) + ["filters", "index", "r1", "filters", "r3", "judge", "filters", "rfp", "analyze"]
+    assert calls[names.index("index")][1:] == (request.notice.bid_no, request.notice.bid_ord, result["documents"])
+    assert calls[names.index("r1")][1:] == (request.notice.bid_no, request.notice.bid_ord, filters)
+    assert calls[names.index("r3")][1:] == ("자격", filters, 5, "reference-from-caller.json")
+    assert calls[names.index("judge")][1] == result["documents"]
+    assert [x[1] for x in calls if x[0] == "filters"] == [
+        {"mode": request.mode, "bid_no": request.notice.bid_no,
+         "posted_at": request.notice.posted_at}] * 3
+    assert result["retrieval_status"]["r1_index"]["outcome"] == "FOUND"
+    assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FOUND"
+    assert result["retrieval_status"]["r3"]["outcome"] == "FOUND"
+    assert result["r1_qualification_pages"] == [{"text": "자격", "query_ids": ["Q2"]}]
+    assert result["r3_hits"] == [{"id": "case"}]
+    assert calls[names.index("rfp")][1:] == (request.notice.bid_no, request.notice.bid_ord,
+                                              filters, result["documents"])
+    assert calls[-1][1:] == (result["documents"], "RFP 조항")
+    assert result["retrieval_status"]["r1_rfp"]["outcome"] == "FOUND"
+
+
+def test_preloaded_documents_not_fetched_twice(monkeypatch):
+    result, calls, _, docs, _ = run(monkeypatch, supplied=True)
+    assert not any(x[0] == "fetch" for x in calls)
+    assert result["documents"] == docs
+
+
+def test_old_r1_r3_status_is_replaced_and_other_status_preserved(monkeypatch):
+    old = {"r1_qualification": {"outcome": "FAILED", "attempts": 2, "error": {}, "fallback": None},
+           "r3": {"outcome": "FAILED", "attempts": 2, "error": {}, "fallback": None},
+           "r2_candidates": {"outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}
+    result, _, _, _, _ = run(monkeypatch, prior_status=old)
+    status = result["retrieval_status"]
+    assert status["r1_qualification"]["outcome"] == "FOUND"
+    assert status["r3"]["outcome"] == "FOUND"
+    assert status["r2_candidates"] == old["r2_candidates"]
+    assert old["r1_qualification"]["outcome"] == "FAILED"
+
+
+@pytest.mark.parametrize("case,r1_status,r3_status,pages_arg,hits_arg", [
+    ("r1_empty", "EMPTY", "NOT_RUN", [], []),
+    ("r1_failed", "FAILED", "NOT_RUN", None, []),
+    ("index_failed", "NOT_RUN", "NOT_RUN", None, []),
+    ("r3_empty", "FOUND", "EMPTY", [{"text": "자격", "query_ids": ["Q2"]}], []),
+    ("r3_failed", "FOUND", "FAILED", [{"text": "자격", "query_ids": ["Q2"]}], []),
+])
+def test_agent_delivery(monkeypatch, case, r1_status, r3_status, pages_arg, hits_arg):
+    kw = {}
+    if case == "r1_empty":
+        kw["pages"] = []
+    elif case == "r1_failed":
+        kw["r1_error"] = RetrievalError("R1", "config_error", "search failed")
+    elif case == "index_failed":
+        kw["index_error"] = RetrievalError("R1", "config_error", "index failed")
+    elif case == "r3_empty":
+        kw["hits"] = []
+    else:
+        kw["r3_error"] = RetrievalError("R3", "config_error", "search failed")
+    result, calls, _, _, _ = run(monkeypatch, **kw)
+    assert result["retrieval_status"]["r1_qualification"]["outcome"] == r1_status
+    assert result["retrieval_status"]["r3"]["outcome"] == r3_status
+    judge = next(x for x in calls if x[0] == "judge")
+    assert judge[2:] == (pages_arg, hits_arg)
+    if case in {"r1_empty", "r1_failed", "index_failed"}:
+        assert not any(x[0] == "r3" for x in calls)
+    if case == "index_failed":
+        assert not any(x[0] == "r1" for x in calls)
+
+
+@pytest.mark.parametrize("overall,step", [
+    ("ELIGIBLE", "rfp_analysis"), ("INELIGIBLE", "early_exit"),
+    ("NEEDS_CHECK", "waiting_human"),
+])
+def test_existing_branch(monkeypatch, overall, step):
+    result, calls, _, _, _ = run(monkeypatch, overall=overall)
+    assert result["workflow_step"] == step
+    if overall != "ELIGIBLE":
+        assert not any(call[0] in {"rfp", "analyze"} for call in calls)
+        assert "r1_rfp" not in result["retrieval_status"]
+
+
+@pytest.mark.parametrize("case,outcome,attempts,agent_text,fallback", [
+    ("found", "FOUND", 1, "RFP 조항", None),
+    ("empty", "EMPTY", 1, "", None),
+    ("retry", "FOUND", 2, "RFP 조항", None),
+    ("failed", "FAILED", 1, None, "original_documents_text_selected"),
+    ("retry_failed", "FAILED", 2, None, "original_documents_text_selected"),
+])
+def test_rfp_agent_delivery_and_fallback(monkeypatch, case, outcome, attempts, agent_text, fallback):
+    kw = {}
+    if case == "empty":
+        kw["rfp_text"] = ""
+    elif case == "retry":
+        kw["rfp_error"] = [RetrievalError("R1", "timeout", "temporary")]
+    elif case == "failed":
+        kw["rfp_error"] = RetrievalError("R1", "config_error", "unavailable")
+    elif case == "retry_failed":
+        kw["rfp_error"] = RetrievalError("R1", "rate_limit", "unavailable")
+    result, calls, _, _, _ = run(monkeypatch, **kw)
+    status = result["retrieval_status"]["r1_rfp"]
+    assert (status["outcome"], status["attempts"], status["fallback"]) == (outcome, attempts, fallback)
+    assert result["r1_rfp_text"] == agent_text
+    assert next(call for call in calls if call[0] == "analyze") == (
+        "analyze", result["documents"], agent_text)
+    assert len([call for call in calls if call[0] == "rfp"]) == attempts
+    assert result["retrieval_status"]["r1_index"]["fallback"] is None
+
+
+def test_rfp_previous_state_is_replaced_and_other_steps_preserved(monkeypatch):
+    previous = {"r1_rfp": {"outcome": "FAILED", "attempts": 2, "error": {},
+                           "fallback": "original_documents_text_selected"},
+                "r2_candidates": {"outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}
+    result, _, _, _, _ = run(monkeypatch, prior_status=previous)
+    assert result["retrieval_status"]["r1_rfp"] == {
+        "outcome": "FOUND", "attempts": 1, "error": None, "fallback": None}
+    assert result["retrieval_status"]["r2_candidates"] == previous["r2_candidates"]
+    assert previous["r1_rfp"]["fallback"] == "original_documents_text_selected"
+
+
+def test_reference_path_required_for_deps():
+    with pytest.raises(ValueError, match="reference_path"):
+        build_graph(SimpleNamespace())
+
+
+@pytest.mark.parametrize("case,expected_fallback", [
+    ("found", None), ("empty", None), ("retried", None),
+    ("search_failed", "original_qualification_pages_selected"),
+    ("index_failed", "original_qualification_pages_selected"),
+])
+def test_r1_fallback_selection_and_agent_value(monkeypatch, case, expected_fallback):
+    kw = {}
+    if case == "empty":
+        kw["pages"] = []
+    elif case == "retried":
+        kw["r1_error"] = [RetrievalError("R1", "timeout", "temporary")]
+    elif case == "search_failed":
+        kw["r1_error"] = RetrievalError("R1", "config_error", "search failed")
+    elif case == "index_failed":
+        kw["index_error"] = RetrievalError("R1", "config_error", "index failed")
+    result, calls, _, _, _ = run(monkeypatch, **kw)
+    r1 = result["retrieval_status"]["r1_qualification"]
+    assert r1["fallback"] == expected_fallback
+    judge = next(x for x in calls if x[0] == "judge")
+    assert (judge[2] is None) == (expected_fallback is not None)
+    if case == "retried":
+        assert r1["outcome"] == "FOUND" and r1["attempts"] == 2
+    if case == "index_failed":
+        assert result["retrieval_status"]["r1_index"]["fallback"] is None
+        assert r1["outcome"] == "NOT_RUN"
+    if case == "search_failed":
+        assert r1["outcome"] == "FAILED"
+
+
+def test_fallback_selection_replaces_old_value_and_preserves_other_steps(monkeypatch):
+    prior = {"r1_qualification": {"outcome": "FAILED", "attempts": 1, "error": {},
+                                  "fallback": "original_qualification_pages_selected"},
+             "r2_candidates": {"outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}
+    result, _, _, _, _ = run(monkeypatch, prior_status=prior)
+    status = result["retrieval_status"]
+    assert status["r1_qualification"]["outcome"] == "FOUND"
+    assert status["r1_qualification"]["fallback"] is None
+    assert status["r2_candidates"] == prior["r2_candidates"]
+    assert prior["r1_qualification"]["fallback"] == "original_qualification_pages_selected"
+
+
+def test_no_core_documents_records_selection_without_running_agent_search(monkeypatch):
+    from agent.flow.flow import judge_eligibility as real_judge
+
+    request = load_fixture_request("fx_forecast_reissue")
+    error = RetrievalError("R1", "config_error", "index failed")
+    monkeypatch.setattr("rag.r1.index_notice", lambda *_: (_ for _ in ()).throw(error))
+    monkeypatch.setattr("rag.r3.retrieve_for_agent", lambda *_a, **_kw: pytest.fail("R3 must not run"))
+    monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **_kw: {
+        "mode": "EVALUATION", "target_posted_at": 20261129, "target_business_group_id": "BG-1"})
+    monkeypatch.setattr("rag.workflow.graph.judge_eligibility", real_judge)
+    monkeypatch.setattr("agent.agents.eligibility.agent.find_qualification_pages",
+                        lambda *_: pytest.fail("original search must not run"))
+    deps = SimpleNamespace(progress=lambda *_: None)
+    result = build_graph(deps, reference_path="unused-in-mock.json").invoke(
+        {"request": request, "documents": []})
+    assert result["workflow_step"] == "waiting_human"
+    assert "보류-3" in result["eligibility"]["waiting_reason"]
+    assert result["retrieval_status"]["r1_qualification"]["fallback"] == \
+        "original_qualification_pages_selected"

@@ -5,12 +5,13 @@ from copy import deepcopy
 import pytest
 
 from rag.common import RetrievalError
-from rag.workflow.r3_node import search_r3
+from rag.workflow.r3_node import r3_queries_from_r1, search_r3
 
 
 FILTERS = {"mode": "EVALUATION", "target_posted_at": 20261129,
            "target_business_group_id": "BG-1"}
-PAGES = [{"text": "  참가자격 첫째  "}, {"text": None}, {"text": "둘째"}]
+PAGES = [{"text": "  참가자격 첫째  ", "query_ids": ["Q2"]},
+         {"text": None}, {"text": "둘째", "query_ids": ["Q2"]}]
 
 
 def state(**extra):
@@ -30,7 +31,7 @@ def test_found_passes_query_filters_and_reference_path():
         return hits
 
     result = run(state(), fake)
-    assert result["r3_hits"] is hits
+    assert result["r3_hits"] == hits
     assert result["retrieval_status"]["r3"] == {
         "outcome": "FOUND", "attempts": 1, "error": None, "fallback": None}
     assert calls == [(("참가자격 첫째\n둘째", FILTERS),
@@ -119,7 +120,7 @@ def test_hit_and_verification_metadata_are_unchanged():
                           "evidence_verified": False, "case_missing_fields": ["verdict"]}}]
     before = deepcopy(hits)
     result = run(state(), lambda *_args, **_kwargs: hits)
-    assert result["r3_hits"] is hits
+    assert result["r3_hits"] == hits
     assert result["r3_hits"] == before
 
 
@@ -137,3 +138,96 @@ def test_missing_or_invalid_evaluation_filter_blocks_search(filters):
     assert status["outcome"] == "FAILED" and status["attempts"] == 0
     assert status["error"]["reason"] == "invalid_filter"
     assert status["fallback"] is None and result["r3_hits"] == []
+
+
+def test_queries_exclude_q1_skip_blank_and_preserve_r1_order():
+    pages = [
+        {"text": "  첫 문장  ", "query_ids": ["Q1", "Q3", "Q2"]},
+        {"text": "둘째", "query_ids": ["Q2"]},
+        {"text": "  ", "query_ids": ["Q4"]},
+        {"text": "셋째", "query_ids": ["Q3", "Q6"]},
+    ]
+    assert r3_queries_from_r1({"r1_qualification_pages": pages}) == {
+        "Q2": "첫 문장\n둘째", "Q3": "첫 문장\n셋째", "Q6": "셋째"}
+
+
+def test_interleave_deduplicates_and_caps_at_ten():
+    pages = [{"text": q, "query_ids": [q]} for q in ("Q2", "Q3", "Q4")]
+    calls = []
+
+    def fake(query, _filters, **kw):
+        calls.append((query, kw))
+        ids = {"Q2": ["a", "b", "c", "d", "e"],
+               "Q3": ["a", "f", "g", "h", "i"],
+               "Q4": ["j", "k", "l", "m", "n"]}[query]
+        return [{"id": identifier, "text": query, "score": 1.0, "metadata": {}} for identifier in ids]
+
+    result = run({"r1_qualification_pages": pages}, fake)
+    assert calls == [(q, {"top_k": 5, "reference_path": "references.json"}) for q in ("Q2", "Q3", "Q4")]
+    assert [h["id"] for h in result["r3_hits"]] == ["a", "j", "b", "f", "k", "c", "g", "l", "d", "h"]
+    assert result["r3_hits"][0]["text"] == "Q2"  # 최초 검색 결과를 그대로 사용
+    assert result["retrieval_status"]["r3"]["attempts"] == 3
+
+
+def test_retry_is_per_condition_and_partial_failure_keeps_hits():
+    pages = [{"text": q, "query_ids": [q]} for q in ("Q2", "Q3", "Q4")]
+    calls = []
+    timeout = RetrievalError("R3", "timeout", "temporary")
+    broken = RetrievalError("R3", "config_error", "unavailable")
+
+    def fake(query, *_args, **_kw):
+        calls.append(query)
+        if query == "Q2" and calls.count(query) == 1:
+            raise timeout
+        if query == "Q3":
+            raise broken
+        return [{"id": query, "text": query, "score": 1, "metadata": {}}]
+
+    result = run({"r1_qualification_pages": pages}, fake)
+    assert calls == ["Q2", "Q2", "Q3", "Q4"]
+    assert [h["id"] for h in result["r3_hits"]] == ["Q2", "Q4"]
+    assert result["retrieval_status"]["r3"] == {
+        "outcome": "FOUND", "attempts": 4, "error": None, "fallback": None}
+    assert result["r3_condition_status"]["Q2"]["attempts"] == 2
+    assert result["r3_condition_status"]["Q3"]["error"] == broken.to_state()
+
+
+def test_partial_failure_without_hits_is_failed_and_keeps_existing_error_shape():
+    pages = [{"text": "대기업", "query_ids": ["Q2"]}, {"text": "중소기업", "query_ids": ["Q3"]}]
+    error = RetrievalError("R3", "config_error", "embedding input too long")
+
+    def fake(query, *_args, **_kw):
+        if query == "대기업":
+            raise error
+        return []
+
+    result = run({"r1_qualification_pages": pages}, fake)
+    assert result["r3_hits"] == []
+    assert result["retrieval_status"]["r3"] == {
+        "outcome": "FAILED", "attempts": 2, "error": error.to_state(), "fallback": None}
+    assert result["r3_condition_status"]["Q2"]["outcome"] == "FAILED"
+    assert result["r3_condition_status"]["Q3"]["outcome"] == "EMPTY"
+
+
+def test_all_empty_is_distinct_from_all_failed():
+    pages = [{"text": q, "query_ids": [q]} for q in ("Q2", "Q3")]
+    empty = run({"r1_qualification_pages": pages}, lambda *_a, **_kw: [])
+    error = RetrievalError("R3", "rate_limit", "unavailable")
+
+    def fail(*_a, **_kw):
+        raise error
+
+    failed = run({"r1_qualification_pages": pages}, fail)
+    assert empty["retrieval_status"]["r3"]["outcome"] == "EMPTY"
+    assert failed["retrieval_status"]["r3"]["outcome"] == "FAILED"
+    assert failed["retrieval_status"]["r3"]["attempts"] == 4
+    assert failed["retrieval_status"]["r3"]["error"] == error.to_state()
+
+
+def test_prior_condition_status_is_replaced_even_when_no_query():
+    prior = {"Q2": {"outcome": "FAILED", "attempts": 1, "error": {}, "fallback": None}}
+    result = run({"r1_qualification_pages": [{"text": "Q1만", "query_ids": ["Q1"]}],
+                  "r3_condition_status": prior}, lambda *_a, **_kw: pytest.fail("must not search"))
+    assert result["r3_condition_status"] == {}
+    assert result["retrieval_status"]["r3"]["outcome"] == "NOT_RUN"
+    assert prior["Q2"]["outcome"] == "FAILED"

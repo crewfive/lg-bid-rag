@@ -13,7 +13,7 @@ from rag.workflow.state import WorkflowState
 from tests.fixtures import load_fixture_request
 
 
-PAGES = [{"file_id": "notice-1", "page": 2, "text": "qualification evidence"}]
+PAGES = [{"file_id": "notice-1", "page": 2, "text": "qualification evidence", "query_ids": ["Q2"]}]
 HITS = [{"id": "case-1", "text": "precedent", "score": 0.8,
          "metadata": {"case_ready": False, "reference_status": "unreviewed",
                       "evidence_verified": False}}]
