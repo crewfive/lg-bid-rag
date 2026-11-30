@@ -340,7 +340,14 @@ def sme_clause_clear(item: ConditionItem, docs: list[ParsedDocument]) -> bool:
     return item is ConditionItem.SME_COMPETITION and _clause_mentions(item, docs) is False
 
 
+# 평가 방법 안내 문장. 제한 조건을 언급만 하고 참가를 막지 않는다
+# (R26BK01547046 공고서 p.3 "※ 중소기업으로 입찰참가 제한하거나 중소기업자간 경쟁제품의 경우 신인도 평가를 적용하지 않으며"가
+#  '중소기업자간'에 걸려 틀린 불가-3으로 조기 종료됐다. 정답셋 49건에서 이 규칙으로 바뀌는 공고는 이 1건)
+NOT_RESTRICTION_CONTEXT = tuple(normalize(k) for k in ("신인도",))
+
+
 def has_hard_restriction(item: ConditionItem, cands: list[Candidate]) -> bool:
+    cands = [x for x in cands if not any(w in normalize(x.text) for w in NOT_RESTRICTION_CONTEXT)]
     if any(m in normalize(x.text) for x in cands for m in HARD_RESTRICTION_MARKERS.get(item, ())):
         return True
     return item is ConditionItem.SME_COMPETITION and any(_sme_near_restriction(x.text) for x in cands)

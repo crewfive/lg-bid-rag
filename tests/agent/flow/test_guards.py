@@ -582,6 +582,12 @@ def test_sme_marker_detects_limited_to_sme():
     assert sme_hard("「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함")
 
 
+def test_sme_marker_skips_evaluation_rule_sentence():
+    # R26BK01547046 공고서 p.3: 신인도 평가 안내. '중소기업자간'이 들어 있어도 참가 제한이 아님
+    assert not sme_hard("※ 중소기업으로 입찰참가 제한하거나 중소기업자간 경쟁제품의 경우 신인도 평가를 적용하지 않으며, "
+                        "신인도를 적용하는 경우도 평가 반영 관련 증빙불비로 인한 평가제외 책임은 업체에게 있습니다.")
+
+
 def test_sme_marker_skips_negated_limit():
     assert not sme_hard("본 입찰은 참가자격을 중소기업으로 제한하지 않음")
 
