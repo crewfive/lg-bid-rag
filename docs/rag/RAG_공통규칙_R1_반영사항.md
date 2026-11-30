@@ -362,22 +362,26 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
   - 예외(2026-11-29): R1 함수 3개는 평가 모드에서도 `target_business_group_id`가 없어도 됩니다(있으면 형식은 공통 규칙대로 검사). R1은 사업 그룹 누출 필터를 쓰지 않고, Agent 문서 검색 도구는 `request`에 이 값이 없어 넘길 수 없기 때문입니다. 공용 `rag/common`의 `validate_filters`는 그대로입니다.
 - **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. 평가 모드에서 제안요청정보 파일 중 나라장터 등록일이 분석 차수 게시일 이후인 것은 색인이 아니라 **문서 준비에서** 뺍니다(분석 차수 게시일 기준, 당일 포함, 3-9). R1·Agent·가드가 같은 문서 목록을 보게 하기 위해서입니다.
 
-**State에 남길 R1 정보** (자격 근거와 RFP 입력을 따로 기록)
+**State에 남길 R1 정보** (그래프 브랜치 `langgraph-main-integration`의 `rag/workflow/state.py` 이름에 맞춤, 2026-11-30)
 
 ```
-r1 = {
-  "qualification": {"status", "retry_count", "error", "fallback_used", "evidence"},
-  "rfp":           {"status", "retry_count", "error", "fallback_used"},
+retrieval_status = {
+  "r1_qualification": {"outcome", "attempts", "error", "fallback"},   # RetrievalStepStatus
+  "r1_rfp":           {"outcome", "attempts", "error", "fallback"},
 }
+r1_qualification_pages   # qualification_evidence 결과 → judge_eligibility(qualification_pages=)
+r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=)
 ```
 
-| 필드 | 값 |
+| 칸 | 값 |
 |---|---|
-| `status` | `"ok"`(결과 있음) / `"empty"`(정상 0건) / `"fallback"`(최종 실패 후 원본 방식으로 대체) / `"skipped"`(입력 문서 없음 등으로 부르지 않음) |
-| `retry_count` | 0 또는 1. 근거 검증 재작업 횟수와 따로 셈 |
+| `outcome` | `"FOUND"`(결과 있음) / `"EMPTY"`(정상 0건) / `"FAILED"`(실패) / `"FALLBACK"`(최종 실패 후 원본 방식으로 대체). 브랜치에는 `"NOT_RUN"`(부르지 않음)도 있고, 실행하지 않은 단계는 키를 남기지 않으면 미실행으로 봅니다 |
+| `attempts` | 실제 검색 함수 호출 횟수(재시도 1회면 2). 근거 검증 재작업 횟수와 따로 셉니다 |
 | `error` | 마지막 실패의 `RetrievalError.to_state()` 결과(없으면 `None`) |
-| `fallback_used` | 원본 방식으로 대체했으면 `True` |
-| `evidence` | 판정에 넘긴 근거의 `{file_id, page, section_path, query_ids}` 목록. 화면에서 어느 조항을 왜 넣었는지 보여 줄 때 씀 |
+| `fallback` | 원본 방식으로 대체했으면 대체 방식(문자열), 아니면 `None` |
+
+- 실패하면 `r1_qualification_pages`·`r1_rfp_text`를 비워 두고(None) Agent 인자를 넘기지 않는다. `[]`와 `""`는 정상 0건일 때만.
+- 판정에 넘긴 근거(`file_id`, `page`, `section_path`, `query_ids`)는 따로 두지 않고 `r1_qualification_pages`의 각 항목에 들어 있습니다.
 
 **연결 위치**
 
