@@ -24,7 +24,7 @@ from agent.agents.requirements.output import RequirementsDraft
 from agent.agents.verifier import agent as verifier
 from agent.agents.verifier.output import RestrictionCheckDraft, VerificationDraft, VerifyItem, VerifyResult
 from agent.tools.search_tool import r1_scope_for
-from agent.flow.criteria_rules import RuleJudgement
+from agent.flow.criteria_rules import RuleJudgement, mark_vat_unknown
 from agent.knowledge.models import EligibilityCase, Knowledge, ProjectCase
 from contracts.schemas import AnalyzeRequest, Competition, Eligibility, History, RfpSummary
 from agent.sources.bid_results import BidResult, BidResultSource, FixtureBidResultSource
@@ -113,4 +113,10 @@ class CrewAgentRunner:
         )
 
     def review_fitness(self, **kw) -> FitnessDraft:
-        return _kickoff(lambda: fitness.build_crew(**kw), FitnessDraft)
+        draft = _kickoff(lambda: fitness.build_crew(**kw), FitnessDraft)
+        # 코드가 판정하지 못한 기준만 LLM 근거가 쓰인다. 그중 금액 기준에 '부가세 미확인'을 붙인다
+        names = {c.criterion_id: c.name for c in kw["knowledge"].criteria if c.name not in kw["decided"]}
+        return draft.model_copy(update={"criteria": [
+            d.model_copy(update={"basis": mark_vat_unknown(names.get(d.criterion_id, ""), d.basis)})
+            for d in draft.criteria
+        ]})
