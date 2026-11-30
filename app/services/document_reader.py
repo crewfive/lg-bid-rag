@@ -1,5 +1,8 @@
+import shutil
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 import requests
 from pypdf import PdfReader
@@ -29,9 +32,18 @@ def download_document(
 ) -> Path:
     """
     나라장터 첨부파일을 임시 파일로 다운로드한다.
+    file:// 주소(수집해 둔 제안요청정보 파일)는 내려받지 않고 로컬 파일을 임시 파일로 복사한다.
+    호출한 쪽(read_document_structured)이 읽은 뒤 임시 파일을 지우므로 원본은 남는다 (2026-11-30).
     """
 
     suffix = Path(filename).suffix.lower()
+
+    if url.startswith("file:"):
+        source = Path(url2pathname(urlparse(url).path))
+        temp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+        temp.close()
+        shutil.copyfile(source, temp.name)
+        return Path(temp.name)
 
     response = requests.get(
         url,

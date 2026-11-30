@@ -257,11 +257,17 @@ Chroma에는 리스트를 넣을 수 없어서, 쪽 범위를 두 칸으로 나�
 - 이를 위해 `Notice`의 첨부 칸과 `map_attachments`를 늘립니다. 수집 코드와 공용 모델이 바뀌므로 구현할 때 팀에 공지합니다.
 - **제안요청정보 파일** (2026-11-22): 관호 님이 나라장터 상세의 "제안요청정보"에서 추가로 받은 제안요청서 33개는 API 첨부가 아닙니다. 그래서 f번호를 붙이지 않고 별도 `file_id`(`rfp_info`)를 씁니다. 원본이 이전 공고 RFP에 `prev_rfp`를 붙이는 것과 같은 방식입니다. `공고목록.csv` 첨부 목록에 이 파일이 함께 적혀 있으므로, R1은 `제안요청서_추가수집.csv`에 있는 파일을 골라내 따로 처리합니다. 관호 님이 사이트에서 하나씩 받은 파일이라 API로는 자동으로 받을 수 없습니다(2026-11-22 확인). 1차 33개, 2차 29개로 모두 62개 공고(고유 파일 52개)이고, 제안요청서가 있는 공고는 46개에서 108개로 늘었습니다.
 - **문서를 가져오는 곳을 나눕니다** (2026-11-22 확정, 관호 님 동의).
-  - **운영(새 공고)**: API 첨부 1~10 + 이전 공고 RFP. 제안요청정보는 받지 못합니다.
+  - **운영(새 공고)**: API 첨부 1~10 + 이전 공고 RFP. 제안요청정보는 API로 받지 못해, 설정을 켰을 때만 수집기로 따로 받습니다(아래, 2026-11-30).
   - **평가·과거 공고**: 관호 님이 공유한 공고문서 폴더(`공고번호/차수/파일`). 제안요청정보 파일은 `rfp_info`로 구분합니다.
   - R1 코드는 "문서를 어디서 가져오는가"만 갈아 끼우고, 청크·색인·검색은 같습니다.
 - **평가는 두 가지로 냅니다.** 주 결과는 제안요청정보를 뺀 문서(시스템이 실제로 받을 수 있는 범위), 보조 결과는 포함한 문서(제안요청서를 따로 모았을 때 얼마나 좋아지는지)입니다. 해양AI 2건(가능-6)은 추가된 RFP에도 대기업·중소기업 제한 문구가 없어 정답이 그대로입니다(관호 님 확인).
-- 제안요청정보 수집 자동화(나라장터 상세 페이지)는 확장 과제로 둡니다.
+- **제안요청정보 수집기 연결** (2026-11-30, 7-1 필수): 관호 님 수집기(`app/services/fetch_rfp.py`, 원본 그대로 옮김)를 수집 단계에 붙였습니다.
+  - 설정 `INCLUDE_RFP_INFO=1`일 때만 수집하고 분석 입력에 넣습니다. 꺼져 있으면 수집도 하지 않습니다.
+  - 수집 조건: 규칙 필터를 통과했고 첨부 1~10에 제안요청서가 없는 공고만 `RfpFetcher.fetch(공고번호, posted_at=000차수 게시일)`로 받습니다. 서버 요청과 따로 도는 명령(`python -m app.services.rfp_info`)입니다(수집기가 Playwright 동기 방식이고 공고당 수 초 걸려서).
+  - 결과: `data/rfp_info/{공고번호}/000/{파일}`과 수집기 결과 표 `fetch_rfp_result.csv`(상태·사유·저장 위치·나라장터 등록일시)를 공고 폴더 옆에 둡니다. 결과 표가 있는 공고는 다시 받지 않습니다.
+  - 문서 준비: 상태가 "받음"·"받음(대체)"인 행만 넣습니다. `file_id`는 받은 순서대로 `rfp_info`, `rfp_info_2`, …(모드와 상관없이 고정), 주소는 `file://`, kind는 파일명으로 `classify_kind`입니다. 문서 읽기는 `file://`이면 내려받지 않고 로컬 파일의 임시 사본을 읽습니다(원본은 남음, 형식 판별은 첫 바이트 그대로).
+  - 평가 모드: 나라장터 등록일(날짜)이 분석 차수 게시일보다 뒤인 파일은 **문서 준비에서** 뺍니다(당일은 포함, 등록일시가 없으면 뺌). 뺀 파일은 로그에 공고번호·파일명·등록일·분석 차수 게시일을 남깁니다. 운영 모드는 빼지 않습니다.
+  - 이전 공고 RFP(`prev_rfp`)와의 관계: "받음" 상태의 `rfp_info`가 하나라도 들어가면 `prev_rfp`는 가져오지 않습니다. "받음(대체)"만 있거나 없으면 원본대로 `prev_rfp`를 찾습니다.
 - 알려진 차이: 화면(UI) 쪽 첨부 표시는 1~3번만 본다.
 - **알려진 한계**: `classify_kind`는 이름에 공고서·공고문·입찰공고가 없으면 ETC로 분류합니다. "재공고.hwp", "공고(…).hwp"처럼 공고서인데 ETC가 되는 파일이 있습니다(9개, 정정공고 안내문처럼 진짜 공고서가 아닌 것도 섞여 있음). 원본 가드의 참가자격 조항 찾기는 NOTICE_DOC·RFP만 읽어서 원래부터 있던 한계이고, 이번에 분류 규칙은 바꾸지 않습니다. R1 자격 검색은 공고서로 분류된 파일이 없으면 ETC까지 넓혀서 이런 파일을 놓치지 않고(3-10), 평가는 kind가 아니라 `file_id`로 대조합니다. 자격 판정 검색에서 ETC를 다루는 방식은 3-10에 있습니다.
 
@@ -354,24 +360,28 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 - **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
 - `filters`는 그래프가 State에서 만든 공통 세 값(`mode`, `target_posted_at`, `target_business_group_id`)을 그대로 넘깁니다. `bid_no`·`bid_ord`는 R1이 범위 조건으로 씁니다.
   - 예외(2026-11-29): R1 함수 3개는 평가 모드에서도 `target_business_group_id`가 없어도 됩니다(있으면 형식은 공통 규칙대로 검사). R1은 사업 그룹 누출 필터를 쓰지 않고, Agent 문서 검색 도구는 `request`에 이 값이 없어 넘길 수 없기 때문입니다. 공용 `rag/common`의 `validate_filters`는 그대로입니다.
-- **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. `mode`는 평가 모드에서 제안요청정보 파일 중 등록일시가 분석 차수 게시일 이후인 것을 색인에서 빼는 데 씁니다.
+- **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. 평가 모드에서 제안요청정보 파일 중 나라장터 등록일이 분석 차수 게시일 이후인 것은 색인이 아니라 **문서 준비에서** 뺍니다(분석 차수 게시일 기준, 당일 포함, 3-9). R1·Agent·가드가 같은 문서 목록을 보게 하기 위해서입니다.
 
-**State에 남길 R1 정보** (자격 근거와 RFP 입력을 따로 기록)
+**State에 남길 R1 정보** (그래프 브랜치 `langgraph-main-integration`의 `rag/workflow/state.py` 이름에 맞춤, 2026-11-30)
 
 ```
-r1 = {
-  "qualification": {"status", "retry_count", "error", "fallback_used", "evidence"},
-  "rfp":           {"status", "retry_count", "error", "fallback_used"},
+retrieval_status = {
+  "r1_qualification": {"outcome", "attempts", "error", "fallback"},   # RetrievalStepStatus
+  "r1_rfp":           {"outcome", "attempts", "error", "fallback"},
 }
+r1_qualification_pages   # qualification_evidence 결과 → judge_eligibility(qualification_pages=)
+r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=)
 ```
 
-| 필드 | 값 |
+| 칸 | 값 |
 |---|---|
-| `status` | `"ok"`(결과 있음) / `"empty"`(정상 0건) / `"fallback"`(최종 실패 후 원본 방식으로 대체) / `"skipped"`(입력 문서 없음 등으로 부르지 않음) |
-| `retry_count` | 0 또는 1. 근거 검증 재작업 횟수와 따로 셈 |
+| `outcome` | `"FOUND"`(결과 있음) / `"EMPTY"`(정상 0건) / `"FAILED"`(실패) / `"FALLBACK"`(최종 실패 후 원본 방식으로 대체). 브랜치에는 `"NOT_RUN"`(부르지 않음)도 있고, 실행하지 않은 단계는 키를 남기지 않으면 미실행으로 봅니다 |
+| `attempts` | 실제 검색 함수 호출 횟수(재시도 1회면 2). 근거 검증 재작업 횟수와 따로 셉니다 |
 | `error` | 마지막 실패의 `RetrievalError.to_state()` 결과(없으면 `None`) |
-| `fallback_used` | 원본 방식으로 대체했으면 `True` |
-| `evidence` | 판정에 넘긴 근거의 `{file_id, page, section_path, query_ids}` 목록. 화면에서 어느 조항을 왜 넣었는지 보여 줄 때 씀 |
+| `fallback` | 원본 방식으로 대체했으면 대체 방식(문자열), 아니면 `None` |
+
+- 실패하면 `r1_qualification_pages`·`r1_rfp_text`를 비워 두고(None) Agent 인자를 넘기지 않는다. `[]`와 `""`는 정상 0건일 때만.
+- 판정에 넘긴 근거(`file_id`, `page`, `section_path`, `query_ids`)는 따로 두지 않고 `r1_qualification_pages`의 각 항목에 들어 있습니다.
 
 **연결 위치**
 
@@ -417,6 +427,7 @@ r1 = {
 - 문서 검색 도구: `run_search(docs, query, file_kind, r1_scope=None)`와 두 runner의 도구 생성(`document_search_tool`, `DocumentSearchTool`)에 `r1_scope(bid_no, bid_ord, filters)`. runner가 `request`로 만듭니다: `bid_no`·`bid_ord`는 `request.notice`, `mode`는 `request.mode`, `target_posted_at`은 `notice.posted_at`(정수 YYYYMMDD). `target_business_group_id`는 `request`에 없어 넣지 않습니다.
   - `r1_scope`가 있으면 `rag.r1.search_documents(query, bid_no, bid_ord, filters, top_k=3, kind=file_kind)`를 씁니다.
   - R1이 `RetrievalError`를 내면 **재시도 없이 바로** 원본 `search_documents(docs, ...)`로 대체하고 WARNING("R1 검색 실패, 기존 방식 사용")을 남깁니다. 도구 호출은 Agent 안에서 일어나 노드가 끼어들어 재시도할 수 없기 때문입니다(노드 1회 재시도 규칙의 예외).
+  - R1이 0건을 돌려줘도 원본 검색으로 대체합니다(WARNING, 이유 "R1 0건"). 공고가 색인되지 않았으면 R1은 오류 대신 0건을 주기 때문입니다(2026-11-30).
   - 설정 `R1_TOOL_SEARCH=1`(`Settings.r1_tool_search`, 기본 꺼짐)일 때만 runner가 `r1_scope`를 만듭니다. 꺼져 있으면 원본 검색 그대로입니다. 색인이 없는 Flow 경로에서 매번 대체 로그가 나오지 않게 하려는 것입니다.
 
 
@@ -632,7 +643,7 @@ R1과 공통 규칙이 필요로 하는 값입니다. 관호 님이 `정답파�
 | 작업 | 구분 | 비고 |
 |---|---|---|
 | 분류 변경('재공고'·'공고(' 추가)과 중소기업 표시어 근접 규칙 적용 후 판정 재평가 | 필수(완료) | 3-11 변경이 판정 정확도(6-0-1)에 주는 영향 확인. 2026-11-28 완료(4건 × 5방식 × 2회) |
-| 첨부 수집기(fetch_rfp) 연결 | 필수 | "받음"·"받음(대체)"만 색인, 평가 모드에서는 공고 이후 파일 제외. 3-9도 함께 수정 |
+| 첨부 수집기(fetch_rfp) 연결 | 필수(완료) | 2026-11-30 완료(3-9). "받음"·"받음(대체)"만 넣음, 평가 모드에서는 분석 차수 게시일 이후 등록 파일을 문서 준비에서 제외(당일 포함), "받음"이 들어가면 prev_rfp 생략 |
 | cautions 질의를 하도급·보안·지체상금으로 분리 | 개선 | 측정 2에서 특수 조건이 가장 약함(2.0/10) |
 | "기재 없음" 칸만 칸별 재검색으로 1회 보충 | 개선 | 측정 2 빈 칸 20%. 그래프 구조에 닿으므로 LangGraph 담당과 협의 |
 | Q5(공동수급) 효과 측정 | 개선 | 지금은 참고용 질의 |

@@ -8,7 +8,7 @@ from agent.agents.matcher import agent as matcher
 from agent.agents.requirements import agent as requirements
 from agent.agents.verifier import agent as verifier
 from agent.agents.verifier.output import VerifyItem
-from agent.knowledge.leakage import case_post_dates, filter_eligibility_cases, filter_project_cases
+from agent.knowledge.leakage import filter_eligibility_cases, filter_project_cases
 from agent.knowledge.loader import get_knowledge
 from contracts.schemas import Competition, History, Mode
 from agent.sources.bid_results import FixtureBidResultSource
@@ -31,7 +31,7 @@ def test_eligibility_prompt_contains_rules_and_no_leak():
     req, docs = ctx("fx_forecast_reissue", Mode.EVALUATION)
     k = get_knowledge()
     cases = filter_eligibility_cases(k.eligibility_cases, mode=req.mode, bid_no=req.notice.bid_no,
-                                     posted_at=req.notice.posted_at, case_dates=case_post_dates(k), project_cases=k.project_cases)
+                                     posted_at=req.notice.posted_at)
     crew = eligibility.build_crew(request=req, docs=docs, knowledge=k, cases=cases, feedback=[], human_notes=[])
     text = crew.tasks[0].description
     assert "가능-3" in text and "제48조 제3항에 따라 대기업" in text  # 규칙 + 공고서 자격 쪽

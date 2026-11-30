@@ -44,10 +44,11 @@ from app.services.agent_bridge import (
 )
 from app.services.agent_runtime import get_agent, run_and_store
 from app.services.collector import collect_real_notice_by_bid_no
-from app.services.document_history import find_document, resolve_document
+from app.services.document_history import resolve_document
 from app.services.history import trace_business_chain
 from app.services.industry import get_bid_license_limits
 from app.services.pipeline import prepare_real_notice
+from app.services.rfp_info import load_rfp_info, needs_previous_rfp
 from app.services.result_store import (
     find_agent_results_by_bid_no,
     get_agent_result,
@@ -343,10 +344,14 @@ def analyze_notice(
         log.warning("[%s] 면허제한 조회 실패: %s", bid_no, e)
         license_limits = None
 
+    # 제안요청정보 파일(수집해 둔 것, INCLUDE_RFP_INFO=1일 때만). 평가 모드면 분석 차수 게시일 이후 등록 파일은 뺀다.
+    rfp_info = load_rfp_info(notice.bid_no, mode, prepared.notice.notice_date)
+
     # 현재 공고에 RFP가 없으면 이전 공고의 RFP를 함께 넘긴다.
+    # 단 '받음' 상태의 제안요청정보가 들어가면 가져오지 않는다(받음(대체)만 있으면 원본대로 가져온다).
     fallback_rfp = None
 
-    if find_document(notice, "rfp") is None:
+    if needs_previous_rfp(notice, rfp_info):
 
         try:
             resolved = resolve_document(notice, "rfp")
@@ -375,6 +380,7 @@ def analyze_notice(
             related_notices=_related_notices(
                 business.get("chain", [])[1:]
             ),
+            rfp_info=rfp_info,
         )
 
     except ValueError as e:

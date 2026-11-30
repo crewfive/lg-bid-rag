@@ -51,13 +51,15 @@ class AgentRunner(Protocol):
     ) -> RequirementsDraft: ...
 
     def match_similar(
-        self, *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult]
+        self, *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult],
+        summaries: dict[str, str] | None = None,
     ) -> MatchDraft: ...
 
     def review_fitness(
         self, *, request: AnalyzeRequest, requirements: RfpSummary, eligibility: Eligibility,
         knowledge: Knowledge, cases: list[ProjectCase], history: History, competition: Competition,
         human_notes: list[str], decided: dict[str, RuleJudgement], similar: list[tuple[BidResult, str]],
+        references: dict[str, str] | None = None,
     ) -> FitnessDraft: ...
 
 
@@ -103,10 +105,10 @@ class CrewAgentRunner:
     def analyze_requirements(self, **kw) -> RequirementsDraft:
         return _kickoff(lambda: requirements.build_crew(**kw, r1_scope=r1_scope_for(kw["request"])), RequirementsDraft)
 
-    def match_similar(self, *, request, requirements, candidates) -> MatchDraft:
+    def match_similar(self, *, request, requirements, candidates, summaries=None) -> MatchDraft:
         return _kickoff(
             lambda: matcher.build_crew(request=request, requirements=requirements, candidates=candidates,
-                                       bid_source=self.bid_source),
+                                       bid_source=self.bid_source, summaries=summaries),
             MatchDraft,
         )
 

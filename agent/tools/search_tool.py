@@ -1,7 +1,7 @@
 """LangChain 문서 검색 도구. 문서는 생성 시 고정되어 Agent가 바꿀 수 없다.
 
 r1_scope(bid_no, bid_ord, filters)가 있으면 R1 하이브리드 검색(rag.r1.search_documents)을 쓰고, R1이 RetrievalError를
-내면 재시도 없이 바로 원본 키워드 검색으로 대체한다(도구 호출은 Agent 안에서 일어나 노드가 끼어들 수 없다. R1 문서 3-12).
+내거나 0건을 주면 재시도 없이 바로 원본 키워드 검색으로 대체한다(도구 호출은 Agent 안에서 일어나 노드가 끼어들 수 없다. R1 문서 3-12).
 r1_scope가 없으면 원본 키워드 검색 그대로다. r1_scope는 runner가 request로 만들고, 설정 R1_TOOL_SEARCH가 꺼져 있으면 None이다.
 """
 
@@ -63,6 +63,10 @@ def run_search(docs: list[ParsedDocument], query: str, file_kind: str | None = N
             log.warning("[%s/%s] R1 검색 실패, 기존 방식 사용 (문서 검색 도구): %s", r1_scope.bid_no, r1_scope.bid_ord,
                         e.to_state())
             hits = None
+        else:
+            if not hits:  # 색인되지 않은 공고는 R1이 오류 대신 0건을 준다. Agent가 '검색 결과 없음'만 받지 않게 원본으로
+                log.warning("[%s/%s] R1 검색 실패, 기존 방식 사용 (문서 검색 도구): R1 0건", r1_scope.bid_no, r1_scope.bid_ord)
+                hits = None
     if hits is None:
         hits = search_documents(docs, query, kind=kind, top_k=3)
     return json.dumps(hits, ensure_ascii=False) if hits else "검색 결과 없음"
