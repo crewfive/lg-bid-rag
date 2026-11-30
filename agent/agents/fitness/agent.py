@@ -65,9 +65,12 @@ def _aggregates(h: History, c: Competition) -> str:
     return "\n".join(lines)
 
 
-def _similar(similar: list[tuple[BidResult, str]]) -> str:
+def _similar(similar: list[tuple[BidResult, str]], references: dict[str, str] | None = None) -> str:
+    """references: R2 선정 공고의 검수된 분야 참고(공고번호별). 있을 때만 붙인다(없으면 원본과 같음)."""
+    references = references or {}
     return "\n".join(
         f"- {r.bid_no} | {r.name} | {r.org} | {r.outcome}{f' (낙찰: {r.winner})' if r.winner else ''} | 고른 이유: {why}"
+        + (f" | 과거 분야 분류(참고값, 현재 공고 판단 아님): {references[r.bid_no]}" if r.bid_no in references else "")
         for r, why in similar
     ) or "- 없음 → similar_cases는 빈 배열"
 
@@ -87,6 +90,7 @@ def task_description(
     *, request: AnalyzeRequest, requirements: RfpSummary, eligibility: Eligibility, knowledge: Knowledge,
     cases: list[ProjectCase], history: History, competition: Competition, human_notes: list[str],
     decided: dict[str, RuleJudgement] | None = None, similar: list[tuple[BidResult, str]] | None = None,
+    references: dict[str, str] | None = None,
 ) -> str:
     decided = decided or {}
     unconfirmed = "- 주의: 자격 미확정 상태(담당자 미응답)입니다. 의견은 참고용입니다." if eligibility.unconfirmed else ""
@@ -95,7 +99,7 @@ def task_description(
         requirements=_requirements(requirements),
         criteria="\n".join(_criterion_line(c, decided.get(c.name)) for c in knowledge.criteria),
         rules="\n".join(f"{i}. {r}" for i, r in enumerate(knowledge.fitness_rules, 1)),
-        cases=_cases(cases), aggregates=_aggregates(history, competition), similar=_similar(similar or []),
+        cases=_cases(cases), aggregates=_aggregates(history, competition), similar=_similar(similar or [], references),
         human_notes=human_notes_text(human_notes),
     )
 
@@ -104,6 +108,7 @@ def build_crew(
     *, request: AnalyzeRequest, requirements: RfpSummary, eligibility: Eligibility, knowledge: Knowledge,
     cases: list[ProjectCase], history: History, competition: Competition, human_notes: list[str],
     decided: dict[str, RuleJudgement] | None = None, similar: list[tuple[BidResult, str]] | None = None,
+    references: dict[str, str] | None = None,
 ) -> Crew:
     agent = Agent(
         role=ROLE, goal=GOAL, backstory=BACKSTORY,
@@ -113,7 +118,8 @@ def build_crew(
     task = Task(
         description=task_description(request=request, requirements=requirements, eligibility=eligibility,
                                      knowledge=knowledge, cases=cases, history=history, competition=competition,
-                                     human_notes=human_notes, decided=decided, similar=similar),
+                                     human_notes=human_notes, decided=decided, similar=similar,
+                                     references=references),
         expected_output="FitnessDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=FitnessDraft,

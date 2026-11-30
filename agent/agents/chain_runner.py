@@ -152,9 +152,10 @@ class ChainAgentRunner:
         return _invoke(requirements, "requirements", RequirementsDraft, requirements.task_description(**kw),
                        tools=[document_search_tool(kw["docs"], r1_scope_for(kw["request"]))], max_iter=requirements.MAX_ITER)
 
-    def match_similar(self, *, request, requirements, candidates) -> MatchDraft:
+    def match_similar(self, *, request, requirements, candidates, summaries=None) -> MatchDraft:
         return _invoke(matcher, "matcher", MatchDraft,
-                       matcher.task_description(request=request, requirements=requirements, candidates=candidates))
+                       matcher.task_description(request=request, requirements=requirements, candidates=candidates,
+                                                summaries=summaries))
 
     def review_fitness(self, **kw) -> FitnessDraft:
         return _invoke(fitness, "fitness", FitnessDraft, fitness.task_description(**kw))

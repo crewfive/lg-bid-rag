@@ -13,9 +13,12 @@ from agent.sources.bid_results import BidResult, BidResultSource
 from agent.tools.crew_tools import BidResultSearchTool
 
 
-def _candidates(rows: list[BidResult]) -> str:
+def _candidates(rows: list[BidResult], summaries: dict[str, str] | None = None) -> str:
+    """summaries: R2 후보의 과업 요약(공고번호별). 있을 때만 후보 아래 줄에 붙인다(없으면 원본과 같음)."""
+    summaries = summaries or {}
     return "\n".join(
         f"- {r.bid_no} | {r.name} | {r.org} | {r.posted_at} | {won(r.amount)} | {r.contract} {r.outcome}"
+        + (f"\n  과업 요약: {summaries[r.bid_no]}" if r.bid_no in summaries else "")
         for r in rows
     )
 
@@ -24,16 +27,20 @@ ROLE = "경쟁 환경 조사자"
 GOAL = "과거 개찰결과에서 대상 공고와 실제로 비슷한 공고와 직전 사업을 골라 이유를 적는다"
 
 
-def task_description(*, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult]) -> str:
+def task_description(
+    *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult],
+    summaries: dict[str, str] | None = None,
+) -> str:
     return TASK_DESCRIPTION.safe_substitute(
         **notice_values(request), scope=requirements.scope.text,
         domains=", ".join(d.value for d in requirements.domains) or "없음",
-        candidates=_candidates(candidates),
+        candidates=_candidates(candidates, summaries),
     )
 
 
 def build_crew(
-    *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult], bid_source: BidResultSource
+    *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult], bid_source: BidResultSource,
+    summaries: dict[str, str] | None = None,
 ) -> Crew:
     agent = Agent(
         role=ROLE, goal=GOAL, backstory=BACKSTORY,
@@ -41,7 +48,8 @@ def build_crew(
         llm=build_llm("matcher"), allow_delegation=False, max_iter=5, verbose=False,
     )
     task = Task(
-        description=task_description(request=request, requirements=requirements, candidates=candidates),
+        description=task_description(request=request, requirements=requirements, candidates=candidates,
+                                     summaries=summaries),
         expected_output="MatchDraft 스키마를 따르는 JSON",
         agent=agent,
         output_pydantic=MatchDraft,
