@@ -1,0 +1,289 @@
+"""R3 판정 효과 측정: 정답셋 49건 × 3조건 × N회. 자격 판정 단계만 돌린다(정답이 자격 판정뿐).
+
+조건 (선례 블록만 바꾼다. 문서·R1 근거·모델·프롬프트·가드는 같다)
+- base : 현재 시스템. 자격확인 시트 사례 + pick_cases (precedents=None)
+- pool : R3 선례 72건 풀 전체(누출 필터 후) + pick_cases. 풀 순서는 문서 스냅샷 순서(검색 순위 아님)
+- r3   : R3 검색 상위 5건 (그래프 R3 노드와 같은 질의: R1 자격 근거를 이은 글)
+base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
+
+입력
+- 요청: 나라장터 API(000차수) → prepare_real_notice → build_analyze_request (서버와 같은 경로), mode=EVALUATION
+- 문서: G2BDocumentSource 그대로, 다운로드만 공유 원문(RAGData/documents/공고문서/<공고번호>/000/)으로 바꾼다
+- R1: index_notice → qualification_evidence (실패하면 None = 원본 키워드 방식)
+- R3 참고 정보: 측정용 승인 가정 파일(--reference). 예비 측정.
+
+실행(.env 값을 셸에 export, OPENAI_API_KEY·G2B_API_KEY 필요):
+    python -m tests.agent.agents.measure_r3 prep                 # 요청·문서·R1·R3 준비 (LLM 없음)
+    python -m tests.agent.agents.measure_r3 run 2                # 3조건 × 2회
+    python -m tests.agent.agents.measure_r3 report               # 채점 표
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import logging
+import os
+import pickle
+import shutil
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+OUT = ROOT / "log/r3_eligibility"  # gitignore. 결과 요약은 docs/measurement/r3_eligibility/
+DATA = Path(os.environ.get("RAG_DATA_ROOT", ""))
+DOCS = DATA / "documents/공고문서"
+REFERENCE = DATA / "processed/r3_case_references_measure_20261130.json"
+GOLD = ROOT / "정답파일_공유/정답셋30_제안.xlsx"  # 채점에만 쓴다. Agent 입력에 넣지 않는다
+CONDITIONS = ("base", "pool", "r3")
+# R1 근거 전체를 이은 질의는 47건 중 19건이 임베딩 한도(8,192토큰)를 넘었다(8,903~11,258자). 계획 2-4대로 자르기만 한다.
+R3_QUERY_CHARS = 6000
+log = logging.getLogger("measure_r3")
+
+
+# ---------------------------------------------------------------- 정답
+
+def gold() -> dict[str, str]:
+    from openpyxl import load_workbook
+
+    rows = list(load_workbook(GOLD, read_only=True, data_only=True)["정답셋30"].iter_rows(values_only=True))
+    h = rows[0]
+    return {r[h.index("공고번호")]: r[h.index("정답 판정")] for r in rows[1:] if r[h.index("공고번호")]}
+
+
+def expected(label: str) -> str:
+    """정답 보류·보류-3 = 시스템 NEEDS_CHECK (계획 7-1)."""
+    return {"가능": "ELIGIBLE", "불가": "INELIGIBLE"}.get(label, "NEEDS_CHECK")
+
+
+# ---------------------------------------------------------------- 요청·문서
+
+def notice_000(bid_no: str):
+    """collect_real_notice_by_bid_no와 같은 조회. 가장 높은 차수 대신 000차수를 쓴다(정답이 000차수 기준)."""
+    import requests
+
+    from app.services import collector as C
+
+    res = requests.get(f"{C.BASE_URL}/getBidPblancListInfoServc", timeout=20, params={
+        "ServiceKey": C.G2B_API_KEY, "pageNo": 1, "numOfRows": 100, "type": "json",
+        "inqryDiv": "2", "bidNtceNo": bid_no})
+    res.raise_for_status()
+    items = res.json().get("response", {}).get("body", {}).get("items", []) or []
+    items = [items] if isinstance(items, dict) else items
+    notices = [C.convert_to_notice(i) for i in items if str(i.get("bidNtceNo", "")).strip() == bid_no]
+    return next((n for n in notices if (n.bid_order or "000") == "000"), None)
+
+
+def build_request(bid_no: str):
+    from app.services.agent_bridge import build_analyze_request
+    from app.services.industry import get_bid_license_limits
+    from app.services.pipeline import prepare_real_notice
+    from contracts.schemas import Mode
+
+    notice = notice_000(bid_no)
+    if notice is None:
+        return None
+    prepared = prepare_real_notice(notice)
+    try:
+        limits = get_bid_license_limits(bid_no=bid_no, bid_order="000")
+    except Exception as e:  # noqa: BLE001 서버도 실패해도 진행
+        log.warning("[%s] 면허제한 조회 실패: %s", bid_no, e)
+        limits = None
+    return build_analyze_request(prepared, request_id=f"measure_{bid_no}", mode=Mode.EVALUATION, license_limits=limits)
+
+
+def local_file(bid_no: str, file_name: str) -> Path | None:
+    folder = DOCS / bid_no / "000"
+    if not folder.is_dir():
+        return None
+    files = sorted(folder.iterdir())
+    return next((f for f in files if f.name == file_name), None) or next((f for f in files if f.name.endswith(file_name)), None)
+
+
+def parse_docs(req):
+    """서버의 G2BDocumentSource로 파싱한다. 다운로드만 공유 원문 복사로 바꾼다(없는 파일은 다운로드 실패로 남음)."""
+    from app.services import document_reader
+    from app.services.agent_sources import G2BDocumentSource
+
+    def from_share(url: str, filename: str) -> Path:
+        src = local_file(req.notice.bid_no, filename)
+        if src is None:
+            raise FileNotFoundError(f"공유 원문 없음: {filename}")
+        tmp = Path(tempfile.mkdtemp()) / f"doc{Path(filename).suffix.lower()}"
+        shutil.copy(src, tmp)
+        return tmp
+
+    original = document_reader.download_document
+    document_reader.download_document = from_share
+    try:
+        return [G2BDocumentSource().fetch(a) for a in req.attachments]
+    finally:
+        document_reader.download_document = original
+
+
+# ---------------------------------------------------------------- 검색
+
+def r1_pages(req, docs, filters):
+    from rag.common import RetrievalError
+    from rag.r1 import index_notice, qualification_evidence
+
+    bid, ord_ = req.notice.bid_no, req.notice.bid_ord
+    try:
+        index_notice(bid, ord_, docs)
+        return qualification_evidence(bid, ord_, filters), None
+    except RetrievalError as e:
+        return None, e.to_state()
+
+
+def r3_hits(query: str, filters: dict, top_k: int):
+    from rag.common import RetrievalError
+    from rag.r3 import retrieve_for_agent
+
+    try:
+        return retrieve_for_agent(query, filters, top_k=top_k, pool_size=max(20, top_k), reference_path=str(REFERENCE)), None
+    except RetrievalError as e:
+        return [], e.to_state()
+
+
+def snapshot_order() -> dict[str, int]:
+    from rag.retrieval_config import load_active_documents
+
+    docs, _ = load_active_documents("R3")
+    return {d["id"]: i for i, d in enumerate(docs)}
+
+
+def r3_query(pages) -> str:
+    """그래프 R3 노드(r3_query_from_r1)와 같다: R1 자격 근거 글을 순서대로 잇는다."""
+    return "\n".join(p["text"].strip() for p in pages or [] if isinstance(p.get("text"), str) and p["text"].strip())
+
+
+def redo_r3() -> None:
+    """준비된 공고의 R3 검색만 다시 한다(질의 자르기 규칙을 바꿨을 때)."""
+    for path in sorted((OUT / "prep").glob("*.pkl")):
+        item = pickle.loads(path.read_bytes())
+        query = r3_query(item["pages"])
+        item["r3"], item["r3_error"] = r3_hits(query[:R3_QUERY_CHARS], item["filters"], 5) if query else ([], None)
+        item["r3_query_len"] = len(query)
+        path.write_bytes(pickle.dumps(item))
+        log.info("[%s] R3 %d건%s (질의 %d자 → %d자)", path.stem, len(item["r3"]), " (오류)" if item["r3_error"] else "",
+                 len(query), min(len(query), R3_QUERY_CHARS))
+
+
+def prep() -> None:
+    from agent.knowledge.leakage import target_filters
+
+    answers = gold()
+    order = snapshot_order()
+    for bid in answers:
+        path = OUT / "prep" / f"{bid}.pkl"
+        if path.exists():
+            continue
+        req = build_request(bid)
+        if req is None:
+            log.warning("[%s] API에서 000차수 공고를 찾지 못함", bid)
+            continue
+        docs = parse_docs(req)
+        filters = target_filters(mode=req.mode, bid_no=bid, posted_at=req.notice.posted_at)
+        core = [d for d in docs if d.ok]
+        pages, r1_error = r1_pages(req, docs, filters) if core else (None, None)
+        query = r3_query(pages)
+        hits, r3_error = r3_hits(query[:R3_QUERY_CHARS], filters, 5) if query else ([], None)
+        pool, pool_error = r3_hits("입찰 참가자격", filters, 72)
+        pool.sort(key=lambda h: order[h["id"]])
+        item = dict(request=req, docs=docs, filters=filters, pages=pages, r1_error=r1_error, r3=hits,
+                    r3_error=r3_error, r3_query_len=len(query), pool=pool, pool_error=pool_error)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(pickle.dumps(item))
+        log.info("[%s] 문서 %d(성공 %d) R1 %s R3 %d건%s 풀 %d건", bid, len(docs), len(core),
+                 "실패" if r1_error else len(pages or []), len(hits), " (오류)" if r3_error else "", len(pool))
+
+
+# ---------------------------------------------------------------- 실행
+
+def run_one(bid: str, cond: str, rnd: int) -> None:
+    from langchain_core.callbacks import get_usage_metadata_callback
+
+    from agent.agents.chain_runner import ChainAgentRunner
+    from agent.flow.flow import FlowDeps, judge_eligibility
+    from agent.knowledge.loader import get_knowledge
+    from agent.sources.bid_results import FixtureBidResultSource
+
+    out = OUT / "runs" / f"{cond}_{rnd}" / f"{bid}.json"
+    if out.exists():
+        return
+    item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
+    deps = FlowDeps(runner=ChainAgentRunner(), doc_source=None, bid_source=FixtureBidResultSource(),
+                    knowledge=get_knowledge(), progress=lambda *_: None)
+    precedents = {"base": None, "pool": item["pool"], "r3": item["r3"]}[cond]
+    with get_usage_metadata_callback() as cb:
+        e, _, _ = judge_eligibility(deps, item["request"], item["docs"], [], qualification_pages=item["pages"],
+                                    precedents=precedents)
+    usage = {"input": sum(u.get("input_tokens", 0) for u in cb.usage_metadata.values()),
+             "output": sum(u.get("output_tokens", 0) for u in cb.usage_metadata.values())}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({
+        "bid_no": bid, "condition": cond, "round": rnd, "overall": e.overall.value, "usage": usage,
+        "conditions": [{"item": c.item.value, "verdict": c.verdict.value} for c in e.conditions],
+        "precedent_ids": [h["id"] for h in precedents] if precedents is not None else None,
+        "reason": e.waiting_reason or e.early_exit_reason,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[{cond} {rnd}] {bid}: {e.overall.value} (입력 토큰 {usage['input']})", flush=True)
+
+
+def run(rounds: int, workers: int = 6) -> None:
+    bids = sorted(p.stem for p in (OUT / "prep").glob("*.pkl"))
+    jobs = [(b, c, r) for r in range(1, rounds + 1) for c in CONDITIONS for b in bids]
+    with ThreadPoolExecutor(workers) as ex:
+        for f in [ex.submit(run_one, *j) for j in jobs]:
+            try:
+                f.result()
+            except Exception as exc:  # noqa: BLE001 한 건 실패로 전체를 멈추지 않는다. 다시 실행하면 빠진 것만 돈다
+                print(f"실패: {exc!r}", flush=True)
+
+
+# ---------------------------------------------------------------- 채점
+
+def report() -> None:
+    answers = gold()
+    rows = []
+    for path in sorted((OUT / "runs").glob("*/*.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        r["gold"] = answers[r["bid_no"]]
+        rows.append(r)
+    with (OUT / "results.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["condition", "round", "bid_no", "gold", "overall", "correct", "input_tokens"])
+        for r in rows:
+            w.writerow([r["condition"], r["round"], r["bid_no"], r["gold"], r["overall"],
+                        r["overall"] == expected(r["gold"]), r["usage"]["input"]])
+    print("| 조건 | 회차 | 건수 | 정답 일치 | 불가 회수 | 가능→확인 필요 | 불가→가능(놓침) | 공고당 입력 토큰 |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for cond in CONDITIONS:
+        for rnd in sorted({r["round"] for r in rows}):
+            rs = [r for r in rows if r["condition"] == cond and r["round"] == rnd]
+            if not rs:
+                continue
+            ok = sum(r["overall"] == expected(r["gold"]) for r in rs)
+            no = [r for r in rs if r["gold"] == "불가"]
+            yes = [r for r in rs if r["gold"] == "가능"]
+            print(f"| {cond} | {rnd} | {len(rs)} | {ok}/{len(rs)} ({ok / len(rs):.0%}) "
+                  f"| {sum(r['overall'] == 'INELIGIBLE' for r in no)}/{len(no)} "
+                  f"| {sum(r['overall'] == 'NEEDS_CHECK' for r in yes)}/{len(yes)} "
+                  f"| {sum(r['overall'] == 'ELIGIBLE' for r in no)} "
+                  f"| {sum(r['usage']['input'] for r in rs) // len(rs):,} |")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
+    log.setLevel(logging.INFO)
+    cmd = sys.argv[1]
+    if cmd == "prep":
+        prep()
+    elif cmd == "redo-r3":
+        redo_r3()
+    elif cmd == "run":
+        run(int(sys.argv[2]))
+    elif cmd == "report":
+        report()
