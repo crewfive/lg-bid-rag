@@ -203,11 +203,12 @@ _STOP = {"2026년", "2025년", "구축", "사업", "용역", "수립", "위한",
 def select_candidates(request: AnalyzeRequest, results: list[BidResult]) -> list[BidResult]:
     """유사 공고 후보: 같은 수요기관 또는 공고명 단어가 겹치는 과거 공고 (최대 20건)."""
     words = set(_WORD.findall(request.notice.name)) - _STOP
+    org = request.notice.demand_org or request.notice.org  # 개찰결과의 org는 수요기관
     scored = []
     for r in results:
         if r.bid_no == request.notice.bid_no:
             continue
-        score = (3 if r.org == request.notice.org else 0) + len(words & set(_WORD.findall(r.name)))
+        score = (3 if r.org == org else 0) + len(words & set(_WORD.findall(r.name)))
         if score:
             scored.append((score, r))
     scored.sort(key=lambda x: (-x[0], x[1].posted_at))
@@ -420,7 +421,8 @@ def review_fitness(
     suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
     d, nid = deps, request.notice_id
     req, results = request, matching.results
-    history, competition = aggregate_cases(matching.draft, results, org=req.notice.org)
+    # 개찰결과의 org는 수요기관이다. 공고기관(org)은 대행 공고면 '조달청'이라 같은 기관 비교에 못 쓴다
+    history, competition = aggregate_cases(matching.draft, results, org=req.notice.demand_org or req.notice.org)
     _nlog(nid, "과거 이력: 표본 %d건, 동일 기관=%s, 유사 사업=%s / 경쟁: 표본 %d건, 평균 응찰 %s곳, 직전 낙찰자=%s",
           history.sample_size, history.same_org.model_dump() if history.same_org else None,
           history.similar_projects.model_dump() if history.similar_projects else None,
