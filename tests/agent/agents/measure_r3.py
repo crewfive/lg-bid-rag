@@ -39,7 +39,7 @@ DATA = Path(os.environ.get("RAG_DATA_ROOT", ""))
 DOCS = DATA / "documents/공고문서"
 # 측정용 참고 정보(refs 명령이 만든다). 원본: R3 초안(pending), R2 분야 검수본(approved, known_at 없음)
 R3_TEMPLATE = DATA / "processed/r3_case_references_v2.json"  # prepare_r3_data.py --reference-template
-R2_REVIEWED = DATA / "processed/r2_field_references_v3_reviewed_20261130.json"
+R2_REVIEWED = DATA / "processed/r2_field_references_v4_106_rebound_20261201.json"  # R2·R3 담당 12-01, 106건 판 재발급
 REFERENCE = DATA / "processed/r3_case_references_measure_20261201.json"
 R2_REFERENCE = DATA / "processed/r2_field_references_measure_20261201.json"
 GOLD = ROOT / "정답파일_공유/정답셋30_제안.xlsx"  # 채점에만 쓴다. Agent 입력에 넣지 않는다
