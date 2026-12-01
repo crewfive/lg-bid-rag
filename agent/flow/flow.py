@@ -38,7 +38,7 @@ from agent.flow.guards import (
     screen_value,
 )
 from agent.agents.verifier.output import RestrictionResult
-from agent.knowledge.leakage import filter_eligibility_cases, filter_project_cases
+from agent.knowledge.leakage import filter_bid_results, filter_eligibility_cases, filter_project_cases
 from agent.knowledge.models import Knowledge
 from contracts.schemas import (
     AnalyzeRequest,
@@ -394,7 +394,9 @@ def match_candidates(
     """유사 공고 매칭 단계 (Flow와 LangGraph 노드가 같이 쓴다).
     candidates: 노드가 구한 R2 retrieve_candidates 결과. None이면 기존 후보 방식(select_candidates), []이면 후보 없음."""
     d, nid = deps, request.notice_id
-    results = d.bid_source.search(before=request.notice.posted_at.date())
+    n = request.notice
+    results = filter_bid_results(d.bid_source.search(before=n.posted_at.date()),
+                                 mode=request.mode, bid_no=n.bid_no, posted_at=n.posted_at)
     summaries, ids = None, {}
     if candidates is None:
         rows = select_candidates(request, results)

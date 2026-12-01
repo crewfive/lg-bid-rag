@@ -6,13 +6,11 @@ from collections import Counter
 
 from agent.agents.matcher.output import MatchDraft
 from contracts.schemas import Competition, CountPair, History, Incumbent, SimilarProjects
-from agent.sources.bid_results import BidResult
-
-US = "엘지씨엔에스"
+from agent.sources.bid_results import US, BidResult
 
 
 def _participated(r: BidResult) -> bool:
-    return any(b.name == US for b in r.bidders)
+    return r.winner == US or any(b.name == US for b in r.bidders)  # 명단이 없어도 낙찰했으면 응찰한 것
 
 
 def aggregate_cases(matches: MatchDraft, results: list[BidResult], *, org: str) -> tuple[History, Competition]:

@@ -36,7 +36,7 @@ from contracts.schemas import (
     Status,
     Verdict,
 )
-from agent.sources.bid_results import BidResultError, BidResultSource, FixtureBidResultSource
+from agent.sources.bid_results import BidResultError, BidResultSource, FixtureBidResultSource, load_bid_results
 from agent.sources.documents import DocumentSource
 
 log = logging.getLogger(__name__)
@@ -127,9 +127,11 @@ class CrewBidReviewAgent(BidReviewAgent):
         if doc_source is None:
             raise ValueError("doc_source가 필요합니다 (서버는 G2BDocumentSource, 테스트는 tests.fixtures.FixtureDocumentSource)")
         self.doc_source = doc_source
-        self.bid_source = bid_source or FixtureBidResultSource()
-        self.knowledge = knowledge or get_knowledge()
         self.settings = get_settings()
+        s = self.settings
+        self.bid_source = bid_source or FixtureBidResultSource(
+            rows=load_bid_results(s.bid_results_xlsx, s.bid_results_csv) if s.bid_results_xlsx else None)
+        self.knowledge = knowledge or get_knowledge()
 
     # ------------------------------------------------------------ public
 
