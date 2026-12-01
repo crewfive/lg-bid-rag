@@ -352,7 +352,7 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 |---|---|---|---|
 | `index_notice(bid_no, bid_ord, docs)` | 1. 첨부 문서 파싱 직후 | 파싱된 문서 목록 → 색인 결과(청크 수 등). 같은 (bid_no, bid_ord, file_id)는 내용이 같으면 다시 임베딩하지 않고, 바뀌었으면 다시 색인 | 실패 시 `RetrievalError` |
 | `qualification_evidence(bid_no, bid_ord, filters, *, docs=None, embed_client=None)` | 2. R1 자격 근거 검색 | → 원본 `find_qualification_pages`와 같은 `[{file_id, file_name, kind, page, text}]` 목록. 각 항목에 `section_path`, 걸린 질의(`query_ids`)를 더함 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
-| `rfp_context(bid_no, bid_ord, filters, *, docs, embed_client=None)` | 5. RFP 분석 | `docs`(원본 Requirements Agent에 넘기던 ParsedDocument 목록) → 원본 `documents_text`와 같은 문자열. `documents_text(docs)`가 40,000자 이하면 그대로(검색 안 함), 넘으면 칸별 질의 결과로 40,000자까지 채움 | 채울 청크가 없으면 `""`, 실패는 `RetrievalError` |
+| `rfp_context(bid_no, bid_ord, filters, *, docs, embed_client=None)` | 5. RFP 분석 | `docs`(원본 Requirements Agent에 넘기던 ParsedDocument 목록, 제안요청서를 앞에 놓은 순서) → 원본 `documents_text`와 같은 문자열. `documents_text(docs)`가 40,000자 이하면 그대로(검색 안 함), 넘으면 칸별 질의 결과로 40,000자까지 채움 | 채울 청크가 없으면 `""`, 실패는 `RetrievalError` |
 | `search_documents(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, file_ids=None, embed_client=None)` | Agent의 문서 검색 도구 | → 원본 도구와 같은 `[{file_id, file_name, kind, page, text}]`. `kind`는 원본 도구처럼 LLM이 고른 `file_kind`(NOTICE_DOC/RFP)를 넘길 때만 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
 
 `embed_client`는 바깥에서 임베딩 클라이언트를 넣을 때만 씁니다(테스트·회귀용). 기본은 `make_embedding_client()`(max_retries=0)입니다.
@@ -366,8 +366,15 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
   - 같은 (bid_no, bid_ord, file_id)가 이미 있으면 해시를 비교합니다. 같으면 건너뛰고(`skipped`), 다르면 옛 청크를 지우고 다시 색인합니다(`reindexed`, INFO 로그). `reindexed`의 청크 수는 `indexed`에도 들어갑니다.
   - **예외: 해시가 없는 옛 색인은 내용이 바뀌었어도 건너뜁니다.** 비교할 값이 없고, '다름'으로 보면 평가 색인(chroma_v2)까지 다시 임베딩하게 되기 때문입니다.
   - 순서는 지우기 → 임베딩 → 넣기입니다. 도중에 실패하면 `RetrievalError`를 내고 그 file_id는 비어 있으며, 다음 실행에서 색인됩니다(그때는 `indexed`에만 들어감). 넣다가 실패하면 일부 들어간 청크도 지웁니다. 새 내용에서 청크가 안 나와도 옛 청크는 지웁니다(`not_indexed`).
+- **`rfp_context`에 넘기는 `docs`는 원본 Requirements Agent처럼 제안요청서(`RFP`)를 앞에 놓습니다.** 나머지 순서는 그대로 둡니다(`sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)`). `rfp_context`는 40,000자 이하이면 받은 순서대로 이어 붙이므로, 정렬하지 않으면 Agent 입력이 원본과 달라집니다. 정렬은 노드가 합니다. (2026-12-01)
 - R1 함수는 **재시도하지 않습니다.** 재시도는 노드가 `retryable=True`일 때 1회 합니다(공통 규칙).
 - **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
+  - 자격·RFP는 노드가 Agent 인자를 넘기지 않으면(`None`) Agent가 원본 함수를 씁니다.
+  - 대체할 때는 WARNING 로그도 남깁니다: "R1 검색 실패, 기존 방식 사용"과 이유(색인 실패로 대체할 때도 같음). (2026-12-01)
+- **색인(`index_notice`)이 최종 실패하면 자격·RFP 모두 검색을 부르지 않습니다.** (2026-12-01)
+  - `r1_qualification`과 `r1_rfp` 모두 `outcome="FALLBACK"`, `attempts=0`, `error`=색인 오류(`to_state()`), `fallback`=대체 방식으로 남깁니다. `r1_rfp`는 RFP 단계까지 갔을 때만 남깁니다.
+  - `r1_qualification_pages`와 `r1_rfp_text`는 `None`이고, Agent 인자를 넘기지 않습니다.
+  - 이유: 색인이 비었거나 일부 파일만 들어간 채로 검색하면, 긴 문서에서 `rfp_context`가 `""`나 일부 파일만 담은 글을 정상 결과(`EMPTY`·`FOUND`)로 돌려줍니다. 그러면 원본 방식으로 대체되지 않습니다.
 - `filters`는 그래프가 State에서 만든 공통 세 값(`mode`, `target_posted_at`, `target_business_group_id`)을 그대로 넘깁니다. `bid_no`·`bid_ord`는 R1이 범위 조건으로 씁니다.
   - 예외(2026-11-29): R1 함수 3개는 평가 모드에서도 `target_business_group_id`가 없어도 됩니다(있으면 형식은 공통 규칙대로 검사). R1은 사업 그룹 누출 필터를 쓰지 않고, Agent 문서 검색 도구는 `request`에 이 값이 없어 넘길 수 없기 때문입니다. 공용 `rag/common`의 `validate_filters`는 그대로입니다.
 - **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. 평가 모드에서 제안요청정보 파일 중 나라장터 등록일이 분석 차수 게시일 이후인 것은 색인이 아니라 **문서 준비에서** 뺍니다(분석 차수 게시일 기준, 당일 포함, 3-9). R1·Agent·가드가 같은 문서 목록을 보게 하기 위해서입니다.
@@ -376,6 +383,7 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 
 ```
 retrieval_status = {
+  "r1_index":         {"outcome", "attempts", "error", "fallback"},   # 색인 결과·오류 (2026-12-01)
   "r1_qualification": {"outcome", "attempts", "error", "fallback"},   # RetrievalStepStatus
   "r1_rfp":           {"outcome", "attempts", "error", "fallback"},
 }
@@ -390,6 +398,7 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 | `error` | 마지막 실패의 `RetrievalError.to_state()` 결과(없으면 `None`) |
 | `fallback` | 원본 방식으로 대체했으면 대체 방식(문자열), 아니면 `None` |
 
+- `r1_index`(2026-12-01): `index_notice`의 결과입니다. 성공하면 `outcome="FOUND"`, 최종 실패하면 `"FAILED"`이고 `error`에 색인 오류를 넣습니다. `attempts`는 `index_notice` 호출 횟수, `fallback`은 항상 `None`입니다. 대체 사실은 `r1_qualification`·`r1_rfp`에 남깁니다.
 - 실패하면 `r1_qualification_pages`·`r1_rfp_text`를 비워 두고(None) Agent 인자를 넘기지 않는다. `[]`와 `""`는 정상 0건일 때만.
 - 판정에 넘긴 근거(`file_id`, `page`, `section_path`, `query_ids`)는 따로 두지 않고 `r1_qualification_pages`의 각 항목에 들어 있습니다.
 
