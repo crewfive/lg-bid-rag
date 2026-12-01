@@ -142,9 +142,10 @@ def test_r1_scope_from_request(ctx, monkeypatch):
 
 
 def test_tool_uses_r1_when_scope_is_given(ctx, monkeypatch):
-    seen = {}
+    seen, ids = {}, []
 
-    def r1(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, embed_client=None):
+    def r1(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, file_ids=None, embed_client=None):
+        ids.append(file_ids)
         seen.update(query=query, bid=(bid_no, bid_ord), filters=filters, top_k=top_k, kind=kind)
         return R1_HITS
     monkeypatch.setattr("rag.r1.search_documents", r1)
@@ -152,6 +153,7 @@ def test_tool_uses_r1_when_scope_is_given(ctx, monkeypatch):
     assert json.loads(search_tool.run_search(ctx.docs, "입찰참가자격", "RFP", scope)) == R1_HITS
     assert seen == {"query": "입찰참가자격", "bid": ("B1", "000"), "filters": scope.filters, "top_k": 3, "kind": "RFP"}
     assert json.loads(DocumentSearchTool(ctx.docs, r1_scope=scope)._run("입찰참가자격")) == R1_HITS  # Crew 도구도 같음
+    assert ids == [[d.file_id for d in ctx.docs if d.ok]] * 2  # 범위는 도구가 받은 docs
 
 
 def test_tool_falls_back_to_original_on_r1_failure(ctx, monkeypatch, caplog):

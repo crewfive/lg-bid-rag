@@ -1,8 +1,9 @@
 """LangChain 문서 검색 도구. 문서는 생성 시 고정되어 Agent가 바꿀 수 없다.
 
-r1_scope(bid_no, bid_ord, filters)가 있으면 R1 하이브리드 검색(rag.r1.search_documents)을 쓰고, R1이 RetrievalError를
+r1_scope(bid_no, bid_ord, filters, file_ids)가 있으면 R1 하이브리드 검색(rag.r1.search_documents)을 쓰고, R1이 RetrievalError를
 내거나 0건을 주면 재시도 없이 바로 원본 키워드 검색으로 대체한다(도구 호출은 Agent 안에서 일어나 노드가 끼어들 수 없다. R1 문서 3-12).
 r1_scope가 없으면 원본 키워드 검색 그대로다. r1_scope는 runner가 request로 만들고, 설정 R1_TOOL_SEARCH가 꺼져 있으면 None이다.
+R1 검색 범위는 도구가 받은 docs로 제한한다. file_ids는 run_search가 docs에서 만든다(색인에 남은 다른 파일은 보지 않음).
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ class R1Scope(NamedTuple):
     bid_no: str
     bid_ord: str
     filters: dict
+    file_ids: list[str] | None = None  # run_search가 항상 docs의 ok 문서로 채운다
 
 
 def r1_scope_for(request: AnalyzeRequest) -> R1Scope | None:
@@ -53,12 +55,13 @@ def run_search(docs: list[ParsedDocument], query: str, file_kind: str | None = N
     kind = AttachmentKind(file_kind) if file_kind in AttachmentKind.__members__ else None
     hits = None
     if r1_scope is not None:
+        r1_scope = r1_scope._replace(file_ids=[d.file_id for d in docs if d.ok])
         from rag.common.errors import RetrievalError
         from rag.r1 import search_documents as r1_search_documents
 
         try:
             hits = r1_search_documents(query, r1_scope.bid_no, r1_scope.bid_ord, r1_scope.filters, top_k=3,
-                                       kind=kind.value if kind else None)
+                                       kind=kind.value if kind else None, file_ids=r1_scope.file_ids)
         except RetrievalError as e:
             log.warning("[%s/%s] R1 검색 실패, 기존 방식 사용 (문서 검색 도구): %s", r1_scope.bid_no, r1_scope.bid_ord,
                         e.to_state())
