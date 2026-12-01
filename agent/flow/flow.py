@@ -109,7 +109,7 @@ def _verify(
         if ev is None or ev.source not in DOC_SOURCES:
             continue
         if not check_quote(docs, ev.file_id, ev.page, ev.quote):
-            failed.append(VerifyResult(key=key, result="MISMATCH", reason="인용 문장이 해당 쪽에 없음 (원문 그대로 인용할 것)"))
+            failed.append(VerifyResult(key=key, result="MISMATCH", reason="인용 문장이 해당 쪽에 없음 (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)"))
             continue
         to_llm.append(
             VerifyItem(key=key, claim=claim, file_id=ev.file_id, page=ev.page, quote=ev.quote,

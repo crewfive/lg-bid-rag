@@ -183,7 +183,7 @@ $feedback
 3. signal_codes: 해당하는 자격 규칙 코드(예: 가능-2, 불가-1). 없으면 빈 배열.
 4. evidence:
    - 문서 근거면 source=NOTICE_DOC(공고서) 또는 RFP(제안요청서), file_id, page, quote.
-   - quote는 원문 문장을 그대로 복사합니다. 요약·의역·단어 변경 금지. 길면 앞뒤를 ' … '로 잘라도 됩니다.
+   - quote는 원문 한 문장을 그대로 복사합니다. 요약·의역·단어 변경 금지. ' … '로 줄이지 않습니다. 길면 판단에 필요한 한 문장만 옮깁니다(가능-6·가능-7의 '첫 줄 … 끝 줄' 인용만 예외).
    - 화면 값만 근거면 source=SCREEN (quote 없음). 첨부 파일명이 근거면 source=FILE_NAME, quote=파일명.
 5. 반드시 지킬 것:
    - 모든 행의 evidence를 채웁니다. ELIGIBLE(가능)도 예외가 아닙니다. 근거를 대지 못하면 NEEDS_CHECK로 냅니다.
