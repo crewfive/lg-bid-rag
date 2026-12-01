@@ -16,7 +16,7 @@ TOTAL_HITS = 10
 def r3_queries_from_r1(state: WorkflowState) -> dict[str, str]:
     """R1 결과 순서를 유지해 Q2~Q6별 조항을 묶는다."""
     grouped: dict[str, list[str]] = {q: [] for q in CONDITIONS}
-    for page in state.get("r1_qualification_pages", []):
+    for page in state.get("r1_qualification_pages") or []:
         if not isinstance(page, dict):
             continue
         content = page.get("text")

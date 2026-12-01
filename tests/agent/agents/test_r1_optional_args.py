@@ -76,6 +76,18 @@ def test_eligibility_prompt_without_arg_is_original(ctx, monkeypatch):
     assert crew_prompt(monkeypatch, "judge_eligibility", ctx.elig)["task"] == original
 
 
+def test_empty_pages_and_fallback_use_distinct_evidence(ctx, monkeypatch):
+    calls = []
+    original_pages = [{"file_id": "f1", "file_name": "notice.hwp", "kind": "NOTICE_DOC",
+                       "page": 1, "text": "기존 검색 근거"}]
+    monkeypatch.setattr(EA, "find_qualification_pages", lambda docs: calls.append(docs) or original_pages)
+    empty_prompt = EA.task_description(**ctx.elig, qualification_pages=[])
+    fallback_prompt = EA.task_description(**ctx.elig, qualification_pages=None)
+    assert calls == [ctx.docs]
+    assert pages_text(original_pages) not in empty_prompt
+    assert pages_text(original_pages) in fallback_prompt
+
+
 def test_rfp_prompt_without_arg_is_original(ctx, monkeypatch):
     ordered = sorted(ctx.docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)
     original = RA.task_description(**ctx.rfp, rfp_text=documents_text(ordered))

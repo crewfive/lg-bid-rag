@@ -119,7 +119,7 @@ def test_old_r1_r3_status_is_replaced_and_other_status_preserved(monkeypatch):
 
 @pytest.mark.parametrize("case,r1_status,r3_status,pages_arg,hits_arg", [
     ("r1_empty", "EMPTY", "NOT_RUN", [], []),
-    ("r1_failed", "FAILED", "NOT_RUN", None, []),
+    ("r1_failed", "FALLBACK", "NOT_RUN", None, []),
     ("index_failed", "NOT_RUN", "NOT_RUN", None, []),
     ("r3_empty", "FOUND", "EMPTY", [{"text": "자격", "query_ids": ["Q2"]}], []),
     ("r3_failed", "FOUND", "FAILED", [{"text": "자격", "query_ids": ["Q2"]}], []),
@@ -228,7 +228,7 @@ def test_r1_fallback_selection_and_agent_value(monkeypatch, case, expected_fallb
         assert result["retrieval_status"]["r1_index"]["fallback"] is None
         assert r1["outcome"] == "NOT_RUN"
     if case == "search_failed":
-        assert r1["outcome"] == "FAILED"
+        assert r1["outcome"] == "FALLBACK"
 
 
 def test_fallback_selection_replaces_old_value_and_preserves_other_steps(monkeypatch):

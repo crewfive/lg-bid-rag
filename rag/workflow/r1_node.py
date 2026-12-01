@@ -18,7 +18,7 @@ def search_r1_qualification(
     """State에 documents가 있으면 해당 공고를 색인한 뒤 자격 근거를 검색한다."""
     index_status: RetrievalStepStatus | None = None
 
-    def update(pages: list[dict[str, Any]], status: RetrievalStepStatus) -> dict[str, Any]:
+    def update(pages: list[dict[str, Any]] | None, status: RetrievalStepStatus) -> dict[str, Any]:
         statuses = {**state.get("retrieval_status", {})}
         if index_status is not None:
             statuses["r1_index"] = index_status
@@ -32,13 +32,13 @@ def search_r1_qualification(
     bid_ord = getattr(notice, "bid_ord", None)
     if not all(isinstance(value, str) and value.strip() for value in (bid_no, bid_ord)):
         error = RetrievalError("R1", "invalid_filter", "request.notice.bid_no와 bid_ord가 필요합니다")
-        return update([], {"outcome": "FAILED", "attempts": 0,
+        return update(None, {"outcome": "FALLBACK", "attempts": 0,
                            "error": error.to_state(), "fallback": None})
 
     try:
         _validate_filters(filters)
     except RetrievalError as exc:
-        return update([], {"outcome": "FAILED", "attempts": 0,
+        return update(None, {"outcome": "FALLBACK", "attempts": 0,
                            "error": exc.to_state(), "fallback": None})
 
     if "documents" in state:
@@ -57,7 +57,7 @@ def search_r1_qualification(
                     continue
                 index_status = {"outcome": "FAILED", "attempts": attempt,
                                 "error": exc.to_state(), "fallback": None}
-                return update([], {"outcome": "NOT_RUN", "attempts": 0,
+                return update(None, {"outcome": "NOT_RUN", "attempts": 0,
                                    "error": None, "fallback": None})
 
     if retrieve is None:
@@ -73,7 +73,7 @@ def search_r1_qualification(
         except RetrievalError as exc:
             if exc.retryable and attempt == 1:
                 continue
-            return update([], {"outcome": "FAILED", "attempts": attempt,
+            return update(None, {"outcome": "FALLBACK", "attempts": attempt,
                                "error": exc.to_state(), "fallback": None})
     raise AssertionError("unreachable")
 

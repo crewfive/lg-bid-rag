@@ -60,7 +60,7 @@ def test_r1_empty_skips_r3():
         "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None}
 
 
-def test_r1_failure_leaves_empty_evidence_and_skips_r3():
+def test_r1_failure_selects_fallback_and_skips_r3():
     error = RetrievalError("R1", "config_error", "index unavailable")
 
     def r1_fake(*_args):
@@ -70,9 +70,10 @@ def test_r1_failure_leaves_empty_evidence_and_skips_r3():
         raise AssertionError("R3 search must not run")
 
     result = handoff(r1_fake, forbidden)
-    assert result["r1_qualification_pages"] == result["r3_hits"] == []
+    assert result["r1_qualification_pages"] is None
+    assert result["r3_hits"] == []
     assert result["retrieval_status"]["r1_qualification"] == {
-        "outcome": "FAILED", "attempts": 1, "error": error.to_state(), "fallback": None}
+        "outcome": "FALLBACK", "attempts": 1, "error": error.to_state(), "fallback": None}
     assert result["retrieval_status"]["r3"]["outcome"] == "NOT_RUN"
 
 

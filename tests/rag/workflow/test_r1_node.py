@@ -129,9 +129,9 @@ def test_two_retryable_errors_record_final_failure(analyze_request):
 
     result = run({"request": analyze_request}, fake)
     assert len(calls) == 2
-    assert result["r1_qualification_pages"] == []
+    assert result["r1_qualification_pages"] is None
     assert result["retrieval_status"]["r1_qualification"] == {
-        "outcome": "FAILED", "attempts": 2, "error": error.to_state(), "fallback": None}
+        "outcome": "FALLBACK", "attempts": 2, "error": error.to_state(), "fallback": None}
 
 
 def test_nonretryable_error_is_not_retried(analyze_request):
@@ -145,7 +145,7 @@ def test_nonretryable_error_is_not_retried(analyze_request):
     result = run({"request": analyze_request}, fake)
     assert len(calls) == 1
     assert result["retrieval_status"]["r1_qualification"] == {
-        "outcome": "FAILED", "attempts": 1, "error": error.to_state(), "fallback": None}
+        "outcome": "FALLBACK", "attempts": 1, "error": error.to_state(), "fallback": None}
 
 
 @pytest.mark.parametrize("change", [
@@ -159,7 +159,7 @@ def test_missing_request_or_notice_identity_blocks_search(analyze_request, chang
 
     result = run(change(analyze_request), forbidden)
     status = result["retrieval_status"]["r1_qualification"]
-    assert status["outcome"] == "FAILED" and status["attempts"] == 0
+    assert status["outcome"] == "FALLBACK" and status["attempts"] == 0
     assert status["error"]["reason"] == "invalid_filter"
     assert status["fallback"] is None
 
@@ -175,7 +175,7 @@ def test_invalid_filters_block_search(analyze_request, filters):
 
     result = run({"request": analyze_request}, forbidden, filters)
     status = result["retrieval_status"]["r1_qualification"]
-    assert status["outcome"] == "FAILED" and status["attempts"] == 0
+    assert status["outcome"] == "FALLBACK" and status["attempts"] == 0
     assert status["error"]["reason"] == "invalid_filter"
 
 
@@ -256,7 +256,7 @@ def test_index_failure_stops_search(analyze_request, reason, expected_attempts):
         "error": error.to_state(), "fallback": None}
     assert result["retrieval_status"]["r1_qualification"] == {
         "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None}
-    assert result["r1_qualification_pages"] == []
+    assert result["r1_qualification_pages"] is None
 
 
 def test_retryable_index_error_then_search_succeeds(analyze_request):
@@ -288,4 +288,4 @@ def test_index_success_search_failure_keeps_distinct_status(analyze_request):
         index=lambda *_: {}, retrieve=fail_search,
     )
     assert result["retrieval_status"]["r1_index"]["outcome"] == "FOUND"
-    assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FAILED"
+    assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FALLBACK"

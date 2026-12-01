@@ -85,7 +85,7 @@ def test_each_eligibility_route_preserves_retrieval_state(overall, expected):
 
 @pytest.mark.parametrize("case,expected_r1,expected_r3,expected_r3_calls", [
     ("r1_empty", "EMPTY", "NOT_RUN", 0),
-    ("r1_failed", "FAILED", "NOT_RUN", 0),
+    ("r1_failed", "FALLBACK", "NOT_RUN", 0),
     ("r3_empty", "FOUND", "EMPTY", 1),
     ("r3_failed", "FOUND", "FAILED", 1),
 ])
@@ -103,7 +103,7 @@ def test_empty_and_failed_retrieval_continue_to_eligibility(
         options["r3_error"] = RetrievalError("R3", "config_error", "references unavailable")
     result, calls, _, _, _ = run_test_graph(**options)
     assert result["workflow_step"] == "rfp_analysis"
-    assert result["r1_qualification_pages"] == ([] if case.startswith("r1_") else PAGES)
+    assert result["r1_qualification_pages"] == (None if case == "r1_failed" else [] if case == "r1_empty" else PAGES)
     assert result["r3_hits"] == []
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == expected_r1
     assert result["retrieval_status"]["r3"]["outcome"] == expected_r3
