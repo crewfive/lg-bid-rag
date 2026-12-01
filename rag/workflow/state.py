@@ -40,7 +40,7 @@ class WorkflowState(TypedDict):
     workflow_step: NotRequired[Literal["rfp_analysis", "early_exit", "waiting_human"]]
     reason_summary: NotRequired[str]
     r1_qualification_pages: NotRequired[list[dict[str, Any]] | None]
-    r1_rfp_text: NotRequired[str]
+    r1_rfp_text: NotRequired[str | None]
     r3_hits: NotRequired[list[dict[str, Any]]]
     r3_condition_status: NotRequired[dict[str, RetrievalStepStatus]]
     r3_query_status: NotRequired[dict[str, list[dict[str, Any]]]]

@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from contracts.schemas import AttachmentKind
 from rag.common import RetrievalError
 from rag.workflow.r1_node import search_r1_qualification, search_r1_rfp
 from rag.workflow.r3_node import r3_queries_from_r1
@@ -16,7 +17,7 @@ FILTERS = {"mode": "EVALUATION", "target_posted_at": 20261129}
 
 @pytest.mark.parametrize("text,outcome", [("RFP 조항", "FOUND"), ("", "EMPTY")])
 def test_rfp_search_reuses_documents_and_preserves_status(analyze_request, text, outcome):
-    docs = [object()]
+    docs = [SimpleNamespace(kind=AttachmentKind.NOTICE_DOC)]
     previous = {"r1_index": {"outcome": "FOUND", "attempts": 1, "error": None, "fallback": None},
                 "r3": {"outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}
     calls = []
@@ -50,7 +51,7 @@ def test_rfp_search_final_failure(analyze_request, reason, attempts):
     assert len(calls) == attempts
     assert result["r1_rfp_text"] is None
     assert result["retrieval_status"]["r1_rfp"] == {
-        "outcome": "FAILED", "attempts": attempts, "error": error.to_state(), "fallback": None}
+        "outcome": "FALLBACK", "attempts": attempts, "error": error.to_state(), "fallback": None}
 
 
 def test_rfp_search_retry_success(analyze_request):
@@ -94,7 +95,7 @@ def test_found_preserves_pages_and_calls_retriever(analyze_request):
     assert pages == before
     assert result["retrieval_status"]["r1_qualification"] == {
         "outcome": "FOUND", "attempts": 1, "error": None, "fallback": None}
-    assert calls == [((analyze_request.notice.bid_no, analyze_request.notice.bid_ord, FILTERS), {})]
+    assert calls == [((analyze_request.notice.bid_no, analyze_request.notice.bid_ord, FILTERS), {"docs": None})]
 
 
 def test_empty_is_distinct_from_failure(analyze_request):
@@ -206,8 +207,8 @@ def test_index_runs_before_search_and_preserves_other_status(analyze_request):
         calls.append(("index", args))
         return {"indexed": {}, "skipped": [], "not_indexed": {}}
 
-    def fake_search(*args):
-        calls.append(("search", args))
+    def fake_search(*args, docs):
+        calls.append(("search", args, docs))
         return pages
 
     result = search_r1_qualification(
@@ -215,7 +216,7 @@ def test_index_runs_before_search_and_preserves_other_status(analyze_request):
         filters=FILTERS, index=fake_index, retrieve=fake_search,
     )
     identity = (analyze_request.notice.bid_no, analyze_request.notice.bid_ord)
-    assert calls == [("index", (*identity, docs)), ("search", (*identity, FILTERS))]
+    assert calls == [("index", (*identity, docs)), ("search", (*identity, FILTERS), docs)]
     assert result["r1_qualification_pages"] is pages
     assert result["retrieval_status"]["r1_index"]["outcome"] == "FOUND"
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FOUND"
@@ -228,7 +229,7 @@ def test_index_success_then_empty_search(analyze_request):
     result = search_r1_qualification(
         {"request": analyze_request, "documents": []}, filters=FILTERS,
         index=lambda *_: calls.append("index") or {},
-        retrieve=lambda *_: calls.append("search") or [],
+        retrieve=lambda *_, **_kw: calls.append("search") or [],
     )
     assert calls == ["index", "search"]
     assert result["r1_qualification_pages"] == []
@@ -248,14 +249,14 @@ def test_index_failure_stops_search(analyze_request, reason, expected_attempts):
 
     result = search_r1_qualification(
         {"request": analyze_request, "documents": []}, filters=FILTERS,
-        index=fake_index, retrieve=lambda *_: pytest.fail("search must not run"),
+        index=fake_index, retrieve=lambda *_, **_kw: pytest.fail("search must not run"),
     )
     assert calls == ["index"] * expected_attempts
     assert result["retrieval_status"]["r1_index"] == {
         "outcome": "FAILED", "attempts": expected_attempts,
         "error": error.to_state(), "fallback": None}
     assert result["retrieval_status"]["r1_qualification"] == {
-        "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None}
+        "outcome": "FALLBACK", "attempts": 0, "error": error.to_state(), "fallback": None}
     assert result["r1_qualification_pages"] is None
 
 
@@ -270,7 +271,7 @@ def test_retryable_index_error_then_search_succeeds(analyze_request):
 
     result = search_r1_qualification(
         {"request": analyze_request, "documents": []}, filters=FILTERS,
-        index=fake_index, retrieve=lambda *_: calls.append("search") or [{"text": "자격"}],
+        index=fake_index, retrieve=lambda *_, **_kw: calls.append("search") or [{"text": "자격"}],
     )
     assert calls == ["index", "index", "search"]
     assert result["retrieval_status"]["r1_index"]["attempts"] == 2
@@ -280,7 +281,7 @@ def test_retryable_index_error_then_search_succeeds(analyze_request):
 def test_index_success_search_failure_keeps_distinct_status(analyze_request):
     error = RetrievalError("R1", "config_error", "search unavailable")
 
-    def fail_search(*_):
+    def fail_search(*_, **_kw):
         raise error
 
     result = search_r1_qualification(
@@ -289,3 +290,46 @@ def test_index_success_search_failure_keeps_distinct_status(analyze_request):
     )
     assert result["retrieval_status"]["r1_index"]["outcome"] == "FOUND"
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FALLBACK"
+
+
+def test_rfp_search_is_not_run_after_index_failure(analyze_request, caplog):
+    error = RetrievalError("R1", "config_error", "index unavailable").to_state()
+    previous = {"r1_index": {"outcome": "FAILED", "attempts": 1, "error": error, "fallback": None}}
+    with caplog.at_level("WARNING", logger="rag.workflow.r1_node"):
+        result = search_r1_rfp(
+            {"request": analyze_request, "documents": [], "retrieval_status": previous}, filters=FILTERS,
+            retrieve=lambda *_, **_kw: pytest.fail("search must not run"))
+    assert result["r1_rfp_text"] is None
+    assert result["retrieval_status"] == {**previous, "r1_rfp": {
+        "outcome": "FALLBACK", "attempts": 0, "error": error, "fallback": None}}
+    assert "R1 검색 실패, 기존 방식 사용" in caplog.text
+    assert "색인 실패" in caplog.text and "index unavailable" in caplog.text
+
+
+def test_rfp_docs_put_rfp_first_and_keep_the_rest_in_order(analyze_request):
+    kinds = [AttachmentKind.NOTICE_DOC, AttachmentKind.RFP, AttachmentKind.ETC, AttachmentKind.RFP,
+             AttachmentKind.NOTICE_DOC]
+    docs = [SimpleNamespace(file_id=f"f{n}", kind=kind) for n, kind in enumerate(kinds, 1)]
+    before, seen = list(docs), []
+    search_r1_rfp({"request": analyze_request, "documents": docs}, filters=FILTERS,
+                  retrieve=lambda *_, docs: seen.extend(d.file_id for d in docs) or "RFP 조항")
+    assert seen == ["f2", "f4", "f1", "f3", "f5"]
+    assert docs == before
+
+
+def test_only_fallback_is_logged(analyze_request, caplog):
+    def fail(*_, **_kw):
+        raise RetrievalError("R1", "config_error", "search unavailable")
+
+    state = {"request": analyze_request, "documents": []}
+    with caplog.at_level("WARNING", logger="rag.workflow.r1_node"):
+        search_r1_qualification(state, filters=FILTERS, index=lambda *_: {}, retrieve=lambda *_, **_kw: [])
+        search_r1_rfp(state, filters=FILTERS, retrieve=lambda *_, **_kw: "")
+        assert caplog.records == []  # 정상 0건은 대체가 아니다
+        search_r1_qualification(state, filters=FILTERS, index=lambda *_: {}, retrieve=fail)
+        search_r1_rfp(state, filters=FILTERS, retrieve=fail)
+    messages = [r.getMessage() for r in caplog.records]
+    notice = analyze_request.notice
+    assert len(messages) == 2
+    assert all(f"[{notice.bid_no}/{notice.bid_ord}] R1 검색 실패, 기존 방식 사용" in m
+               and "search unavailable" in m and "색인 실패" not in m for m in messages)

@@ -38,7 +38,7 @@ def test_r1_success_feeds_r3_query_and_preserves_both_results():
         seen.append((query, filters, kwargs))
         return HITS
 
-    result = handoff(lambda *_args: PAGES, r3_fake)
+    result = handoff(lambda *_args, **_kw: PAGES, r3_fake)
     assert seen == [("공동수급 조건",
                      {"mode": "EVALUATION", "target_posted_at": 20261129,
                       "target_business_group_id": "BG-1"},
@@ -53,7 +53,7 @@ def test_r1_empty_skips_r3():
     def forbidden(*_args, **_kwargs):
         raise AssertionError("R3 search must not run")
 
-    result = handoff(lambda *_args: [], forbidden)
+    result = handoff(lambda *_args, **_kw: [], forbidden)
     assert result["r1_qualification_pages"] == result["r3_hits"] == []
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "EMPTY"
     assert result["retrieval_status"]["r3"] == {
@@ -63,7 +63,7 @@ def test_r1_empty_skips_r3():
 def test_r1_failure_selects_fallback_and_skips_r3():
     error = RetrievalError("R1", "config_error", "index unavailable")
 
-    def r1_fake(*_args):
+    def r1_fake(*_args, **_kw):
         raise error
 
     def forbidden(*_args, **_kwargs):
@@ -78,7 +78,7 @@ def test_r1_failure_selects_fallback_and_skips_r3():
 
 
 def test_r3_empty_keeps_r1_pages_and_status():
-    result = handoff(lambda *_args: PAGES, lambda *_args, **_kwargs: [])
+    result = handoff(lambda *_args, **_kw: PAGES, lambda *_args, **_kwargs: [])
     assert result["r1_qualification_pages"] is PAGES
     assert result["r3_hits"] == []
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FOUND"
@@ -92,7 +92,7 @@ def test_r3_failure_keeps_r1_pages_and_status():
     def r3_fake(*_args, **_kwargs):
         raise error
 
-    result = handoff(lambda *_args: PAGES, r3_fake)
+    result = handoff(lambda *_args, **_kw: PAGES, r3_fake)
     assert result["r1_qualification_pages"] is PAGES
     assert result["r3_hits"] == []
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "FOUND"
@@ -107,7 +107,7 @@ def test_each_retriever_receives_its_filter_contract(mode):
                                  if mode == "EVALUATION" else {})}
     calls = []
 
-    def r1_fake(bid_no, bid_ord, filters):
+    def r1_fake(bid_no, bid_ord, filters, *, docs):
         calls.append(("R1", bid_no, bid_ord, filters))
         return PAGES
 

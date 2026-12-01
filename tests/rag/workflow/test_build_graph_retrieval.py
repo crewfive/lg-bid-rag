@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from contracts.schemas import AttachmentKind
 from rag.common import RetrievalError
 from rag.workflow import build_graph
 from tests.fixtures import load_fixture_request
@@ -14,7 +15,7 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
         overall="ELIGIBLE", supplied=False, prior_status=None):
     calls = []
     request = load_fixture_request("fx_forecast_reissue")
-    docs = [object()]
+    docs = [SimpleNamespace(kind=AttachmentKind.NOTICE_DOC)]
     filters = {"mode": request.mode.value, "target_posted_at": 20261129,
                "target_business_group_id": "BG-1"}
     monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **kw: calls.append(("filters", kw)) or filters)
@@ -30,8 +31,8 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
             raise index_error
         return {}
 
-    def r1(bid_no, bid_ord, passed):
-        calls.append(("r1", bid_no, bid_ord, passed))
+    def r1(bid_no, bid_ord, passed, *, docs):
+        calls.append(("r1", bid_no, bid_ord, passed, docs))
         if isinstance(r1_error, list) and r1_error:
             raise r1_error.pop(0)
         if r1_error and not isinstance(r1_error, list):
@@ -82,7 +83,8 @@ def test_order_and_state(monkeypatch):
     names = [x[0] for x in calls]
     assert names == ["fetch"] * len(request.attachments) + ["filters", "index", "r1", "filters", "r3", "judge", "filters", "rfp", "analyze"]
     assert calls[names.index("index")][1:] == (request.notice.bid_no, request.notice.bid_ord, result["documents"])
-    assert calls[names.index("r1")][1:] == (request.notice.bid_no, request.notice.bid_ord, filters)
+    assert calls[names.index("r1")][1:] == (request.notice.bid_no, request.notice.bid_ord, filters,
+                                             result["documents"])
     assert calls[names.index("r3")][1:] == ("자격", filters, 5, "reference-from-caller.json")
     assert calls[names.index("judge")][1] == result["documents"]
     assert [x[1] for x in calls if x[0] == "filters"] == [
@@ -120,7 +122,7 @@ def test_old_r1_r3_status_is_replaced_and_other_status_preserved(monkeypatch):
 @pytest.mark.parametrize("case,r1_status,r3_status,pages_arg,hits_arg", [
     ("r1_empty", "EMPTY", "NOT_RUN", [], []),
     ("r1_failed", "FALLBACK", "NOT_RUN", None, []),
-    ("index_failed", "NOT_RUN", "NOT_RUN", None, []),
+    ("index_failed", "FALLBACK", "NOT_RUN", None, []),
     ("r3_empty", "FOUND", "EMPTY", [{"text": "자격", "query_ids": ["Q2"]}], []),
     ("r3_failed", "FOUND", "FAILED", [{"text": "자격", "query_ids": ["Q2"]}], []),
 ])
@@ -163,8 +165,8 @@ def test_existing_branch(monkeypatch, overall, step):
     ("found", "FOUND", 1, "RFP 조항", None),
     ("empty", "EMPTY", 1, "", None),
     ("retry", "FOUND", 2, "RFP 조항", None),
-    ("failed", "FAILED", 1, None, "original_documents_text_selected"),
-    ("retry_failed", "FAILED", 2, None, "original_documents_text_selected"),
+    ("failed", "FALLBACK", 1, None, "original_documents_text_selected"),
+    ("retry_failed", "FALLBACK", 2, None, "original_documents_text_selected"),
 ])
 def test_rfp_agent_delivery_and_fallback(monkeypatch, case, outcome, attempts, agent_text, fallback):
     kw = {}
@@ -226,7 +228,7 @@ def test_r1_fallback_selection_and_agent_value(monkeypatch, case, expected_fallb
         assert r1["outcome"] == "FOUND" and r1["attempts"] == 2
     if case == "index_failed":
         assert result["retrieval_status"]["r1_index"]["fallback"] is None
-        assert r1["outcome"] == "NOT_RUN"
+        assert r1["outcome"] == "FALLBACK"
     if case == "search_failed":
         assert r1["outcome"] == "FALLBACK"
 

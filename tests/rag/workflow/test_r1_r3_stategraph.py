@@ -26,7 +26,7 @@ def run_test_graph(*, overall="ELIGIBLE", pages=PAGES, hits=HITS,
                                  if mode == "EVALUATION" else {})}
     calls = []
 
-    def r1_fake(bid_no, bid_ord, filters):
+    def r1_fake(bid_no, bid_ord, filters, *, docs):
         calls.append(("r1", bid_no, bid_ord, filters))
         if r1_error:
             raise r1_error
