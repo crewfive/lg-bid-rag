@@ -1,11 +1,14 @@
 """R3 판정 효과 측정: 정답셋 49건 × 3조건 × N회. 자격 판정 단계만 돌린다(정답이 자격 판정뿐).
 
-조건 (선례 블록만 바꾼다. 문서·R1 근거·모델·프롬프트·가드는 같다)
+조건 (문서·모델·프롬프트·가드는 같다)
+- crew : CrewAI 기준선. CrewAgentRunner + R1 없음(원본 키워드 방식) + 자격확인 시트 사례 (CrewAI 삭제 전에 잰다)
+- nor1 : LangChain runner + R1 없음 + 자격확인 시트 사례
 - base : 현재 시스템. 자격확인 시트 사례 + pick_cases (precedents=None)
 - pool : R3 선례 72건 풀 전체(누출 필터 후) + pick_cases. 풀 순서는 문서 스냅샷 순서(검색 순위 아님)
 - r3   : R3 조건별 검색. R1 자격 근거를 질의 종류(query_ids)별로 묶어 조건마다 질의 → 조건별 상위 5를
          순위대로 번갈아 합치고 중복 제거, 최대 10건 (설계 4-6 build_eligibility_query "현재 조항·조건 → 질의", 4-3 상한 10)
-base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
+crew→nor1 = runner 교체, nor1→base = R1, base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
+crew는 LLM 호출이 LangChain 콜백에 안 잡혀 입력 토큰이 0으로 나온다(미측정).
 
 입력
 - 요청: 나라장터 API(000차수) → prepare_real_notice → build_analyze_request (서버와 같은 경로), mode=EVALUATION
@@ -16,7 +19,7 @@ base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
 실행(.env 값을 셸에 export, OPENAI_API_KEY·G2B_API_KEY 필요):
     python -m tests.agent.agents.measure_r3 refs                 # 측정용 참고 정보(R3·R2) 사본 생성
     python -m tests.agent.agents.measure_r3 prep                 # 요청·문서·R1·R3 준비 (LLM 없음)
-    python -m tests.agent.agents.measure_r3 run 2                # 3조건 × 2회
+    python -m tests.agent.agents.measure_r3 run 2 crew,nor1,base,r3   # 조건 × 2회 (조건 생략 시 CONDITIONS)
     python -m tests.agent.agents.measure_r3 report               # 채점 표
 """
 
@@ -285,6 +288,7 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     from langchain_core.callbacks import get_usage_metadata_callback
 
     from agent.agents.chain_runner import ChainAgentRunner
+    from agent.agents.runner import CrewAgentRunner
     from agent.flow.flow import FlowDeps, judge_eligibility
     from agent.knowledge.loader import get_knowledge
     from agent.sources.bid_results import FixtureBidResultSource
@@ -293,12 +297,13 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     if out.exists():
         return
     item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
-    runner = RecordingRunner(ChainAgentRunner())
+    runner = RecordingRunner(CrewAgentRunner() if cond == "crew" else ChainAgentRunner())
     deps = FlowDeps(runner=runner, doc_source=None, bid_source=FixtureBidResultSource(),  # 자격 판정만 재므로 개찰결과 불필요
                     knowledge=get_knowledge(), progress=lambda *_: None)
-    precedents = {"base": None, "pool": item["pool"], "r3": item["r3"]}[cond]
+    precedents = {"crew": None, "nor1": None, "base": None, "pool": item["pool"], "r3": item["r3"]}[cond]
+    pages = None if cond in ("crew", "nor1") else item["pages"]  # None = R1 없이 원본 키워드 방식
     with get_usage_metadata_callback() as cb:
-        e, _, _ = judge_eligibility(deps, item["request"], item["docs"], [], qualification_pages=item["pages"],
+        e, _, _ = judge_eligibility(deps, item["request"], item["docs"], [], qualification_pages=pages,
                                     precedents=precedents)
     usage = {"input": sum(u.get("input_tokens", 0) for u in cb.usage_metadata.values()),
              "output": sum(u.get("output_tokens", 0) for u in cb.usage_metadata.values())}
@@ -315,9 +320,9 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     print(f"[{cond} {rnd}] {bid}: {e.overall.value} (입력 토큰 {usage['input']})", flush=True)
 
 
-def run(rounds: int, workers: int = 6) -> None:
+def run(rounds: int, conds: tuple[str, ...] = CONDITIONS, workers: int = 6) -> None:
     bids = sorted(p.stem for p in (OUT / "prep").glob("*.pkl"))
-    jobs = [(b, c, r) for r in range(1, rounds + 1) for c in CONDITIONS for b in bids]
+    jobs = [(b, c, r) for r in range(1, rounds + 1) for c in conds for b in bids]
     with ThreadPoolExecutor(workers) as ex:
         for f in [ex.submit(run_one, *j) for j in jobs]:
             try:
@@ -343,7 +348,7 @@ def report() -> None:
                         r["overall"] == expected(r["gold"]), r["usage"]["input"]])
     print("| 조건 | 회차 | 건수 | 정답 일치 | 불가 회수 | 가능→확인 필요 | 불가→가능(놓침) | 공고당 입력 토큰 |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    for cond in CONDITIONS:
+    for cond in [c for c in ("crew", "nor1", "base", "pool", "r3") if any(r["condition"] == c for r in rows)]:
         for rnd in sorted({r["round"] for r in rows}):
             rs = [r for r in rows if r["condition"] == cond and r["round"] == rnd]
             if not rs:
@@ -369,7 +374,7 @@ if __name__ == "__main__":
     elif cmd == "redo-r3":
         redo_r3()
     elif cmd == "run":
-        run(int(sys.argv[2]))
+        run(int(sys.argv[2]), tuple(sys.argv[3].split(",")) if len(sys.argv) > 3 else CONDITIONS)
     elif cmd == "diag":  # diag <회차> <공고번호...>: r3 조건만, 초안 포함, runs/diag_r3_<n>/
         with ThreadPoolExecutor(4) as ex:
             list(ex.map(lambda j: run_one(*j, tag="diag_"),
