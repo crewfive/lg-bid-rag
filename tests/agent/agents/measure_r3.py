@@ -14,6 +14,7 @@ base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
 - R3 참고 정보: 측정용 승인 가정 파일(--reference). 예비 측정.
 
 실행(.env 값을 셸에 export, OPENAI_API_KEY·G2B_API_KEY 필요):
+    python -m tests.agent.agents.measure_r3 refs                 # 측정용 참고 정보(R3·R2) 사본 생성
     python -m tests.agent.agents.measure_r3 prep                 # 요청·문서·R1·R3 준비 (LLM 없음)
     python -m tests.agent.agents.measure_r3 run 2                # 3조건 × 2회
     python -m tests.agent.agents.measure_r3 report               # 채점 표
@@ -36,7 +37,11 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "log/r3_eligibility"  # gitignore. 결과 요약은 docs/measurement/r3_eligibility/
 DATA = Path(os.environ.get("RAG_DATA_ROOT", ""))
 DOCS = DATA / "documents/공고문서"
-REFERENCE = DATA / "processed/r3_case_references_measure_20261130.json"
+# 측정용 참고 정보(refs 명령이 만든다). 원본: R3 초안(pending), R2 분야 검수본(approved, known_at 없음)
+R3_TEMPLATE = DATA / "processed/r3_case_references_v2.json"  # prepare_r3_data.py --reference-template
+R2_REVIEWED = DATA / "processed/r2_field_references_v3_reviewed_20261130.json"
+REFERENCE = DATA / "processed/r3_case_references_measure_20261201.json"
+R2_REFERENCE = DATA / "processed/r2_field_references_measure_20261201.json"
 GOLD = ROOT / "정답파일_공유/정답셋30_제안.xlsx"  # 채점에만 쓴다. Agent 입력에 넣지 않는다
 CONDITIONS = ("base", "pool", "r3")
 # R1 근거 전체를 이은 질의 1개(그래프 r3_query_from_r1)는 47건 중 19건이 임베딩 한도(8,192토큰)를 넘었다(8,903~11,258자).
@@ -146,9 +151,35 @@ def r3_hits(query: str, filters: dict, top_k: int):
 
     try:
         return retrieve_for_agent(query, filters, top_k=top_k, pool_size=max(20, top_k), reference_path=str(REFERENCE),
-                                  method="hybrid", vector_weight=1.0, bm25_weight=1.0), None  # 측정 조건 고정(PR #5 기본값 변경과 무관)
+                                  method="hybrid_weighted", vector_weight=1.0, bm25_weight=2.0), None
+    # 측정 조건 고정: 팀 채택값 가중 1:2(PR #5). 3차까지 예비 측정은 hybrid 1:1이었다
     except RetrievalError as e:
         return [], e.to_state()
+
+
+def make_refs() -> None:
+    """측정용 참고 정보 사본을 만든다(원본은 그대로). 팀 정식 승인이 아니라 예비 측정용 가정이다.
+
+    - R3: 초안 72건(pending)을 승인으로 본다(데이터 담당 후보 조건표 72건 검토 완료 기준. 판정·이유·신호 승인은 아님)
+    - R2: 분야 검수 17건(approved)은 그대로, 비어 있는 known_at만 채운다
+    - known_at: 선례 문서의 known_at(= 게시일). 게시 시점에 원문만으로 같은 판단을 할 수 있었다는 가정
+    """
+    from rag.retrieval_config import load_active_documents
+
+    basis = "측정용 가정(팀 정식 승인 아님): known_at = 선례 문서 known_at(공고 게시일)"
+    for src, inp, out in (("R3", R3_TEMPLATE, REFERENCE), ("R2", R2_REVIEWED, R2_REFERENCE)):
+        active, digest = load_active_documents(src)
+        docs = {d["id"]: d["metadata"] for d in active}
+        data = json.loads(inp.read_text(encoding="utf-8"))
+        if data["documents_sha256"] != digest:  # 해시를 고쳐 통과시키지 않는다. 담당자가 새 문서 판으로 다시 만든다
+            print(f"{src}: 원본 참고 정보가 다른 문서 판에 묶여 있어 건너뜀 ({inp.name})")
+            continue
+        for r in data["records"]:
+            if r["review_status"] != "approved":
+                r.update(review_status="approved", review_note=basis)
+            r.update(known_at=docs[r["id"]]["known_at"], known_at_basis=basis)
+        out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"{src}: {len(data['records'])}건 → {out}")
 
 
 def snapshot_order() -> dict[str, int]:
@@ -333,6 +364,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "prep":
         prep()
+    elif cmd == "refs":
+        make_refs()
     elif cmd == "redo-r3":
         redo_r3()
     elif cmd == "run":
