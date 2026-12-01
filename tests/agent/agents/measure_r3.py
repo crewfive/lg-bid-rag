@@ -50,7 +50,7 @@ CONDITIONS = ("base", "pool", "r3")
 # R1 근거 전체를 이은 질의 1개(그래프 r3_query_from_r1)는 47건 중 19건이 임베딩 한도(8,192토큰)를 넘었다(8,903~11,258자).
 # 자르면 뒤쪽 조항이 빠져(44건 잘림) 설계와 달라지므로 조건별 질의로 한다. 조건별 질의는 최대 약 4,000자.
 R3_CONDITION_QUERIES = ("Q2", "Q3", "Q4", "Q5", "Q6")  # 대기업·중소기업·업종·공동수급·지역 (Q1 참가자격 조항 전체는 조건이 아님)
-R3_PER_QUERY, R3_TOTAL = 5, 10
+R3_PER_QUERY, R3_TOTAL = 5, 5  # 12-01 5차부터 5건(그래프 R3 노드 top_k 5와 같게). 4차까지 10건
 log = logging.getLogger("measure_r3")
 
 
