@@ -29,6 +29,18 @@ def _pages_by_condition(state: WorkflowState) -> dict[str, list[str]]:
     return {q: parts for q, parts in grouped.items() if parts}
 
 
+def _not_run_reason(state: WorkflowState) -> str:
+    retrieval = state.get("retrieval_status", {})
+    if retrieval.get("r1_index", {}).get("outcome") == "FAILED":
+        return "r1_index_failed"
+    r1_outcome = retrieval.get("r1_qualification", {}).get("outcome")
+    if r1_outcome == "FALLBACK":
+        return "r1_qualification_failed"
+    if r1_outcome == "EMPTY":
+        return "r1_qualification_empty"
+    return "no_usable_r3_query"
+
+
 def _merge_condition_hits(ranked: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
     """Fuse chunk ranks; retain the first hit's original payload for each ID."""
     by_id = {hit["id"]: hit for hits in reversed(ranked) for hit in reversed(hits)}
@@ -63,7 +75,8 @@ def search_r3(
 
     queries = r3_queries_from_r1(state)
     if not queries:
-        return update([], {"outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None})
+        return update([], {"outcome": "NOT_RUN", "attempts": 0, "error": None,
+                           "fallback": None, "reason": _not_run_reason(state)})
 
     try:
         validate_filters(filters, source="R3")

@@ -54,7 +54,25 @@ def test_no_valid_r1_text_skips_search(pages):
     result = run(current, forbidden)
     assert result["r3_hits"] == []
     assert result["retrieval_status"]["r3"] == {
-        "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None}
+        "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None,
+        "reason": "no_usable_r3_query"}
+
+
+@pytest.mark.parametrize("r1_status,reason", [
+    ({"r1_index": {"outcome": "FAILED"}, "r1_qualification": {"outcome": "FALLBACK"}},
+     "r1_index_failed"),
+    ({"r1_qualification": {"outcome": "FALLBACK"}}, "r1_qualification_failed"),
+    ({"r1_qualification": {"outcome": "EMPTY"}}, "r1_qualification_empty"),
+    ({"r1_qualification": {"outcome": "FOUND"}}, "no_usable_r3_query"),
+])
+def test_not_run_reason_uses_existing_r1_status(r1_status, reason):
+    result = run({"r1_qualification_pages": [], "retrieval_status": r1_status},
+                 lambda *_a, **_kw: pytest.fail("R3 must not search"))
+    assert result["r3_hits"] == []
+    assert result["r3_condition_status"] == result["r3_query_status"] == {}
+    assert result["retrieval_status"]["r3"] == {
+        "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None,
+        "reason": reason}
 
 
 def test_retryable_error_then_success():
@@ -75,7 +93,7 @@ def test_retryable_error_then_success():
 
 def test_two_retryable_errors_record_last_error():
     calls = []
-    error = RetrievalError("R3", "rate_limit", "still unavailable")
+    error = RetrievalError("R3", "rate_limit", "still unavailable", TimeoutError("upstream"))
 
     def fake(*_args, **_kwargs):
         calls.append(1)
@@ -86,6 +104,8 @@ def test_two_retryable_errors_record_last_error():
     assert result["r3_hits"] == []
     assert result["retrieval_status"]["r3"] == {
         "outcome": "FAILED", "attempts": 2, "error": error.to_state(), "fallback": None}
+    assert result["retrieval_status"]["r3"]["error"]["cause"] == "TimeoutError: upstream"
+    assert len(result["r3_query_status"]["Q2"][0]["errors"]) == 2
 
 
 def test_nonretryable_error_is_not_retried():
@@ -230,4 +250,5 @@ def test_prior_condition_status_is_replaced_even_when_no_query():
                   "r3_condition_status": prior}, lambda *_a, **_kw: pytest.fail("must not search"))
     assert result["r3_condition_status"] == {}
     assert result["retrieval_status"]["r3"]["outcome"] == "NOT_RUN"
+    assert result["retrieval_status"]["r3"]["reason"] == "no_usable_r3_query"
     assert prior["Q2"]["outcome"] == "FAILED"

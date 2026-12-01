@@ -175,14 +175,14 @@ def test_old_retrieval_status_is_replaced_when_steps_rerun(monkeypatch):
     assert old["r1_qualification"]["outcome"] == "FAILED"
 
 
-@pytest.mark.parametrize("case,r1_status,r3_status,pages_arg,hits_arg", [
-    ("r1_empty", "EMPTY", "NOT_RUN", [], []),
-    ("r1_failed", "FALLBACK", "NOT_RUN", None, []),
-    ("index_failed", "FALLBACK", "NOT_RUN", None, []),
-    ("r3_empty", "FOUND", "EMPTY", [{"text": "자격", "query_ids": ["Q2"]}], []),
-    ("r3_failed", "FOUND", "FAILED", [{"text": "자격", "query_ids": ["Q2"]}], []),
+@pytest.mark.parametrize("case,r1_status,r3_status,pages_arg,hits_arg,reason", [
+    ("r1_empty", "EMPTY", "NOT_RUN", [], [], "r1_qualification_empty"),
+    ("r1_failed", "FALLBACK", "NOT_RUN", None, [], "r1_qualification_failed"),
+    ("index_failed", "FALLBACK", "NOT_RUN", None, [], "r1_index_failed"),
+    ("r3_empty", "FOUND", "EMPTY", [{"text": "자격", "query_ids": ["Q2"]}], [], None),
+    ("r3_failed", "FOUND", "FAILED", [{"text": "자격", "query_ids": ["Q2"]}], [], None),
 ])
-def test_agent_delivery(monkeypatch, case, r1_status, r3_status, pages_arg, hits_arg):
+def test_agent_delivery(monkeypatch, case, r1_status, r3_status, pages_arg, hits_arg, reason):
     kw = {}
     if case == "r1_empty":
         kw["pages"] = []
@@ -197,6 +197,10 @@ def test_agent_delivery(monkeypatch, case, r1_status, r3_status, pages_arg, hits
     result, calls, _, _, _ = run(monkeypatch, **kw)
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == r1_status
     assert result["retrieval_status"]["r3"]["outcome"] == r3_status
+    if reason is not None:
+        assert result["retrieval_status"]["r3"]["reason"] == reason
+    else:
+        assert "reason" not in result["retrieval_status"]["r3"]
     judge = next(x for x in calls if x[0] == "judge")
     assert judge[2:] == (pages_arg, hits_arg)
     if case in {"r1_empty", "r1_failed", "index_failed"}:

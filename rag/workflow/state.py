@@ -14,6 +14,7 @@ class RetrievalStepStatus(TypedDict):
     attempts: int
     error: dict[str, Any] | None
     fallback: str | None
+    reason: NotRequired[str]  # 미실행 사유 등 필요한 단계에만 기록
 
 
 class RetrievalStatus(TypedDict):

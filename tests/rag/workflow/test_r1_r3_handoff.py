@@ -57,7 +57,8 @@ def test_r1_empty_skips_r3():
     assert result["r1_qualification_pages"] == result["r3_hits"] == []
     assert result["retrieval_status"]["r1_qualification"]["outcome"] == "EMPTY"
     assert result["retrieval_status"]["r3"] == {
-        "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None}
+        "outcome": "NOT_RUN", "attempts": 0, "error": None, "fallback": None,
+        "reason": "r1_qualification_empty"}
 
 
 def test_r1_failure_selects_fallback_and_skips_r3():
@@ -75,6 +76,7 @@ def test_r1_failure_selects_fallback_and_skips_r3():
     assert result["retrieval_status"]["r1_qualification"] == {
         "outcome": "FALLBACK", "attempts": 1, "error": error.to_state(), "fallback": None}
     assert result["retrieval_status"]["r3"]["outcome"] == "NOT_RUN"
+    assert result["retrieval_status"]["r3"]["reason"] == "r1_qualification_failed"
 
 
 def test_r3_empty_keeps_r1_pages_and_status():
