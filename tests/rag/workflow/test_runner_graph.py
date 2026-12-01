@@ -9,8 +9,8 @@ from tests.fakes import fake_for
 from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent
 
 CASES = [
-    (DONE_FID, DONE_SCREEN, "rfp_analysis"),
-    ("fx_patent_research", None, "rfp_analysis"),
+    (DONE_FID, DONE_SCREEN, "fitness"),
+    ("fx_patent_research", None, "fitness"),
     ("fx_edufine_pmo", None, "early_exit"),
     ("fx_kimst_maint", None, "waiting_human"),
 ]
@@ -22,6 +22,8 @@ async def test_graph_matches_flow(fid, screen, step, monkeypatch):
     monkeypatch.setattr("rag.workflow.graph.search_r1_qualification", lambda *_args, **_kw: {})
     monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_args, **_kw: {})
     monkeypatch.setattr("rag.workflow.graph.search_r1_rfp", lambda *_args, **_kw: {})
+    monkeypatch.setattr("rag.workflow.graph.search_r2_candidates", lambda *_args, **_kw: {
+        "r2_candidates": [], "retrieval_status": {"r2_candidates": {"outcome": "EMPTY"}}})
     req = load_request(fid, screen)
     flow_res = await make_agent(fake_for(fid)).analyze(req)
 
@@ -33,5 +35,5 @@ async def test_graph_matches_flow(fid, screen, step, monkeypatch):
     assert out["workflow_step"] == step
     # 상태는 dict라 응답 제외 필드(screen_value·signal_code)가 빠진다. 응답 계약과 같은 덤프로 비교
     assert Eligibility.model_validate(out["eligibility"]).model_dump() == flow_res.eligibility.model_dump()
-    if step == "rfp_analysis":
+    if step == "fitness":
         assert out["rfp_summary"] == flow_res.rfp_summary

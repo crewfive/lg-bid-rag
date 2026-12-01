@@ -65,6 +65,10 @@ def run(tmp_path, monkeypatch, caplog):
         monkeypatch.setattr(r1_index, "make_embedding_client", lambda: embedding_client(index_fail))
         monkeypatch.setattr(r1_search, "make_embedding_client", lambda: embedding_client(search_fail))
         monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_args, **_kw: {})  # R3는 이 테스트의 대상이 아니다
+        monkeypatch.setattr("rag.workflow.graph.search_r2_candidates", lambda state, **_kw: {
+            "r2_candidates": [], "retrieval_status": {
+                **state.get("retrieval_status", {}), "r2_candidates": {
+                    "outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}})
         request = load_request(DONE_FID, DONE_SCREEN)
         agent = make_agent(fake_for(DONE_FID))
         docs = [agent.doc_source.fetch(a) for a in request.attachments]
@@ -78,7 +82,7 @@ def run(tmp_path, monkeypatch, caplog):
         with caplog.at_level(logging.WARNING, logger="rag.workflow.r1_node"):
             out = build_graph(deps, reference_path="unused-in-mock.json").invoke(
                 {"request": request, "documents": docs})
-        assert out["workflow_step"] == "rfp_analysis"
+        assert out["workflow_step"] == "fitness"
         warnings = [r.getMessage() for r in caplog.records if WARNING in r.getMessage()]
         return SimpleNamespace(out=out, status=out["retrieval_status"], docs=docs, warnings=warnings,
                                judge=agent.runner.last_kwargs["judge_eligibility"],

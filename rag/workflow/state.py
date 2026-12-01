@@ -3,7 +3,8 @@
 from typing import Any, Literal, NotRequired, TypedDict
 
 from agent.sources.documents import ParsedDocument
-from contracts.schemas import AnalyzeRequest, Question, RfpSummary
+from agent.flow.flow import Matching
+from contracts.schemas import AgentError, AnalyzeRequest, Fitness, Question, RfpSummary, Stage
 
 
 class RetrievalStepStatus(TypedDict):
@@ -36,14 +37,20 @@ class WorkflowState(TypedDict):
     sw_basis: NotRequired[str]
     rfp_summary: NotRequired[RfpSummary]
     questions: NotRequired[list[Question]]
-    status: NotRequired[Literal["RUNNING", "EARLY_EXIT", "WAITING_HUMAN"]]
-    workflow_step: NotRequired[Literal["rfp_analysis", "early_exit", "waiting_human"]]
+    status: NotRequired[Literal["RUNNING", "DONE", "EARLY_EXIT", "WAITING_HUMAN", "FAILED"]]
+    stage: NotRequired[Stage]
+    error: NotRequired[AgentError | None]
+    bid_result_queried: NotRequired[bool]
+    workflow_step: NotRequired[Literal["rfp_analysis", "r2_matching", "fitness", "early_exit", "waiting_human"]]
     reason_summary: NotRequired[str]
     r1_qualification_pages: NotRequired[list[dict[str, Any]] | None]
     r1_rfp_text: NotRequired[str | None]
     r3_hits: NotRequired[list[dict[str, Any]]]
     r3_condition_status: NotRequired[dict[str, RetrievalStepStatus]]
     r3_query_status: NotRequired[dict[str, list[dict[str, Any]]]]
+    r2_query: NotRequired[str]
     r2_candidates: NotRequired[list[dict[str, Any]]]
+    r2_matching: NotRequired[Matching]
     r2_suitability_references: NotRequired[list[dict[str, Any]]]
+    fitness: NotRequired[Fitness]
     retrieval_status: NotRequired[RetrievalStatus]
