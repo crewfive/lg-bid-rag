@@ -166,4 +166,8 @@ def index_notice(bid_no: str, bid_ord: str, docs) -> dict:
         if reason:
             result["reindexed"].append(fid)
         log.info("R1 색인 %s/%s %s: 청크 %d개", bid_no, bid_ord, fid, len(chunks))
+    # 결과 숫자는 그래프 State(r1_index)에 칸을 늘리지 않고 로그로만 남긴다 (3-12)
+    log.info("R1 색인 결과 %s/%s: 색인 %d개(청크 %d개, 그중 다시 색인 %d개), 건너뜀 %d개, 색인 안 함 %d개", bid_no, bid_ord,
+             len(result["indexed"]), sum(result["indexed"].values()), len(result["reindexed"]),
+             len(result["skipped"]), len(result["not_indexed"]))
     return result

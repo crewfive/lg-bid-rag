@@ -357,3 +357,23 @@ def test_chunks_with_text_only_hash_and_no_total_behave_as_before(store):
     assert len(store.calls) == calls
     assert r1_index.index_notice("D6", "000", [doc("f1", text=NEW)])["reindexed"] == ["f1"]
     assert rows_of("D6")[1] == [NEW]
+
+
+def test_result_counts_are_logged_once_per_call(store, caplog):
+    """색인 결과 숫자는 State(r1_index)에 칸을 늘리지 않고 로그로만 남긴다."""
+    def summary():
+        out = [r.getMessage() for r in caplog.records if r.levelname == "INFO" and "R1 색인 결과" in r.getMessage()]
+        caplog.clear()
+        return out
+    r1_index.index_notice("D7", "000", [doc("f1", text=THREE), doc("f2", text=OLD)])
+    with caplog.at_level("INFO", logger=r1_index.__name__):
+        caplog.clear()
+        docs = [doc("f1", text=THREE), doc("f2", text=NEW), doc("f3", text=THREE), doc("f4", ok=False)]
+        r1_index.index_notice("D7", "000", docs)
+        assert summary() == ["R1 색인 결과 D7/000: 색인 2개(청크 4개, 그중 다시 색인 1개), 건너뜀 1개, 색인 안 함 1개"]
+        r1_index.index_notice("D7", "000", docs[:3])  # 모두 건너뛰어도 남긴다
+        assert summary() == ["R1 색인 결과 D7/000: 색인 0개(청크 0개, 그중 다시 색인 0개), 건너뜀 3개, 색인 안 함 0개"]
+        store.fail = _api_error("InternalServerError", 500)
+        with pytest.raises(RetrievalError):  # 실패는 예외(r1_index의 error)로 알린다
+            r1_index.index_notice("D7", "001", [doc("f1", text=THREE)])
+        assert summary() == []

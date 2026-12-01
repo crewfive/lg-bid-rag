@@ -383,7 +383,7 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 
 ```
 retrieval_status = {
-  "r1_index":         {"outcome", "attempts", "error", "fallback"},   # 색인 결과·오류 (2026-12-01)
+  "r1_index":         {"outcome", "attempts", "error", "fallback"},   # 색인 성공·실패와 오류 (2026-12-01)
   "r1_qualification": {"outcome", "attempts", "error", "fallback"},   # RetrievalStepStatus
   "r1_rfp":           {"outcome", "attempts", "error", "fallback"},
 }
@@ -398,7 +398,8 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 | `error` | 마지막 실패의 `RetrievalError.to_state()` 결과(없으면 `None`) |
 | `fallback` | 원본 방식으로 대체했으면 대체 방식(문자열), 아니면 `None` |
 
-- `r1_index`(2026-12-01): `index_notice`의 결과입니다. 성공하면 `outcome="FOUND"`, 최종 실패하면 `"FAILED"`이고 `error`에 색인 오류를 넣습니다. `attempts`는 `index_notice` 호출 횟수, `fallback`은 항상 `None`입니다. 대체 사실은 `r1_qualification`·`r1_rfp`에 남깁니다.
+- `r1_index`(2026-12-01): `index_notice`의 성공·실패와 오류만 남깁니다. 성공하면 `outcome="FOUND"`, 최종 실패하면 `"FAILED"`이고 `error`에 색인 오류를 넣습니다. `attempts`는 `index_notice` 호출 횟수, `fallback`은 항상 `None`입니다. 대체 사실은 `r1_qualification`·`r1_rfp`에 남깁니다.
+  - 색인 결과 숫자는 State에 칸을 늘리지 않고 로그로만 남깁니다. `index_notice`가 성공하면 INFO 한 줄을 남깁니다: "R1 색인 결과 {공고}/{차수}: 색인 N개(청크 N개, 그중 다시 색인 N개), 건너뜀 N개, 색인 안 함 N개". 개수는 파일 수입니다(청크 제외). 노드가 따로 남기지 않아도 됩니다.
 - 실패하면 `r1_qualification_pages`·`r1_rfp_text`를 비워 두고(None) Agent 인자를 넘기지 않는다. `[]`와 `""`는 정상 0건일 때만.
 - 판정에 넘긴 근거(`file_id`, `page`, `section_path`, `query_ids`)는 따로 두지 않고 `r1_qualification_pages`의 각 항목에 들어 있습니다.
 
