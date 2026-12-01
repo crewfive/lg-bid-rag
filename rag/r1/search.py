@@ -11,6 +11,7 @@
 - R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. filters는 validate_filters로 입력만 검증한다
   (예외: 평가 모드에서도 target_business_group_id는 요구하지 않는다. _validate_filters 참고).
 - 0건은 []·"", 실패는 RetrievalError(source="R1"). 함수 안에서 재시도하지 않는다.
+- 비었거나 공백뿐인 질의는 임베딩하지 않고 0건으로 본다(OpenAI는 빈 입력에 400을 낸다).
 - BM25는 검색할 때 필터를 통과한 청크의 metadata `index_text`로 만든다.
 """
 
@@ -147,8 +148,12 @@ class _Scope:
 def _ranks(scope: _Scope, queries: list[dict], embed_client) -> dict[str, list[str]]:
     if not scope.ids:
         return {q["id"]: [] for q in queries}
-    embs = _embed(embed_client, [q["text"] for q in queries])
-    return {q["id"]: scope.hybrid(q["keywords"], e) for q, e in zip(queries, embs)}
+    out = {q["id"]: [] for q in queries}
+    todo = [q for q in queries if q["text"].strip()]
+    if todo:
+        for q, e in zip(todo, _embed(embed_client, [q["text"] for q in todo])):
+            out[q["id"]] = scope.hybrid(q["keywords"], e)
+    return out
 
 
 # ---------------------------------------------------------------- 자격 판정 근거
@@ -261,7 +266,7 @@ def search_documents(query: str, bid_no: str, bid_ord: str, filters: dict, top_k
     _validate_filters(filters)
     col = _collection()
     scope = _Scope(col, _where(bid_no, bid_ord, [kind] if kind else None))
-    if not scope.ids:
+    if not scope.ids or not query.strip():
         return []
     ranked = scope.hybrid(query, _embed(embed_client, [query])[0])[:top_k]
     return [{"file_id": scope.meta[c]["file_id"], "file_name": scope.meta[c].get("file_name", ""),

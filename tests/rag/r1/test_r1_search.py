@@ -192,3 +192,31 @@ def test_invalid_filters_is_invalid_filter(emb):
     with pytest.raises(RetrievalError) as ei:
         S.qualification_evidence("B1", "000", {"mode": "OPERATION"}, embed_client=emb)
     assert ei.value.reason == "invalid_filter"
+
+
+# ---------------------------------------------------------------- 빈 문자열은 임베딩하지 않음
+
+class RejectsBlank(FakeEmb):
+    def create(self, model, input):
+        if not input or any(not t.strip() for t in input):
+            raise _api_error("BadRequestError", 400)
+        return super().create(model, input)
+
+
+@pytest.mark.parametrize("query", ["", " \n\t　"])
+def test_blank_document_search_query_returns_empty_without_embedding(emb, query):
+    r1_index.index_notice("B20", "000", [doc("f1", QUAL)])
+    e = RejectsBlank()
+    assert S.search_documents(query, "B20", "000", F, embed_client=e) == [] and e.calls == 0
+
+
+def test_blank_queries_are_skipped_and_others_keep_their_own_results(emb, monkeypatch):
+    r1_index.index_notice("B21", "000", [doc("f1", QUAL)])
+    scope = S._Scope(S._collection(), S._where("B21", "000", None))
+    q = {"id": "Q", "text": "대기업 참여 제한", "keywords": "대기업"}
+    blank = {"id": "B", "text": "  ", "keywords": "대기업"}
+    e = RejectsBlank()
+    alone = S._ranks(scope, [q], e)["Q"]
+    assert alone and S._ranks(scope, [blank, q], e) == {"B": [], "Q": alone}
+    calls = e.calls
+    assert S._ranks(scope, [blank], e) == {"B": []} and e.calls == calls  # 모두 비면 부르지 않음

@@ -1,5 +1,6 @@
 """R1 index_notice 테스트. OpenAI는 부르지 않는다(가짜 임베딩 클라이언트). Chroma는 tmp_path(ASCII)에 만든다."""
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import openai
@@ -116,3 +117,51 @@ def test_missing_api_key_is_config_error(tmp_path, monkeypatch):
     with pytest.raises(RetrievalError) as ei:
         r1_index.index_notice("R26BK00000007", "000", [doc("f1")])
     assert ei.value.reason == "config_error"
+
+
+# ---------------------------------------------------------------- 빈 문자열은 임베딩하지 않음
+
+class RejectsBlank(FakeEmbeddings):
+    """실제 API처럼 빈 입력(빈 목록 포함)이면 400을 낸다."""
+
+    def create(self, model, input):
+        if not input or any(not t.strip() for t in input):
+            raise _api_error("BadRequestError", 400)
+        return super().create(model, input)
+
+
+def _with_blank_chunks(monkeypatch, blanks):
+    """chunk_document 결과에서 blanks 번호(1부터)의 index_text를 공백류로 바꾼다."""
+    real = r1_index.chunk_document
+
+    def fake(d, **kw):
+        chunks = real(d, **kw)
+        return [replace(c, index_text=blanks[n]) if n in blanks else c for n, c in enumerate(chunks, 1)]
+    monkeypatch.setattr(r1_index, "chunk_document", fake)
+
+
+THREE = "\n".join(f"{i}. 조항 {i}\n" + "입찰참가자격 내용을 적는다. " * 30 for i in range(1, 4))
+
+
+def test_blank_chunks_are_skipped_and_the_rest_is_indexed(store, monkeypatch, caplog):
+    emb = RejectsBlank()
+    monkeypatch.setattr(r1_index, "make_embedding_client", lambda: SimpleNamespace(embeddings=emb))
+    _with_blank_chunks(monkeypatch, {1: "", 3: " \n\t　"})
+    with caplog.at_level("WARNING", logger=r1_index.__name__):
+        res = r1_index.index_notice("R26BK00000008", "000", [doc("f1", text=THREE)])
+    assert res == {"indexed": {"f1": 1}, "skipped": [], "not_indexed": {}}
+    got = collection().get(where={"bid_no": "R26BK00000008"}, include=["metadatas", "documents"])
+    assert got["ids"] == ["R26BK00000008:000:f1:2"]  # 남은 청크의 번호는 그대로
+    assert "조항 2" in got["metadatas"][0]["index_text"] and "조항 2" in got["documents"][0]  # 글·metadata가 밀리지 않음
+    assert [len(texts) for _, texts in emb.calls] == [1]
+    warned = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warned) == 2 and all("R26BK00000008" in m and "f1" in m for m in warned)
+    assert "R26BK00000008:000:f1:1" in warned[0] and "R26BK00000008:000:f1:3" in warned[1]
+
+
+def test_document_with_only_blank_chunks_does_not_call_embedding(store, monkeypatch):
+    emb = RejectsBlank()
+    monkeypatch.setattr(r1_index, "make_embedding_client", lambda: SimpleNamespace(embeddings=emb))
+    _with_blank_chunks(monkeypatch, {1: " ", 2: "", 3: "\n"})
+    res = r1_index.index_notice("R26BK00000009", "000", [doc("f1", text=THREE)])
+    assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "청크 없음"}} and emb.calls == []

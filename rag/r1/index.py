@@ -5,6 +5,7 @@
 - 임베딩은 index_text(조항 제목 접두어 포함), 저장 문서(documents)는 원문 text.
 - BM25는 검색할 때 필터를 통과한 청크로 만든다. 색인에서는 metadata `index_text`만 저장한다.
 - R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. 범위는 bid_no·bid_ord·kind로 건다.
+- index_text가 비었거나 공백뿐인 청크는 임베딩하지 않고 그 청크만 뺀다(WARNING). OpenAI는 빈 입력에 400을 낸다.
 - 이 함수 안에서는 재시도하지 않는다. 실패는 RetrievalError(source="R1")로 올린다.
 """
 
@@ -71,7 +72,7 @@ def index_notice(bid_no: str, bid_ord: str, docs) -> dict:
     """공고 한 차수의 문서(ParsedDocument 목록)를 색인한다.
 
     반환: {"indexed": {file_id: 청크 수}, "skipped": [이미 있던 file_id], "not_indexed": {file_id: 이유}}
-    - 읽기 실패(FAILED) 문서와 청크가 0개인 문서는 not_indexed.
+    - 읽기 실패(FAILED) 문서와 청크가 0개인 문서(빈 청크를 빼고 남은 것이 없는 문서 포함)는 not_indexed.
     - 실패하면 RetrievalError(source="R1"). 그 전에 끝난 file_id는 색인된 채로 남는다(파일 단위로 한 번에 넣는다).
     """
     col = _open_collection()
@@ -85,7 +86,12 @@ def index_notice(bid_no: str, bid_ord: str, docs) -> dict:
         if _already_indexed(col, bid_no, bid_ord, fid):
             result["skipped"].append(fid)
             continue
-        chunks = chunk_document(doc, bid_no=bid_no, bid_ord=bid_ord)
+        chunks = []
+        for c in chunk_document(doc, bid_no=bid_no, bid_ord=bid_ord):
+            if c.index_text.strip():
+                chunks.append(c)
+            else:  # 청크 번호는 c.id의 마지막 칸. 남은 청크의 번호는 바꾸지 않는다
+                log.warning("R1 색인 %s/%s %s: 빈 청크 건너뜀 (청크 %s, %s)", bid_no, bid_ord, fid, c.id.rsplit(":", 1)[-1], c.id)
         if not chunks:
             result["not_indexed"][fid] = "청크 없음"
             continue
