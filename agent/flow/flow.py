@@ -421,7 +421,7 @@ def review_fitness(
     suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
     d, nid = deps, request.notice_id
     req, results = request, matching.results
-    # 개찰결과의 org는 수요기관이다. 공고기관(org)은 대행 공고면 '조달청'이라 같은 기관 비교에 못 쓴다
+    # 대행 공고는 공고기관이 '조달청'이라 수요기관으로 비교한다
     history, competition = aggregate_cases(matching.draft, results, org=req.notice.demand_org or req.notice.org)
     _nlog(nid, "과거 이력: 표본 %d건, 동일 기관=%s, 유사 사업=%s / 경쟁: 표본 %d건, 평균 응찰 %s곳, 직전 낙찰자=%s",
           history.sample_size, history.same_org.model_dump() if history.same_org else None,

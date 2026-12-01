@@ -50,7 +50,7 @@ def aggregate_cases(matches: MatchDraft, results: list[BidResult], *, org: str) 
 
     history = History(
         sample_size=len(similar),
-        same_org=CountPair(  # 사업 단위(재공고 묶음)로 센다
+        same_org=CountPair(
             bid_count=sum(any(map(_participated, g)) for g in org_projects),
             win_count=sum(any(r.winner == US for r in g) for g in org_projects),
             notice_count=len(org_projects),

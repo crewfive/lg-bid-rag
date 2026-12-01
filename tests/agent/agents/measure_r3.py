@@ -42,7 +42,7 @@ DATA = Path(os.environ.get("RAG_DATA_ROOT", ""))
 DOCS = DATA / "documents/공고문서"
 # 측정용 참고 정보(refs 명령이 만든다). 원본: R3 초안(pending), R2 분야 검수본(approved, known_at 없음)
 R3_TEMPLATE = DATA / "processed/r3_case_references_v2.json"  # prepare_r3_data.py --reference-template
-R2_REVIEWED = DATA / "processed/r2_field_references_v4_106_rebound_20261201.json"  # R2·R3 담당 12-01, 106건 판 재발급
+R2_REVIEWED = DATA / "processed/r2_field_references_v4_106_rebound_20261201.json"
 REFERENCE = DATA / "processed/r3_case_references_measure_20261201.json"
 R2_REFERENCE = DATA / "processed/r2_field_references_measure_20261201.json"
 GOLD = ROOT / "정답파일_공유/정답셋30_제안.xlsx"  # 채점에만 쓴다. Agent 입력에 넣지 않는다
@@ -50,7 +50,7 @@ CONDITIONS = ("base", "pool", "r3")
 # R1 근거 전체를 이은 질의 1개(그래프 r3_query_from_r1)는 47건 중 19건이 임베딩 한도(8,192토큰)를 넘었다(8,903~11,258자).
 # 자르면 뒤쪽 조항이 빠져(44건 잘림) 설계와 달라지므로 조건별 질의로 한다. 조건별 질의는 최대 약 4,000자.
 R3_CONDITION_QUERIES = ("Q2", "Q3", "Q4", "Q5", "Q6")  # 대기업·중소기업·업종·공동수급·지역 (Q1 참가자격 조항 전체는 조건이 아님)
-R3_PER_QUERY, R3_TOTAL = 5, 5  # 12-01 5차부터 5건(그래프 R3 노드 top_k 5와 같게). 4차까지 10건
+R3_PER_QUERY, R3_TOTAL = 5, 5  # 그래프 R3 노드 top_k와 같게
 log = logging.getLogger("measure_r3")
 
 
@@ -155,7 +155,7 @@ def r3_hits(query: str, filters: dict, top_k: int):
     try:
         return retrieve_for_agent(query, filters, top_k=top_k, pool_size=max(20, top_k), reference_path=str(REFERENCE),
                                   method="hybrid_weighted", vector_weight=1.0, bm25_weight=2.0), None
-    # 측정 조건 고정: 팀 채택값 가중 1:2(PR #5). 3차까지 예비 측정은 hybrid 1:1이었다
+    # 측정 조건 고정: 팀 채택값 가중 1:2(PR #5)
     except RetrievalError as e:
         return [], e.to_state()
 

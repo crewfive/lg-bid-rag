@@ -53,7 +53,7 @@ def _us(name: str | None) -> str | None:
 
 
 def load_bid_results(xlsx: Path, bidder_csvs: list[Path] = ()) -> list[BidResult]:
-    """데이터 담당 개찰결과 표(R2 후보 106건, 나라장터 낙찰정보 API, 12-01) → BidResult.
+    """개찰결과 표(나라장터 낙찰정보 API) → BidResult.
 
     표에는 낙찰자만 있고 응찰 업체 명단이 없다(API 한계) → 응찰기록 CSV(11-23)에서 같은 공고번호의 명단을 붙인다.
     표에 수요기관이 없어 CSV 값, 없으면 R2 색인의 agency를 쓴다(명단 없는 건은 대부분 유찰)."""
