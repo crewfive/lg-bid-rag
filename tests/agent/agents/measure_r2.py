@@ -121,6 +121,38 @@ def report() -> None:
                   f"| {sum(r['input_tokens'] for r in rs) // len(rs):,} |")
 
 
+def b_scores() -> None:
+    """점수 B(과거 이력)를 실제 개찰결과로 계산한다(LLM 없음). 매칭은 저장된 r2 실행의 선택을 그대로 쓴다.
+    shortcut: 그 매칭 Agent는 개찰결과 없이('미확인' 행) 골랐다. 결과를 보여 주고 다시 고르게 하려면 run을 새로 돌린다."""
+    from agent.agents.matcher.output import MatchDraft
+    from agent.config import get_settings
+    from agent.flow.aggregate import aggregate_cases
+    from agent.flow.score import _history_section
+    from agent.knowledge.leakage import filter_bid_results
+    from agent.sources.bid_results import load_bid_results
+
+    s = get_settings()
+    rows = load_bid_results(s.bid_results_xlsx, s.bid_results_csv)
+    print("| 대상 | 회차 | 쓸 수 있는 개찰결과 | 동일 기관 (공고/LG 응찰) | 유사 공고 (고른 수/결과 있음/LG 응찰) | B 점수 |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    for bid in targets():
+        item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
+        n = item["request"].notice
+        results = filter_bid_results([r for r in rows if r.posted_at < n.posted_at.date()],
+                                     mode=item["request"].mode, bid_no=n.bid_no, posted_at=n.posted_at)
+        for run in sorted((OUT / "runs").glob(f"r2_*/{bid}.json")):
+            rec = json.loads(run.read_text(encoding="utf-8"))
+            draft = MatchDraft.model_validate(rec["draft"])
+            h, _ = aggregate_cases(draft, results, org=n.org)
+            sec = _history_section(h)
+            org, sim = h.same_org, h.similar_projects
+            print(f"| {bid} | {rec['round']} | {len(results)} | "
+                  f"{f'{org.notice_count}/{org.bid_count}' if org else '0/0'} | "
+                  f"{len(draft.similar)}/{sim.notice_count if sim else 0}/{sim.bid_count if sim else 0} | "
+                  f"{'데이터 없음' if sec.no_data else f'{sec.score:g}/{sec.max:g}'} "
+                  f"({', '.join(f'{i.label} {i.score:g}' if not i.no_data else f'{i.label} 없음' for i in sec.items)}) |")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "prep":
@@ -132,3 +164,5 @@ if __name__ == "__main__":
                     run_one(bid, cond, rnd)
     elif cmd == "report":
         report()
+    elif cmd == "b":
+        b_scores()
