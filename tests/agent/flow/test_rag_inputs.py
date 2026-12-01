@@ -72,7 +72,8 @@ def test_r3_case_prompt_shows_summary_scope_and_unverified_evidence():
     line = _cases(precedent_cases([hit])[0])
     assert "근거 문장(원문 대조 전): 대기업은 참여할 수 없습니다" in line
     assert "/ 요약: 공고명: 과거 사업 / [조건] 정보화사업: 예 / 적용 범위 제한: 미확인" in line
-    knowledge_line = _cases([EligibilityCase(**CASE)])  # 자격확인 시트 사례는 원본 모양 그대로
+    assert line.endswith("이 공고 문서에 근거 문장이 있을 때만 그 문장으로 판정합니다.")  # R3 선례 사용 범위
+    knowledge_line = _cases([EligibilityCase(**CASE)])  # 자격확인 시트 사례는 원본 모양 그대로(사용 범위 문구 없음)
     assert knowledge_line.endswith("근거 문장: 대기업은 참여할 수 없습니다")
 
 

@@ -392,6 +392,20 @@ def test_evidence_gaps_lists_only_rows_the_screen_cannot_explain():
     assert [g.key for g in evidence_gaps(d, req)] == ["INDUSTRY:", "OTHER:수행 실적"]
 
 
+def test_evidence_gaps_sends_back_screen_evidence_that_contradicts_the_screen():
+    # R3 예비 측정 R26BK01404313: 화면 대기업 NO인데 '가능'의 근거를 SCREEN으로 냄 → 재작업 없이 확인 필요로 끝났다
+    from agent.flow.guards import evidence_gaps
+
+    req, _ = ctx("fx_forecast_reissue", large_company_allowed=ScreenValue.NO,
+                 sme_competition_product=ScreenValue.NO)
+    screen = DraftEvidence(source="SCREEN")
+    d = draft(
+        DraftCondition(item=ConditionItem.LARGE_COMPANY, verdict="ELIGIBLE", evidence=screen),  # 화면과 반대 → 재작업
+        DraftCondition(item=ConditionItem.SME_COMPETITION, verdict="ELIGIBLE", evidence=screen),  # 화면과 같음 → 통과
+    )
+    assert [g.key for g in evidence_gaps(d, req)] == ["LARGE_COMPANY:"]
+
+
 # ---------------------------------------------------------------- G11 '제한 문구 없음' (5주차 개선)
 # 코드가 문서 전체에서 '대기업'·'중소기업' 문장을 뽑고, 없으면 바로 가능 / 있으면 그 문장만 근거 검증 Agent가 판단
 from agent.agents.verifier.output import RestrictionResult  # noqa: E402
@@ -580,6 +594,12 @@ def test_sme_marker_skips_management_certificate_limited_field():
 
 def test_sme_marker_detects_limited_to_sme():
     assert sme_hard("「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함")
+
+
+def test_sme_marker_skips_evaluation_rule_sentence():
+    # R26BK01547046 공고서 p.3: 신인도 평가 안내. '중소기업자간'이 들어 있어도 참가 제한이 아님
+    assert not sme_hard("※ 중소기업으로 입찰참가 제한하거나 중소기업자간 경쟁제품의 경우 신인도 평가를 적용하지 않으며, "
+                        "신인도를 적용하는 경우도 평가 반영 관련 증빙불비로 인한 평가제외 책임은 업체에게 있습니다.")
 
 
 def test_sme_marker_skips_negated_limit():

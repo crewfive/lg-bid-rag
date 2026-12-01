@@ -14,6 +14,7 @@ from contracts.schemas import AnalyzeRequest, Attachment, ParseStatus
 
 ROOT = Path(__file__).parent
 NOTICES = ROOT / "notices"
+BID_RESULTS = ROOT / "bid_results.json"  # 예전 dummy_data 더미 개찰결과 44건(기준표 '경과' 칸으로 만듦). 테스트 전용
 
 
 def list_fixtures() -> list[str]:
