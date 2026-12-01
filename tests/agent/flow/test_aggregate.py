@@ -3,6 +3,7 @@ from datetime import date
 from agent.agents.matcher.output import MatchDraft, MatchItem
 from agent.flow.aggregate import aggregate_cases
 from agent.sources.bid_results import FixtureBidResultSource
+from tests.fixtures import BID_RESULTS
 
 
 def test_empty_matches_give_zero_samples():
@@ -11,7 +12,7 @@ def test_empty_matches_give_zero_samples():
 
 
 def test_counts_come_from_results_not_llm():
-    rows = FixtureBidResultSource().search(before=date(2027, 1, 1))
+    rows = FixtureBidResultSource(BID_RESULTS).search(before=date(2027, 1, 1))
     m = MatchDraft(similar=[MatchItem(bid_no="R26BK01439676", why_similar="ISMP"),
                             MatchItem(bid_no="R26BK01547046", why_similar="ISMP"),
                             MatchItem(bid_no="R99BK99999999", why_similar="없는 공고")])
@@ -22,7 +23,7 @@ def test_counts_come_from_results_not_llm():
 
 
 def test_incumbent_from_predecessor():
-    rows = FixtureBidResultSource().search(before=date(2027, 1, 1))
+    rows = FixtureBidResultSource(BID_RESULTS).search(before=date(2027, 1, 1))
     m = MatchDraft(predecessor=MatchItem(bid_no="R25BK00900001", why_similar="직전 유지관리"))
     h, c = aggregate_cases(m, rows, org="해양수산과학기술진흥원")
     assert c.incumbent.name == "에스케이" and c.incumbent.is_us is False

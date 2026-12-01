@@ -13,7 +13,8 @@ from app.services.agent_runtime import get_agent
 from tests.app.test_agent_bridge import prepared
 from app.services.agent_bridge import new_request_id, notice_id_for
 from tests.fakes import fake_for
-from tests.fixtures import FixtureDocumentSource, load_fixture_request
+from agent.sources.bid_results import FixtureBidResultSource
+from tests.fixtures import BID_RESULTS, FixtureDocumentSource, load_fixture_request
 
 
 @pytest.fixture
@@ -24,7 +25,7 @@ def client():
 
 def use_fake(fixture_id):
     app.dependency_overrides[get_agent] = lambda: CrewBidReviewAgent(
-        runner=fake_for(fixture_id), doc_source=FixtureDocumentSource())
+        runner=fake_for(fixture_id), doc_source=FixtureDocumentSource(), bid_source=FixtureBidResultSource(BID_RESULTS))
 
 
 def kimst(client=None) -> tuple[str, str]:

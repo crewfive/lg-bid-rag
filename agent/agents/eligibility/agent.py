@@ -43,14 +43,22 @@ def _r3_extra(c: EligibilityCase) -> str:
     return f"{summary} / 적용 범위 제한: {scope}"
 
 
+# R3 선례가 들어갈 때만 사례 목록 끝에 붙인다(자격확인 시트 사례만이면 원본 프롬프트와 같다).
+# 정답셋 예비 측정에서 불가 선례 5건을 받은 가능 공고가 이 공고 근거 없이 불가로 기울어 확인 필요가 됐다(R26BK01453533)
+R3_CASE_RULE = ("- 위 사례 중 과거 선례는 조건이 비슷한 과거 판단입니다. 선례의 판단을 이 공고에 옮기지 말고, "
+                "이 공고 문서에 근거 문장이 있을 때만 그 문장으로 판정합니다.")
+
+
 def _cases(cases: list[EligibilityCase]) -> str:
+    picked = pick_cases(cases)
+    rule = f"\n{R3_CASE_RULE}" if any(c.case_id for c in picked) else ""
     return "\n".join(
         f"- [{', '.join(c.signal_codes)}] {c.name} ({c.bid_no}, {_REISSUE[c.is_reissue]}, "
         f"화면 대기업 표시={c.screen_large_company or _NA}, 정보화사업={c.info_project or _NA}, 중기간={c.sme_product or _NA}) "
         f"→ 판단={c.verdict} / 근거 위치={c.evidence_location} / "
         f"근거 문장{'(원문 대조 전)' if c.evidence_verified is False else ''}: {c.evidence_text}{_r3_extra(c)}"
-        for c in pick_cases(cases)
-    ) or "- (참고 사례 없음)"
+        for c in picked
+    ) + rule or "- (참고 사례 없음)"
 
 
 def _related(req: AnalyzeRequest) -> str:

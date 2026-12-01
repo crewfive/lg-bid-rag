@@ -12,7 +12,7 @@ from agent.sources.documents import DocumentSource
 def create_agent(
     doc_source: DocumentSource | None = None, bid_source: BidResultSource | None = None
 ) -> BidReviewAgent:
-    """doc_source는 CrewBidReviewAgent에 필수다 (Mock 모드에서는 쓰지 않음). bid_source를 안 넘기면 dummy_data/bid_results.json을 쓴다."""
+    """doc_source는 CrewBidReviewAgent에 필수다 (Mock 모드에서는 쓰지 않음). bid_source를 안 넘기면 개찰결과 없음."""
     if get_settings().use_mock:
         from agent.mock import MockBidReviewAgent
 
