@@ -1,7 +1,10 @@
 """R1 색인: 분석 대상 공고의 첨부 문서를 조항 단위로 잘라 Chroma에 넣는다 (그래프 연동 계약 3-12).
 
 - 컬렉션은 하나(`r1_chunks`)만 쓰고 계속 쌓는다. 저장 위치는 rag.common.config.chroma_path("R1")(RAG_CHROMA_PATH).
-- (bid_no, bid_ord, file_id)가 이미 있으면 다시 임베딩하지 않고 건너뛴다(내용이 바뀌었어도). 새 file_id만 더한다.
+- (bid_no, bid_ord, file_id)가 이미 있으면 내용 해시(metadata content_hash)를 비교한다. 같으면 건너뛰고, 다르면 옛 청크를
+  지우고 다시 색인한다(예: 다른 이전 공고로 바뀐 prev_rfp, 다시 받아 번호가 밀린 rfp_info).
+  예외: 해시가 없는 옛 색인(content_hash를 넣기 전에 만든 청크)은 내용이 바뀌었어도 건너뛴다.
+  비교할 값이 없고, '다름'으로 보면 평가 색인(chroma_v2)까지 모두 다시 임베딩하게 되기 때문이다.
 - 임베딩은 index_text(조항 제목 접두어 포함), 저장 문서(documents)는 원문 text.
 - BM25는 검색할 때 필터를 통과한 청크로 만든다. 색인에서는 metadata `index_text`만 저장한다.
 - R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. 범위는 bid_no·bid_ord·kind로 건다.
@@ -11,6 +14,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 
 from rag.common.config import EMBEDDING_MODEL, chroma_path, make_embedding_client
@@ -24,7 +28,7 @@ SOURCE = "R1"
 COLLECTION = "r1_chunks"
 EMBED_BATCH = 100
 METADATA_KEYS = ("bid_no", "bid_ord", "file_id", "kind", "page_start", "page_end",
-                 "section_path", "is_table", "text_type", "file_name", "index_text")
+                 "section_path", "is_table", "text_type", "file_name", "index_text", "content_hash")
 
 
 def _open_collection():
@@ -59,33 +63,57 @@ def _embed(client, texts: list[str]) -> list[list[float]]:
     return out
 
 
-def _already_indexed(col, bid_no: str, bid_ord: str, file_id: str) -> bool:
+def content_hash(doc) -> str:
+    """문서 내용 해시: 단위(쪽·구간)별 텍스트를 순서대로 이어 붙인 sha256.
+    단위 사이에 NUL을 넣어, 글자가 같아도 쪽이 달라지면(근거 page가 달라짐) 다른 내용으로 본다."""
+    return hashlib.sha256("\0".join(p.text for p in doc.pages).encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def _file_where(bid_no: str, bid_ord: str, file_id: str) -> dict:
+    return {"$and": [{"bid_no": bid_no}, {"bid_ord": bid_ord}, {"file_id": file_id}]}
+
+
+def _indexed_hashes(col, where: dict) -> set[str | None]:
+    """이미 색인된 그 파일 청크들의 content_hash. 색인이 없으면 빈 집합, 해시가 없는 옛 청크는 None."""
     try:
-        got = col.get(where={"$and": [{"bid_no": bid_no}, {"bid_ord": bid_ord}, {"file_id": file_id}]},
-                      limit=1, include=[])
+        got = col.get(where=where, include=["metadatas"])
     except Exception as e:  # noqa: BLE001
         raise from_exception(e, SOURCE) from e
-    return bool(got["ids"])
+    return {m.get("content_hash") for m in got["metadatas"]}
 
 
 def index_notice(bid_no: str, bid_ord: str, docs) -> dict:
     """공고 한 차수의 문서(ParsedDocument 목록)를 색인한다.
 
-    반환: {"indexed": {file_id: 청크 수}, "skipped": [이미 있던 file_id], "not_indexed": {file_id: 이유}}
+    반환: {"indexed": {file_id: 청크 수}, "skipped": [이미 있던 file_id], "not_indexed": {file_id: 이유},
+           "reindexed": [내용이 바뀌어 다시 색인한 file_id]} (reindexed의 청크 수는 indexed에도 들어 있다)
     - 읽기 실패(FAILED) 문서와 청크가 0개인 문서(빈 청크를 빼고 남은 것이 없는 문서 포함)는 not_indexed.
+    - 다시 색인은 지우기 → 임베딩 → 넣기 순서다. 옛 내용이 검색에 남지 않게 먼저 지운다. 도중에 실패하면 그 file_id는
+      비어 있고, 다음 실행에서 새 파일처럼 색인된다(그때는 reindexed가 아니라 indexed에만 들어간다).
+    - 새 내용에서 청크가 하나도 안 나와도 옛 청크는 지운다(not_indexed).
     - 실패하면 RetrievalError(source="R1"). 그 전에 끝난 file_id는 색인된 채로 남는다(파일 단위로 한 번에 넣는다).
     """
     col = _open_collection()
-    result: dict = {"indexed": {}, "skipped": [], "not_indexed": {}}
+    result: dict = {"indexed": {}, "skipped": [], "not_indexed": {}, "reindexed": []}
     client = None
     for doc in docs:
         fid = doc.file_id
         if not doc.ok:
             result["not_indexed"][fid] = doc.fail_reason or "문서를 읽지 못함"
             continue
-        if _already_indexed(col, bid_no, bid_ord, fid):
+        where, digest = _file_where(bid_no, bid_ord, fid), content_hash(doc)
+        hashes = _indexed_hashes(col, where)
+        # {None}: 해시가 없는 옛 색인은 비교할 수 없어 '다름'으로 보지 않는다(모듈 설명의 예외)
+        if hashes in ({digest}, {None}):
             result["skipped"].append(fid)
             continue
+        changed = bool(hashes)
+        if changed:
+            log.info("R1 색인 %s/%s %s: 내용이 바뀌어 옛 청크를 지우고 다시 색인", bid_no, bid_ord, fid)
+            try:
+                col.delete(where=where)
+            except Exception as e:  # noqa: BLE001
+                raise from_exception(e, SOURCE) from e
         chunks = []
         for c in chunk_document(doc, bid_no=bid_no, bid_ord=bid_ord):
             if c.index_text.strip():
@@ -98,12 +126,20 @@ def index_notice(bid_no: str, bid_ord: str, docs) -> dict:
         if client is None:
             client = _embedding_client()
         embeddings = _embed(client, [c.index_text for c in chunks])
-        metadatas = [{**c.metadata, "file_name": doc.file_name, "index_text": c.index_text} for c in chunks]
+        metadatas = [{**c.metadata, "file_name": doc.file_name, "index_text": c.index_text, "content_hash": digest}
+                     for c in chunks]
         try:
             col.add(ids=[c.id for c in chunks], embeddings=embeddings,
                     documents=[c.text for c in chunks], metadatas=metadatas)
         except Exception as e:  # noqa: BLE001
+            # 일부만 들어갔으면 새 해시 때문에 다음 실행이 '같음'으로 보고 건너뛴다 → 그 파일을 비워 둔다
+            try:
+                col.delete(where=where)
+            except Exception:  # noqa: BLE001
+                log.error("R1 색인 %s/%s %s: 넣기 실패 뒤 정리도 실패, 일부 청크가 남았을 수 있음", bid_no, bid_ord, fid)
             raise from_exception(e, SOURCE) from e
         result["indexed"][fid] = len(chunks)
+        if changed:
+            result["reindexed"].append(fid)
         log.info("R1 색인 %s/%s %s: 청크 %d개", bid_no, bid_ord, fid, len(chunks))
     return result

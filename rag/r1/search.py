@@ -8,7 +8,7 @@
 공통 규칙:
 - 범위는 분석 중인 (bid_no, bid_ord)만. 자격·RFP 검색은 NOTICE_DOC·RFP만 보고, 그 차수에 NOTICE_DOC이 없을 때만 ETC까지.
 - 색인은 계속 쌓이므로 (공고, 차수)만으로 찾으면 이번 분석에 없는 파일(이후 등록된 rfp_info, 옛 prev_rfp)이 섞인다.
-  그래서 넘겨받은 문서(docs, 도구는 file_ids)의 file_id로 범위를 좁힌다. None이면 좁히지 않는다.
+  그래서 넘겨받은 문서(docs, 도구는 file_ids)의 file_id로 범위를 좁힌다. None이면 좁히지 않고 WARNING을 남긴다.
 - 설정 INCLUDE_RFP_INFO가 꺼져 있으면 제안요청정보(file_id가 rfp_info로 시작)를 모두 뺀다.
 - R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. filters는 validate_filters로 입력만 검증한다
   (예외: 평가 모드에서도 target_business_group_id는 요구하지 않는다. _validate_filters 참고).
@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 
 from rag.common.config import EMBEDDING_MODEL, chroma_path, make_embedding_client, rrf
@@ -35,6 +36,8 @@ from .queries import (
     RFP_CHAR_LIMIT,
     RFP_QUERIES,
 )
+
+log = logging.getLogger(__name__)
 
 SOURCE = "R1"
 _KIWI = None
@@ -81,6 +84,10 @@ def _collection():
         raise
     except Exception as e:  # noqa: BLE001  컬렉션 없음 → config_error
         raise from_exception(e, SOURCE) from e
+
+
+def _warn_no_scope(func: str, bid_no: str, bid_ord: str) -> None:
+    log.warning("R1 검색 %s/%s %s: docs 없이 호출 — 검색 범위가 색인 전체(평가 모드 누출 위험)", bid_no, bid_ord, func)
 
 
 def _ok_file_ids(docs) -> list[str] | None:
@@ -190,6 +197,8 @@ def qualification_evidence(bid_no: str, bid_ord: str, filters: dict, *, docs=Non
     docs: 이번 분석의 ParsedDocument 목록. 주면 그중 ok인 문서의 file_id만 본다(노드는 항상 넘긴다). None이면 좁히지 않는다.
     """
     _validate_filters(filters)
+    if docs is None:
+        _warn_no_scope("qualification_evidence", bid_no, bid_ord)
     col = _collection()
     file_ids = _allowed_file_ids(col, bid_no, bid_ord, _ok_file_ids(docs))
     scope = _Scope(col, _where(bid_no, bid_ord, _scope_kinds(col, bid_no, bid_ord, file_ids), file_ids))
@@ -292,6 +301,8 @@ def search_documents(query: str, bid_no: str, bid_ord: str, filters: dict, top_k
     file_ids를 주면 그 파일만 본다(도구가 받은 docs로 만든다). None이면 좁히지 않는다.
     """
     _validate_filters(filters)
+    if file_ids is None:
+        _warn_no_scope("search_documents", bid_no, bid_ord)
     col = _collection()
     allowed = _allowed_file_ids(col, bid_no, bid_ord, file_ids)
     scope = _Scope(col, _where(bid_no, bid_ord, [kind] if kind else None, allowed))

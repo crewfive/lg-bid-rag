@@ -49,7 +49,7 @@ def collection():
 def test_index_stores_metadata_text_and_index_text(store):
     res = r1_index.index_notice("R26BK00000001", "000", [doc("f1"), doc("rfp_info", kind=AttachmentKind.RFP,
                                                                          name="제안요청서(추가).hwp")])
-    assert res == {"indexed": {"f1": 1, "rfp_info": 1}, "skipped": [], "not_indexed": {}}
+    assert res == {"indexed": {"f1": 1, "rfp_info": 1}, "skipped": [], "not_indexed": {}, "reindexed": []}
     got = collection().get(where={"bid_no": "R26BK00000001"}, include=["metadatas", "documents"])
     by_id = dict(zip(got["ids"], zip(got["metadatas"], got["documents"])))
     meta, text = by_id["R26BK00000001:000:f1:1"]
@@ -65,11 +65,11 @@ def test_index_stores_metadata_text_and_index_text(store):
 def test_reindex_skips_existing_file_ids_and_adds_only_new(store):
     r1_index.index_notice("R26BK00000002", "000", [doc("f1")])
     n_calls = len(store.calls)
-    res = r1_index.index_notice("R26BK00000002", "000", [doc("f1", text="1. 바뀐 내용\n다른 문장"), doc("f2")])
-    assert res == {"indexed": {"f2": 1}, "skipped": ["f1"], "not_indexed": {}}
-    assert len(store.calls) == n_calls + 1  # f1은 다시 임베딩하지 않음
+    res = r1_index.index_notice("R26BK00000002", "000", [doc("f1"), doc("f2")])
+    assert res == {"indexed": {"f2": 1}, "skipped": ["f1"], "not_indexed": {}, "reindexed": []}
+    assert len(store.calls) == n_calls + 1  # 내용이 같은 f1은 다시 임베딩하지 않음
     got = collection().get(where={"$and": [{"bid_no": "R26BK00000002"}, {"file_id": "f1"}]}, include=["documents"])
-    assert got["documents"] == ["1. 입찰참가자격\n본 입찰은 중소기업자만 참여할 수 있음"]  # 내용이 바뀌어도 그대로
+    assert got["documents"] == ["1. 입찰참가자격\n본 입찰은 중소기업자만 참여할 수 있음"]
 
 
 def test_same_file_id_in_other_order_is_indexed_separately(store):
@@ -80,7 +80,7 @@ def test_same_file_id_in_other_order_is_indexed_separately(store):
 
 def test_failed_and_empty_docs_are_not_indexed(store):
     res = r1_index.index_notice("R26BK00000004", "000", [doc("f1", ok=False), doc("f2", text="")])
-    assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "다운로드 실패", "f2": "청크 없음"}}
+    assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "다운로드 실패", "f2": "청크 없음"}, "reindexed": []}
     assert store.calls == []
 
 
@@ -149,7 +149,7 @@ def test_blank_chunks_are_skipped_and_the_rest_is_indexed(store, monkeypatch, ca
     _with_blank_chunks(monkeypatch, {1: "", 3: " \n\t　"})
     with caplog.at_level("WARNING", logger=r1_index.__name__):
         res = r1_index.index_notice("R26BK00000008", "000", [doc("f1", text=THREE)])
-    assert res == {"indexed": {"f1": 1}, "skipped": [], "not_indexed": {}}
+    assert res == {"indexed": {"f1": 1}, "skipped": [], "not_indexed": {}, "reindexed": []}
     got = collection().get(where={"bid_no": "R26BK00000008"}, include=["metadatas", "documents"])
     assert got["ids"] == ["R26BK00000008:000:f1:2"]  # 남은 청크의 번호는 그대로
     assert "조항 2" in got["metadatas"][0]["index_text"] and "조항 2" in got["documents"][0]  # 글·metadata가 밀리지 않음
@@ -164,4 +164,122 @@ def test_document_with_only_blank_chunks_does_not_call_embedding(store, monkeypa
     monkeypatch.setattr(r1_index, "make_embedding_client", lambda: SimpleNamespace(embeddings=emb))
     _with_blank_chunks(monkeypatch, {1: " ", 2: "", 3: "\n"})
     res = r1_index.index_notice("R26BK00000009", "000", [doc("f1", text=THREE)])
-    assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "청크 없음"}} and emb.calls == []
+    assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "청크 없음"}, "reindexed": []} and emb.calls == []
+
+
+# ---------------------------------------------------------------- 내용이 바뀐 파일은 다시 색인 (content_hash)
+
+OLD, NEW = "1. 옛 조항\n옛 내용만 있는 문장", "1. 새 조항\n새 내용만 있는 문장"
+
+
+def rows_of(bid, fid="f1"):
+    got = collection().get(where={"$and": [{"bid_no": bid}, {"file_id": fid}]}, include=["metadatas", "documents"])
+    return got["ids"], got["documents"], [m.get("content_hash") for m in got["metadatas"]]
+
+
+def drop_hash(bid):
+    """content_hash를 넣기 전에 만든 옛 색인처럼 만든다 (그 칸 없이 지웠다가 다시 넣는다)."""
+    col = collection()
+    got = col.get(where={"bid_no": bid}, include=["metadatas", "documents", "embeddings"])
+    col.delete(ids=got["ids"])
+    col.add(ids=got["ids"], documents=got["documents"], embeddings=got["embeddings"],
+            metadatas=[{k: v for k, v in m.items() if k != "content_hash"} for m in got["metadatas"]])
+
+
+def test_changed_content_replaces_old_chunks(store, caplog):
+    long_old = "\n".join(f"{i}. 옛 조항 {i}\n" + "옛 내용만 있는 문장이다. " * 30 for i in range(1, 4))
+    r1_index.index_notice("C1", "000", [doc("f1", text=long_old), doc("f2", text=OLD)])
+    r1_index.index_notice("C1", "001", [doc("f1", text=OLD)])
+    assert len(rows_of("C1")[0]) > 2  # 옛 청크가 새 청크보다 많아도 남지 않아야 한다
+    with caplog.at_level("INFO", logger=r1_index.__name__):
+        res = r1_index.index_notice("C1", "000", [doc("f1", text=NEW), doc("f2", text=OLD)])
+    assert res == {"indexed": {"f1": 1}, "skipped": ["f2"], "not_indexed": {}, "reindexed": ["f1"]}
+    got = collection().get(where={"$and": [{"bid_no": "C1"}, {"bid_ord": "000"}, {"file_id": "f1"}]},
+                           include=["documents"])
+    assert got["documents"] == [NEW]
+    other = collection().get(where={"$and": [{"bid_no": "C1"}, {"bid_ord": "001"}]}, include=["documents"])
+    assert other["documents"] == [OLD]  # 다른 차수의 같은 file_id는 그대로
+    assert any("C1/000 f1" in r.getMessage() and "다시 색인" in r.getMessage()
+               for r in caplog.records if r.levelname == "INFO")
+    again = r1_index.index_notice("C1", "000", [doc("f1", text=NEW)])
+    assert again["skipped"] == ["f1"] and again["reindexed"] == []
+
+
+def test_unit_boundary_change_is_a_content_change():
+    def units(*texts):
+        return ParsedDocument(file_id="f1", file_name="a.pdf", kind=AttachmentKind.RFP, fmt="pdf",
+                              parse_status=ParseStatus.SUCCESS, pages=[Page(page=n, text=t) for n, t in enumerate(texts, 1)])
+    assert r1_index.content_hash(units("가나", "다")) != r1_index.content_hash(units("가", "나다"))
+    assert r1_index.content_hash(units("가", "나")) == r1_index.content_hash(units("가", "나"))
+
+
+def test_old_chunks_without_hash_are_skipped_even_if_content_changed(store):
+    r1_index.index_notice("C2", "000", [doc("f1", text=OLD)])
+    drop_hash("C2")
+    assert rows_of("C2")[2] == [None]
+    calls = len(store.calls)
+    res = r1_index.index_notice("C2", "000", [doc("f1", text=NEW)])
+    assert res == {"indexed": {}, "skipped": ["f1"], "not_indexed": {}, "reindexed": []}
+    assert len(store.calls) == calls and rows_of("C2")[1] == [OLD]
+
+
+def test_embedding_failure_during_reindex_leaves_file_empty_and_next_run_indexes_it(store):
+    r1_index.index_notice("C3", "000", [doc("f1", text=OLD)])
+    store.fail = _api_error("InternalServerError", 500)
+    with pytest.raises(RetrievalError) as ei:
+        r1_index.index_notice("C3", "000", [doc("f1", text=NEW)])
+    assert ei.value.reason == "server_error" and rows_of("C3")[0] == []  # 옛 청크도 남지 않음
+    store.fail = None
+    assert r1_index.index_notice("C3", "000", [doc("f1", text=NEW)])["indexed"] == {"f1": 1}
+    assert rows_of("C3")[1] == [NEW]
+
+
+class PartialAdd:
+    """넣기가 청크 하나만 넣고 끊기는 컬렉션."""
+
+    def __init__(self, real):
+        self.real = real
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+    def add(self, **kw):
+        self.real.add(**{k: v[:1] for k, v in kw.items()})
+        raise _api_error("InternalServerError", 503)
+
+
+@pytest.mark.parametrize("already", [True, False])
+def test_partial_add_failure_is_cleaned_up_and_next_run_indexes_it(store, monkeypatch, already):
+    if already:
+        r1_index.index_notice("C4", "000", [doc("f1", text=OLD)])
+    real_open = r1_index._open_collection
+    with monkeypatch.context() as m:
+        m.setattr(r1_index, "_open_collection", lambda: PartialAdd(real_open()))
+        with pytest.raises(RetrievalError):
+            r1_index.index_notice("C4", "000", [doc("f1", text=THREE)])
+    assert rows_of("C4")[0] == []  # 새 해시를 가진 일부 청크가 남으면 다음 실행이 '같음'으로 건너뛴다
+    res = r1_index.index_notice("C4", "000", [doc("f1", text=THREE)])
+    assert res["indexed"]["f1"] == len(rows_of("C4")[0]) > 1
+
+
+def test_delete_failure_is_retrieval_error(store, monkeypatch):
+    r1_index.index_notice("C5", "000", [doc("f1", text=OLD)])
+    calls = len(store.calls)
+    real_open = r1_index._open_collection
+
+    class NoDelete(PartialAdd):
+        def delete(self, **kw):
+            raise _api_error("InternalServerError", 503)
+    with monkeypatch.context() as m:
+        m.setattr(r1_index, "_open_collection", lambda: NoDelete(real_open()))
+        with pytest.raises(RetrievalError) as ei:
+            r1_index.index_notice("C5", "000", [doc("f1", text=NEW)])
+    assert ei.value.source == "R1" and len(store.calls) == calls  # 지우기가 실패하면 임베딩하지 않음
+    assert r1_index.index_notice("C5", "000", [doc("f1", text=NEW)])["reindexed"] == ["f1"]
+
+
+def test_changed_content_without_chunks_still_removes_old_chunks(store):
+    r1_index.index_notice("C6", "000", [doc("f1", text=OLD)])
+    res = r1_index.index_notice("C6", "000", [doc("f1", text="")])
+    assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "청크 없음"}, "reindexed": []}
+    assert rows_of("C6")[0] == []

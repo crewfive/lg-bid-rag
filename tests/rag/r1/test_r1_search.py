@@ -312,3 +312,39 @@ def test_without_docs_results_are_the_same_as_passing_every_indexed_doc(emb):
     assert hits and hits == S.search_documents("공동수급 자격", "B34", "000", F, top_k=50,
                                                file_ids=[d.file_id for d in docs], embed_client=emb)
     assert "prev_rfp" in {h["file_id"] for h in hits}  # docs를 안 주면 지금처럼 색인에 있는 것 모두
+
+
+# ---------------------------------------------------------------- 범위 없는 호출 경고, 다시 색인한 파일
+
+NO_SCOPE = "docs 없이 호출 — 검색 범위가 색인 전체(평가 모드 누출 위험)"
+
+
+def test_calls_without_docs_warn_but_still_search(emb, caplog):
+    d = doc("f1", QUAL)
+    r1_index.index_notice("B40", "000", [d])
+    with caplog.at_level("WARNING", logger=S.__name__):
+        assert S.qualification_evidence("B40", "000", F, embed_client=emb)
+        assert S.search_documents("자격", "B40", "000", F, embed_client=emb)
+    warned = [r.getMessage() for r in caplog.records if NO_SCOPE in r.getMessage()]
+    assert len(warned) == 2 and all("B40/000" in m for m in warned)
+    assert "qualification_evidence" in warned[0] and "search_documents" in warned[1]
+    caplog.clear()
+    with caplog.at_level("WARNING", logger=S.__name__):  # 범위를 주면(빈 목록 포함) 경고하지 않음
+        S.qualification_evidence("B40", "000", F, docs=[d], embed_client=emb)
+        S.qualification_evidence("B40", "000", F, docs=[], embed_client=emb)
+        S.search_documents("자격", "B40", "000", F, file_ids=["f1"], embed_client=emb)
+        S.search_documents("자격", "B40", "000", F, file_ids=[], embed_client=emb)
+    assert NO_SCOPE not in caplog.text
+
+
+def test_old_chunks_are_not_found_after_content_changed(emb):
+    old, new = doc("prev_rfp", QUAL + "\n예전 공고 문장", K.RFP), doc("prev_rfp", QUAL + "\n이번 공고 문장", K.RFP)
+    r1_index.index_notice("B41", "000", [old])
+
+    def texts():
+        rows = S.qualification_evidence("B41", "000", F, docs=[new], embed_client=emb)
+        rows += S.search_documents("공고 문장 자격", "B41", "000", F, file_ids=["prev_rfp"], embed_client=emb)
+        return "\n".join(r["text"] for r in rows)
+    assert "예전 공고 문장" in texts()
+    assert r1_index.index_notice("B41", "000", [new])["reindexed"] == ["prev_rfp"]
+    assert "이번 공고 문장" in texts() and "예전 공고 문장" not in texts()
