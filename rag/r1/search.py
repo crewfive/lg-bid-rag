@@ -7,15 +7,19 @@
 
 공통 규칙:
 - 범위는 분석 중인 (bid_no, bid_ord)만. 자격·RFP 검색은 NOTICE_DOC·RFP만 보고, 그 차수에 NOTICE_DOC이 없을 때만 ETC까지.
-- 설정 INCLUDE_RFP_INFO가 꺼져 있으면 제안요청정보(file_id="rfp_info")를 뺀다.
+- 색인은 계속 쌓이므로 (공고, 차수)만으로 찾으면 이번 분석에 없는 파일(이후 등록된 rfp_info, 옛 prev_rfp)이 섞인다.
+  그래서 넘겨받은 문서(docs, 도구는 file_ids)의 file_id로 범위를 좁힌다. None이면 좁히지 않고 WARNING을 남긴다.
+- 설정 INCLUDE_RFP_INFO가 꺼져 있으면 제안요청정보(file_id가 rfp_info로 시작)를 모두 뺀다.
 - R1은 누출 필터(known_at, business_group_id)를 쓰지 않는다. filters는 validate_filters로 입력만 검증한다
   (예외: 평가 모드에서도 target_business_group_id는 요구하지 않는다. _validate_filters 참고).
 - 0건은 []·"", 실패는 RetrievalError(source="R1"). 함수 안에서 재시도하지 않는다.
+- 비었거나 공백뿐인 질의는 임베딩하지 않고 0건으로 본다(OpenAI는 빈 입력에 400을 낸다).
 - BM25는 검색할 때 필터를 통과한 청크의 metadata `index_text`로 만든다.
 """
 
 from __future__ import annotations
 
+import logging
 import re
 
 from rag.common.config import EMBEDDING_MODEL, chroma_path, make_embedding_client, rrf
@@ -32,6 +36,8 @@ from .queries import (
     RFP_CHAR_LIMIT,
     RFP_QUERIES,
 )
+
+log = logging.getLogger(__name__)
 
 SOURCE = "R1"
 _KIWI = None
@@ -80,19 +86,44 @@ def _collection():
         raise from_exception(e, SOURCE) from e
 
 
-def _where(bid_no: str, bid_ord: str, kinds: list[str] | None) -> dict:
+def _warn_no_scope(func: str, bid_no: str, bid_ord: str) -> None:
+    log.warning("R1 검색 %s/%s %s: docs 없이 호출 — 검색 범위가 색인 전체(평가 모드 누출 위험)", bid_no, bid_ord, func)
+
+
+def _ok_file_ids(docs) -> list[str] | None:
+    """넘겨받은 문서 중 읽기에 성공한 문서의 file_id. docs가 None이면 None(범위를 좁히지 않음)."""
+    return None if docs is None else [d.file_id for d in docs if d.ok]
+
+
+def _allowed_file_ids(col, bid_no: str, bid_ord: str, file_ids: list[str] | None) -> list[str] | None:
+    """검색할 file_id 목록(None = 제한 없음). INCLUDE_RFP_INFO가 꺼져 있으면 rfp_info로 시작하는 file_id를 모두 뺀다.
+    Chroma where에는 '~로 시작' 조건이 없어, file_ids가 None이면 그 차수에 색인된 file_id를 읽어 정한다."""
+    if _include_rfp_info():
+        return file_ids
+    if file_ids is None:
+        try:
+            got = col.get(where=_where(bid_no, bid_ord, None), include=["metadatas"])
+        except Exception as e:  # noqa: BLE001
+            raise from_exception(e, SOURCE) from e
+        file_ids = sorted({m["file_id"] for m in got["metadatas"]})
+    return [f for f in file_ids if not f.startswith("rfp_info")]
+
+
+def _where(bid_no: str, bid_ord: str, kinds: list[str] | None, file_ids: list[str] | None = None) -> dict:
+    """file_ids: None이면 조건 없음, 빈 목록이면 0건(_allowed_file_ids 결과를 넘긴다)."""
     conds = [{"bid_no": {"$eq": bid_no}}, {"bid_ord": {"$eq": bid_ord}}]
     if kinds:
         conds.append({"kind": {"$in": kinds}})
-    if not _include_rfp_info():
-        conds.append({"file_id": {"$ne": "rfp_info"}})
+    if file_ids is not None:
+        # Chroma는 빈 $in을 오류로 본다. 조건을 빼면 전체를 보게 되므로, 없는 file_id("")로 0건이 되게 한다
+        conds.append({"file_id": {"$in": list(file_ids) or [""]}})
     return {"$and": conds}
 
 
-def _scope_kinds(col, bid_no: str, bid_ord: str) -> list[str]:
-    """NOTICE_DOC·RFP. 그 차수에 NOTICE_DOC이 하나도 없을 때만 ETC까지."""
+def _scope_kinds(col, bid_no: str, bid_ord: str, file_ids: list[str] | None = None) -> list[str]:
+    """NOTICE_DOC·RFP. 그 차수(file_ids가 있으면 그 파일들)에 NOTICE_DOC이 하나도 없을 때만 ETC까지."""
     try:
-        got = col.get(where=_where(bid_no, bid_ord, ["NOTICE_DOC"]), limit=1, include=[])
+        got = col.get(where=_where(bid_no, bid_ord, ["NOTICE_DOC"], file_ids), limit=1, include=[])
     except Exception as e:  # noqa: BLE001
         raise from_exception(e, SOURCE) from e
     return ["NOTICE_DOC", "RFP"] if got["ids"] else ["NOTICE_DOC", "RFP", "ETC"]
@@ -147,22 +178,30 @@ class _Scope:
 def _ranks(scope: _Scope, queries: list[dict], embed_client) -> dict[str, list[str]]:
     if not scope.ids:
         return {q["id"]: [] for q in queries}
-    embs = _embed(embed_client, [q["text"] for q in queries])
-    return {q["id"]: scope.hybrid(q["keywords"], e) for q, e in zip(queries, embs)}
+    out = {q["id"]: [] for q in queries}
+    todo = [q for q in queries if q["text"].strip()]
+    if todo:
+        for q, e in zip(todo, _embed(embed_client, [q["text"] for q in todo])):
+            out[q["id"]] = scope.hybrid(q["keywords"], e)
+    return out
 
 
 # ---------------------------------------------------------------- 자격 판정 근거
 
-def qualification_evidence(bid_no: str, bid_ord: str, filters: dict, *, embed_client=None) -> list[dict]:
+def qualification_evidence(bid_no: str, bid_ord: str, filters: dict, *, docs=None, embed_client=None) -> list[dict]:
     """원본 find_qualification_pages 반환 형식 {file_id, file_name, kind, page, text} + section_path, query_ids.
 
     Q1~Q6 각각 하이브리드 상위 5 → 순위별로 번갈아 합치며 중복 제거 → 합계 19,845자 상한(넘치면 교차 순위가
     가장 낮은 청크부터 뺌) → 원본처럼 (file_id 문자열, page) 순 정렬. page = 청크의 page_start, text = 청크 원문.
     query_ids는 그 청크가 상위 5에 들어간 질의 목록. 0건은 [].
+    docs: 이번 분석의 ParsedDocument 목록. 주면 그중 ok인 문서의 file_id만 본다(노드는 항상 넘긴다). None이면 좁히지 않는다.
     """
     _validate_filters(filters)
+    if docs is None:
+        _warn_no_scope("qualification_evidence", bid_no, bid_ord)
     col = _collection()
-    scope = _Scope(col, _where(bid_no, bid_ord, _scope_kinds(col, bid_no, bid_ord)))
+    file_ids = _allowed_file_ids(col, bid_no, bid_ord, _ok_file_ids(docs))
+    scope = _Scope(col, _where(bid_no, bid_ord, _scope_kinds(col, bid_no, bid_ord, file_ids), file_ids))
     ranks = _ranks(scope, QUALIFICATION_QUERIES, embed_client)
     top = {qid: lst[:QUALIFICATION_TOP_K] for qid, lst in ranks.items()}
 
@@ -199,6 +238,7 @@ def _fid_key(fid: str):
 def rfp_context(bid_no: str, bid_ord: str, filters: dict, *, docs, embed_client=None) -> str:
     """원본 documents_text 대체. docs는 원본 Requirements Agent에 넘기던 ParsedDocument 목록(정렬은 호출하는 쪽, 그대로 쓴다).
 
+    - 검색 범위는 docs 중 ok인 문서의 file_id만.
     - documents_text(docs) 전체가 40,000자 이하면 그대로 돌려준다(검색·임베딩 없음).
     - 넘으면 RFP 칸별 질의 5개를 1위 줄부터 번갈아 넣어 40,000자까지 채운다(질의당 50위까지, 이미 넣은 청크와
       40,000자를 넘기는 청크는 건너뛰고 계속). 고른 청크는 (f번호 순, page_start) 순으로 원본과 같은 블록
@@ -214,7 +254,8 @@ def rfp_context(bid_no: str, bid_ord: str, filters: dict, *, docs, embed_client=
         return full
 
     col = _collection()
-    scope = _Scope(col, _where(bid_no, bid_ord, _scope_kinds(col, bid_no, bid_ord)))
+    file_ids = _allowed_file_ids(col, bid_no, bid_ord, _ok_file_ids(docs))
+    scope = _Scope(col, _where(bid_no, bid_ord, _scope_kinds(col, bid_no, bid_ord, file_ids), file_ids))
     ranks = _ranks(scope, RFP_QUERIES, embed_client)
     by_fid = {d.file_id: d for d in docs}
 
@@ -252,16 +293,20 @@ def rfp_context(bid_no: str, bid_ord: str, filters: dict, *, docs, embed_client=
 # ---------------------------------------------------------------- Agent 문서 검색 도구
 
 def search_documents(query: str, bid_no: str, bid_ord: str, filters: dict, top_k: int = DOCUMENT_SEARCH_TOP_K,
-                     *, kind: str | None = None, embed_client=None) -> list[dict]:
+                     *, kind: str | None = None, file_ids: list[str] | None = None, embed_client=None) -> list[dict]:
     """원본 search_documents와 같은 모양 [{file_id, file_name, kind, page, text}]. Agent 질의 그대로 하이브리드 상위 top_k.
 
     범위는 분석 중인 (bid_no, bid_ord)의 모든 kind. 원본 Agent 도구가 LLM에게 file_kind(NOTICE_DOC/RFP)를 받으므로
     kind를 주면 그 kind만 본다. 하이브리드 순위 순서 그대로 돌려준다. 0건은 [].
+    file_ids를 주면 그 파일만 본다(도구가 받은 docs로 만든다). None이면 좁히지 않는다.
     """
     _validate_filters(filters)
+    if file_ids is None:
+        _warn_no_scope("search_documents", bid_no, bid_ord)
     col = _collection()
-    scope = _Scope(col, _where(bid_no, bid_ord, [kind] if kind else None))
-    if not scope.ids:
+    allowed = _allowed_file_ids(col, bid_no, bid_ord, file_ids)
+    scope = _Scope(col, _where(bid_no, bid_ord, [kind] if kind else None, allowed))
+    if not scope.ids or not query.strip():
         return []
     ranked = scope.hybrid(query, _embed(embed_client, [query])[0])[:top_k]
     return [{"file_id": scope.meta[c]["file_id"], "file_name": scope.meta[c].get("file_name", ""),

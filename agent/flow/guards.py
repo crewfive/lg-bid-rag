@@ -340,7 +340,14 @@ def sme_clause_clear(item: ConditionItem, docs: list[ParsedDocument]) -> bool:
     return item is ConditionItem.SME_COMPETITION and _clause_mentions(item, docs) is False
 
 
+# 평가 방법 안내 문장. 제한 조건을 언급만 하고 참가를 막지 않는다
+# (R26BK01547046 공고서 p.3 "※ 중소기업으로 입찰참가 제한하거나 중소기업자간 경쟁제품의 경우 신인도 평가를 적용하지 않으며"가
+#  '중소기업자간'에 걸려 틀린 불가-3으로 조기 종료됐다. 정답셋 49건에서 이 규칙으로 바뀌는 공고는 이 1건)
+NOT_RESTRICTION_CONTEXT = tuple(normalize(k) for k in ("신인도",))
+
+
 def has_hard_restriction(item: ConditionItem, cands: list[Candidate]) -> bool:
+    cands = [x for x in cands if not any(w in normalize(x.text) for w in NOT_RESTRICTION_CONTEXT)]
     if any(m in normalize(x.text) for x in cands for m in HARD_RESTRICTION_MARKERS.get(item, ())):
         return True
     return item is ConditionItem.SME_COMPETITION and any(_sme_near_restriction(x.text) for x in cands)
@@ -475,7 +482,8 @@ def _guard_condition(
 
 
 def evidence_gaps(draft: EligibilityDraft, request: AnalyzeRequest) -> list[VerifyResult]:
-    """가능·불가 판정인데 근거 출처가 없는 행. 화면값만으로 설명되는 '가능'과 공동수급은 제외한다.
+    """가능·불가 판정인데 근거 출처가 없거나, 화면값이 뒷받침하지 않는 판정에 화면(SCREEN)을 근거로 든 행.
+    화면값만으로 설명되는 '가능'과 공동수급은 제외한다.
 
     LLM이 근거 칸을 비우거나 모르는 출처를 쓴 경우로, 자격 판정을 다시 시키는 피드백으로 쓴다.
     """
@@ -483,9 +491,12 @@ def evidence_gaps(draft: EligibilityDraft, request: AnalyzeRequest) -> list[Veri
     for c in draft.conditions:
         if c.verdict not in VERDICT_TEXT or c.item is ConditionItem.JOINT_CONTRACT or code_judged(c, request):
             continue
-        if c.evidence is not None and c.evidence.source is not None:
+        src = c.evidence.source if c.evidence is not None else None
+        implied = _screen_implied(c.item, screen_value(request, c.item))
+        # 화면값과 반대인 판정의 SCREEN 근거는 근거가 아니다(G3에서 확인 필요가 되므로 여기서 재작업을 시킨다)
+        if src is not None and not (src is EvidenceSource.SCREEN and implied is not Verdict(c.verdict)):
             continue
-        if Verdict(c.verdict) is Verdict.ELIGIBLE and _screen_implied(c.item, screen_value(request, c.item)) is Verdict.ELIGIBLE:
+        if Verdict(c.verdict) is Verdict.ELIGIBLE and implied is Verdict.ELIGIBLE:
             continue
         if is_absence_claim(c, draft):  # 없는 문장은 인용할 수 없으므로 재작업을 시키지 않는다
             continue
