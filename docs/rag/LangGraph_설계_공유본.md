@@ -40,7 +40,7 @@
 
 ## 4. R1~R3 공통 검색 계약과 그래프 책임
 
-R2·R3 검색 계약은 `retrieve(query, filters, top_k) -> [{id, text, score, metadata}]`이며, R1은 공고번호·차수에 묶인 `qualification_evidence(bid_no, bid_ord, filters)` 등을 사용합니다. `filters`는 `mode`, 정수 YYYYMMDD인 `target_posted_at`을 받으며, `target_business_group_id`는 R2·R3 평가 모드에서 필수이고 운영 모드에서는 생략할 수 있습니다. R1은 평가 모드에서도 사업 그룹을 필수로 요구하지 않습니다. 공용 `rag/common/`에는 `RetrievalError`, `validate_filters`, `build_where`, `build_predicate` 등이 구현돼 있습니다.
+R2·R3 검색 계약은 `retrieve(query, filters, top_k) -> [{id, text, score, metadata}]`이며, R1은 공고번호·차수에 묶인 `qualification_evidence(bid_no, bid_ord, filters, *, docs=None)`와 `rfp_context(bid_no, bid_ord, filters, *, docs)` 등을 사용합니다. 현재 그래프 노드는 두 함수에 이번 분석의 `documents`를 전달합니다. R1 검색 본체는 그중 읽기에 성공한 문서의 `file_id`로 검색 범위를 제한해 기존 색인에 남은 다른 파일이 섞이지 않게 합니다. `filters`는 `mode`, 정수 YYYYMMDD인 `target_posted_at`을 받으며, `target_business_group_id`는 R2·R3 평가 모드에서 필수이고 운영 모드에서는 생략할 수 있습니다. R1은 평가 모드에서도 사업 그룹을 필수로 요구하지 않습니다. 공용 `rag/common/`에는 `RetrievalError`, `validate_filters`, `build_where`, `build_predicate` 등이 구현돼 있습니다.
 
 ### 현재 `rag.common`에서 export되는 이름
 
@@ -58,7 +58,7 @@ R2·R3 검색 계약은 `retrieve(query, filters, top_k) -> [{id, text, score, m
 | 경우 | LangGraph 처리 |
 |---|---|
 | 결과 있음 | R별 결과·출처를 State에 저장하고 후속 Agent에 전달 |
-| 정상 0건 | 빈 리스트 `[]`로 받음. 검색 장애와 구분해 R별 경로로 진행 |
+| 정상 0건 | R1 자격은 `[]`·`EMPTY`, R1 RFP는 `""`·`EMPTY`. 다른 검색은 각 반환 계약의 빈 결과를 사용하며 검색 장애와 구분해 진행 |
 | 검색 실패 | `RetrievalError(source, reason, message, cause)`를 받음. `retryable=True`일 때 **해당 검색만 1회** 재시도 |
 | 최종 실패 | 오류의 `source`, `reason`, `retryable`, `message`, 문자열화한 `cause`와 사유·대체 경로를 기록 |
 
@@ -68,9 +68,21 @@ R2·R3 검색 계약은 `retrieve(query, filters, top_k) -> [{id, text, score, m
 
 | 검색 | 정상 0건 | 최종 실패 |
 |---|---|---|
-| R1 | 확보 원문과 기존 판정·보류 규칙으로 진행 | 참가자격은 기존 키워드 상위 8쪽, RFP는 최대 40,000자, 문서 검색 도구는 키워드 상위 3쪽으로 대체하고 기록. 인용 검증·가드 유지 |
+| R1 자격·RFP | 자격 `[]`·`EMPTY`, RFP `""`·`EMPTY`를 Agent에 전달. 빈 결과 자체는 대체 사유가 아님 | 결과 `None`·`FALLBACK`으로 두고 자격은 기존 키워드 상위 8쪽, RFP는 원본 문서 텍스트 최대 40,000자로 대체. 인용 검증·가드 유지 |
 | R2 | **검색 결과 0건**으로 기록하고 7~9번 생략 → 10번 | 검색 실패로 자료 확인 불가 기록, 7~9번 생략 → 10번 |
 | R3 | 관련 선례 없음으로 기록, 현재 공고 원문과 기존 기준으로 4번 진행 | 실패 사유 기록, 선례 없이 4번 진행 |
+
+`bd7e8ec`의 R1 노드는 색인 최종 실패 시 자격·RFP 검색을 모두 건너뛰고, 자격 검색과 RFP 검색이 각각 최종 실패했을 때도 원본 Agent 입력으로 진행합니다. `RetrievalError.retryable=True`일 때 해당 색인 또는 검색 호출만 한 번 재시도하며, 실패 이유는 `error=RetrievalError.to_state()`와 `"R1 검색 실패, 기존 방식 사용"` WARNING 로그에 남깁니다. 색인 성공 여부는 `r1_index`에 별도로 기록합니다.
+
+| 실패 위치 | State 저장값 | 이후 경로와 대체 기록 |
+|---|---|---|
+| R1 색인 최종 실패 | `r1_index`: `FAILED`, 색인 시도 1~2회와 색인 오류. `r1_qualification_pages=None`, `r1_qualification`: `FALLBACK`, `attempts=0`, 같은 오류 | 자격 검색은 호출하지 않고 기존 `find_qualification_pages(docs)` 사용. 자격 판정이 `ELIGIBLE`로 RFP 단계까지 가면 RFP 검색도 호출하지 않으며 `r1_rfp_text=None`, `r1_rfp`: `FALLBACK`, `attempts=0`, 같은 오류를 기록하고 기존 `documents_text` 사용. RFP 단계에 가지 않으면 `r1_rfp`는 없음 |
+| R1 자격 검색 최종 실패 | `r1_index`: `FOUND`, `r1_qualification_pages=None`, `r1_qualification`: `FALLBACK`, 검색 시도 1~2회와 검색 오류 | 기존 `find_qualification_pages(docs)` 사용. R1 근거가 없어 R3 선례 검색은 `NOT_RUN` |
+| R1 RFP 검색 최종 실패 | 기존 색인·자격 상태 보존, `r1_rfp_text=None`, `r1_rfp`: `FALLBACK`, 검색 시도 1~2회와 RFP 검색 오류 | 기존 `documents_text` 사용 |
+
+각 노드는 실패 결과를 반환할 때 `fallback=None`으로 두고, 그래프의 Agent 단계가 원본 입력을 **실제로 선택할 때** 자격은 `original_qualification_pages_selected`, RFP는 `original_documents_text_selected`를 기록합니다. `None`이면 해당 Agent 인자를 넘기지 않아 원본 함수를 사용하고, 정상 0건의 `[]`·`""`는 그대로 넘깁니다. RFP 노드는 원본 Requirements Agent와 같이 제안요청서(`RFP`)를 먼저 놓도록 `docs`를 안정 정렬해 `rfp_context`에 전달하며 State의 문서 순서는 바꾸지 않습니다.
+
+Agent의 **별도 문서 검색 도구**는 현재 R1 결과가 정상 0건이어도 원본 키워드 검색으로 대체하고 실패 WARNING을 남깁니다(`agent/tools/search_tool.py`). 자격·RFP 노드의 `EMPTY` 처리와 다른 이 정책은 담당자 확인이 필요한 별도 사항입니다.
 
 R2에서 의미 검색과 동일 기관 조회 중 일부만 실패하고 후보가 있으면 **부분 실패**와 누락 경로를 기록하고 확보 후보를 7번에 전달하는 것이 초기 구현안입니다. R2 입력 부족에 따른 검색 생략은 **미실행**으로 기록하며 정상 0건과 구분합니다. R2 후보 수(검색 20건·동일 기관 최대 5건)는 평가 후 조정할 시작값입니다.
 
@@ -100,15 +112,16 @@ R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에�
 
 | 구분 | 현재 상태 |
 |---|---|
-| 검색 본체·독립 노드 | R1·R2·R3 검색 본체 구현. R1 자격·RFP, R3 선례, R2 후보·분야 참고의 독립 노드와 상태·재시도 처리가 있음 |
-| 실제 `build_graph(deps)` 연결 | 문서 준비 → R1 자격 → R3 선례 → 기존 자격 Agent·검증을 연결. `ELIGIBLE`이면 R1 RFP 검색 → 기존 RFP Agent, `INELIGIBLE`이면 `early_exit`, `NEEDS_CHECK`이면 `waiting_human`으로 진행 |
+| 검색 본체·독립 노드 | 최신 main의 R1 색인·검색 본체와 R2·R3 검색 본체 유지. R1 자격·RFP 노드는 `bd7e8ec`에서 현재 문서 전달, 색인 실패 후 검색 생략, RFP 우선 정렬, 실패 State·로그를 반영. R3 선례, R2 후보·분야 참고의 독립 노드와 상태·재시도 처리 유지 |
+| 실제 `build_graph(deps)` 연결 | 문서 준비 → R1 자격 → R3 선례 → 기존 자격 Agent·검증을 연결. R3는 R1의 Q2~Q6 근거로 조건별 질의를 만들고 긴 질의를 토큰 상한에 맞춰 분할하며 최종 선례는 최대 5건. `ELIGIBLE`이면 R1 RFP 검색 → 기존 RFP Agent, `INELIGIBLE`이면 `early_exit`, `NEEDS_CHECK`이면 `waiting_human`으로 진행 |
 | `build_graph()` 분기 전용 경로 | deps 없이 호출하면 입력된 Eligibility로 세 결과 경로를 선택. Agent·검색은 실행하지 않음 |
-| R2·전체 통합 | R2 독립 노드는 구현됐지만 그래프에는 없음. 매칭·개찰·분야 참고·적합도·결과 저장은 기존 Flow와 서버 경로에 있으며 전체 LangGraph에 연결되지 않음 |
-| 서버 API·담당자 재개 | API 및 기존 Agent 재개 코드는 이 저장소에 존재. 서버 API는 현재 `build_graph`를 사용하지 않고, LangGraph 체크포인트 재개도 없음 |
-| 실제 API·데이터 검증 | R1 테스트 공고 `fx_kosaf_ismp`의 실제 색인 10건, 검색 `FOUND`·1회·근거 9쪽, 실패 시 `FALLBACK`·`None`을 확인. R1 결과로 만든 R3 Q2~Q6 질의는 각 587·587·622·357·566토큰으로 확인. 토큰 한도 검증용 합성 질의 8,208토큰을 실제 분할 함수로 8,190·19토큰의 두 조각으로 나눴고, 원문 보존과 8,191토큰 상한 준수, 각 조각의 실제 OpenAI 임베딩 성공(`embedding_ok=True`, API 측정 8,190·19토큰)을 확인. 기존 오류 공고를 그대로 재현한 검증은 아님 |
+| R2·전체 통합 | R2 독립 노드는 구현됐지만 그래프에는 없음. R2 후보·매칭·개찰·분야 참고와 최종 적합도 Agent·결과 저장을 LangGraph에 연결하는 작업은 미완료. 기존 Flow와 서버 경로의 구현과 구분 |
+| 서버 API·담당자 재개 | API 및 기존 Agent 재개 코드는 이 저장소에 존재. `service._run`은 현재 `BidReviewFlow.kickoff`를 실행하며 LangGraph 실행 경로 전환은 미완료. HITL 및 LangGraph 체크포인트 재개도 없음 |
+| 이전 실제 API·데이터 검증 | 앞선 검증에서 R1 테스트 공고 `fx_kosaf_ismp`의 실제 색인 10건, 검색 `FOUND`·1회·근거 9쪽, 실패 시 `FALLBACK`·`None`을 확인. R1 결과로 만든 R3 Q2~Q6 질의는 각 587·587·622·357·566토큰으로 확인. 토큰 한도 검증용 합성 질의 8,208토큰을 실제 분할 함수로 8,190·19토큰의 두 조각으로 나눴고, 원문 보존과 8,191토큰 상한 준수, 각 조각의 실제 OpenAI 임베딩 성공(`embedding_ok=True`, API 측정 8,190·19토큰)을 확인. 이번 `bd7e8ec` 회귀 테스트에서 API를 재호출한 결과는 아니며, 기존 오류 공고를 그대로 재현한 검증도 아님 |
 | 이전 Mock 회귀 테스트 보고 | 가짜 검색기·runner를 사용한 관련 회귀 테스트 145개 통과로 보고됨. 당시의 정확한 실행 명령과 테스트 범위는 현재 확인되지 않음 |
 | 2026-12-01 커밋 직전 재검증 | `tests/rag/workflow` 120개 통과, 실패 0개. 실행 명령: `.\.venv\Scripts\python.exe -m pytest tests/rag/workflow -q --disable-warnings --tb=short`. `pytest-asyncio` 설정 관련 경고 1종 확인 |
-| 미완료 통합 검증 | 실제 R3 선례 검색, 실제 검색 결과의 조건 내부 RRF 통합, Agent까지의 전체 통합 검증은 미완료 |
+| `bd7e8ec` 모의 회귀 검증 (2026-12-01) | `tests/rag/workflow` **128개 통과**, `tests/agent/agents/test_r1_optional_args.py` **13개 통과**, 실패 0개. 명령: `.\.venv\Scripts\python.exe -m pytest tests/rag/workflow -q --disable-warnings --tb=short` 및 `.\.venv\Scripts\python.exe -m pytest tests/agent/agents/test_r1_optional_args.py -q --disable-warnings --tb=short`. 가짜 임베딩·Agent runner·R3와 임시 Chroma를 사용한 검증이며 실제 OpenAI API를 호출하지 않음. 두 실행에서 `pytest-asyncio`의 fixture loop scope 미설정 경고 1종이 출력됨. `--disable-warnings`를 사용해 전체 경고 건수는 집계하지 않음 |
+| 미완료 통합 검증 | 실제 R3 선례 검색, 실제 검색 결과의 조건 내부 RRF 통합, R2·최종 적합도 Agent·서버·HITL까지의 LangGraph 전체 통합 검증은 미완료 |
 
 ### 2026-11-25 초기 작업의 파일별 기록 (당시 스냅샷)
 
