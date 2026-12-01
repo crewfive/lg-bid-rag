@@ -43,6 +43,7 @@ class WorkflowState(TypedDict):
     r1_rfp_text: NotRequired[str]
     r3_hits: NotRequired[list[dict[str, Any]]]
     r3_condition_status: NotRequired[dict[str, RetrievalStepStatus]]
+    r3_query_status: NotRequired[dict[str, list[dict[str, Any]]]]
     r2_candidates: NotRequired[list[dict[str, Any]]]
     r2_suitability_references: NotRequired[list[dict[str, Any]]]
     retrieval_status: NotRequired[RetrievalStatus]

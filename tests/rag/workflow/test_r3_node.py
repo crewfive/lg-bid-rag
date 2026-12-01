@@ -151,7 +151,7 @@ def test_queries_exclude_q1_skip_blank_and_preserve_r1_order():
         "Q2": "첫 문장\n둘째", "Q3": "첫 문장\n셋째", "Q6": "셋째"}
 
 
-def test_interleave_deduplicates_and_caps_at_ten():
+def test_interleave_deduplicates_and_caps_at_five():
     pages = [{"text": q, "query_ids": [q]} for q in ("Q2", "Q3", "Q4")]
     calls = []
 
@@ -164,7 +164,7 @@ def test_interleave_deduplicates_and_caps_at_ten():
 
     result = run({"r1_qualification_pages": pages}, fake)
     assert calls == [(q, {"top_k": 5, "reference_path": "references.json"}) for q in ("Q2", "Q3", "Q4")]
-    assert [h["id"] for h in result["r3_hits"]] == ["a", "j", "b", "f", "k", "c", "g", "l", "d", "h"]
+    assert [h["id"] for h in result["r3_hits"]] == ["a", "j", "b", "f", "k"]
     assert result["r3_hits"][0]["text"] == "Q2"  # 최초 검색 결과를 그대로 사용
     assert result["retrieval_status"]["r3"]["attempts"] == 3
 

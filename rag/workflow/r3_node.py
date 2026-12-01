@@ -3,30 +3,37 @@
 from collections.abc import Callable
 from typing import Any
 
-from rag.common import RetrievalError, validate_filters
+from rag.common import RetrievalError, rrf, validate_filters
 
+from .r3_tokens import embedding_encoding, split_query
 from .state import RetrievalStepStatus, WorkflowState
 
 
 CONDITIONS = ("Q2", "Q3", "Q4", "Q5", "Q6")
 PER_CONDITION = 5
-TOTAL_HITS = 10
+TOTAL_HITS = 5
 
 
 def r3_queries_from_r1(state: WorkflowState) -> dict[str, str]:
     """R1 결과 순서를 유지해 Q2~Q6별 조항을 묶는다."""
+    return {q: "\n".join(parts) for q, parts in _pages_by_condition(state).items()}
+
+
+def _pages_by_condition(state: WorkflowState) -> dict[str, list[str]]:
     grouped: dict[str, list[str]] = {q: [] for q in CONDITIONS}
     for page in state.get("r1_qualification_pages") or []:
-        if not isinstance(page, dict):
-            continue
-        content = page.get("text")
-        if not isinstance(content, str) or not content.strip():
-            continue
-        query_ids = page.get("query_ids") or []
-        for q in CONDITIONS:
-            if q in query_ids:
-                grouped[q].append(content.strip())
-    return {q: "\n".join(parts) for q, parts in grouped.items() if parts}
+        if isinstance(page, dict) and isinstance(page.get("text"), str) and page["text"].strip():
+            for q in CONDITIONS:
+                if q in (page.get("query_ids") or []):
+                    grouped[q].append(page["text"].strip())
+    return {q: parts for q, parts in grouped.items() if parts}
+
+
+def _merge_condition_hits(ranked: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Fuse chunk ranks; retain the first hit's original payload for each ID."""
+    by_id = {hit["id"]: hit for hits in reversed(ranked) for hit in reversed(hits)}
+    order = rrf([[hit["id"] for hit in hits] for hits in ranked])
+    return [by_id[identifier] for identifier, _ in order[:PER_CONDITION]]
 
 
 def interleave_hits(ranked: list[list[dict[str, Any]]]) -> list[dict[str, Any]]:
@@ -47,9 +54,11 @@ def search_r3(
 ) -> dict[str, Any]:
     """R3 결과와 단계 상태를 반환하며 기존 검색 상태는 보존한다."""
     condition_status: dict[str, RetrievalStepStatus] = {}
+    query_status: dict[str, list[dict[str, Any]]] = {}
 
     def update(hits: list[dict[str, Any]], status: RetrievalStepStatus) -> dict[str, Any]:
         return {"r3_hits": hits, "r3_condition_status": condition_status,
+                "r3_query_status": query_status,
                 "retrieval_status": {**state.get("retrieval_status", {}), "r3": status}}
 
     queries = r3_queries_from_r1(state)
@@ -66,26 +75,48 @@ def search_r3(
 
         retrieve = retrieve_for_agent
 
+    try:
+        encoding = embedding_encoding()
+        pages_by_condition = _pages_by_condition(state)
+        chunks_by_condition = {q: split_query(pages_by_condition[q], encoding) for q in queries}
+    except Exception as exc:
+        error = RetrievalError("R3", "config_error", f"R3 tokenizer unavailable: {exc}", exc).to_state()
+        return update([], {"outcome": "FAILED", "attempts": 0, "error": error, "fallback": None})
+
     ranked: list[list[dict[str, Any]]] = []
     attempts = 0
     last_error: dict[str, Any] | None = None
-    for q, query in queries.items():
-        for attempt in (1, 2):
-            attempts += 1
-            try:
-                hits = retrieve(query, filters, top_k=PER_CONDITION, reference_path=reference_path)
-                ranked.append(hits)
-                condition_status[q] = {"outcome": "FOUND" if hits else "EMPTY", "attempts": attempt,
-                                       "error": None, "fallback": None}
-                break
-            except RetrievalError as exc:
-                if exc.retryable and attempt == 1:
-                    continue
-                last_error = exc.to_state()
-                ranked.append([])
-                condition_status[q] = {"outcome": "FAILED", "attempts": attempt,
-                                       "error": last_error, "fallback": None}
-                break
+    for q, chunks in chunks_by_condition.items():
+        chunk_hits: list[list[dict[str, Any]]] = []
+        query_status[q] = []
+        condition_error = None
+        condition_attempts = 0
+        for query, tokens in chunks:
+            errors: list[dict[str, Any]] = []
+            for attempt in (1, 2):
+                attempts += 1
+                condition_attempts += 1
+                try:
+                    hits = retrieve(query, filters, top_k=PER_CONDITION, reference_path=reference_path)
+                    chunk_hits.append(hits)
+                    query_status[q].append({"tokens": tokens, "attempts": attempt,
+                                            "outcome": "FOUND" if hits else "EMPTY",
+                                            "error": None, "errors": errors})
+                    break
+                except RetrievalError as exc:
+                    errors.append(exc.to_state())
+                    if exc.retryable and attempt == 1:
+                        continue
+                    condition_error = last_error = errors[-1]
+                    chunk_hits.append([])
+                    query_status[q].append({"tokens": tokens, "attempts": attempt,
+                                            "outcome": "FAILED", "error": last_error,
+                                            "errors": errors})
+                    break
+        hits = chunk_hits[0] if len(chunks) == 1 else _merge_condition_hits(chunk_hits)
+        ranked.append(hits)
+        condition_status[q] = {"outcome": "FOUND" if hits else "FAILED" if condition_error else "EMPTY",
+                               "attempts": condition_attempts, "error": condition_error, "fallback": None}
     merged = interleave_hits(ranked)
     outcome = "FOUND" if merged else "FAILED" if last_error else "EMPTY"
     return update(merged, {"outcome": outcome, "attempts": attempts,
