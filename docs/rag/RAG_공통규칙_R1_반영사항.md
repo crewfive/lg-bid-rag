@@ -362,10 +362,10 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
   - `docs` 중 읽기에 성공한(ok) 문서만 봅니다. 하나도 없으면 0건입니다. 공고서가 있는지(ETC까지 볼지)도 같은 범위에서 판단합니다.
   - `rfp_context`는 원래 받던 `docs`를, 문서 검색 도구는 도구가 받은 `docs`로 만든 `file_ids`를 씁니다. `docs`·`file_ids`가 `None`이면 좁히지 않습니다(하위 호환).
   - `qualification_evidence`를 `docs` 없이, `search_documents`를 `file_ids` 없이 부르면 WARNING을 남깁니다: "docs 없이 호출 — 검색 범위가 색인 전체(평가 모드 누출 위험)". 검색 결과는 그대로입니다.
-- **내용이 바뀐 파일은 다시 색인합니다.** (2026-12-01) `index_notice`는 문서마다 내용 해시(단위별 텍스트를 이어 붙인 sha256, 단위 경계 포함)를 metadata `content_hash`에 저장합니다.
-  - 같은 (bid_no, bid_ord, file_id)가 이미 있으면 해시를 비교합니다. 같으면 건너뛰고(`skipped`), 다르면 옛 청크를 지우고 다시 색인합니다(`reindexed`, INFO 로그). `reindexed`의 청크 수는 `indexed`에도 들어갑니다.
-  - **예외: 해시가 없는 옛 색인은 내용이 바뀌었어도 건너뜁니다.** 비교할 값이 없고, '다름'으로 보면 평가 색인(chroma_v2)까지 다시 임베딩하게 되기 때문입니다.
-  - 순서는 지우기 → 임베딩 → 넣기입니다. 도중에 실패하면 `RetrievalError`를 내고 그 file_id는 비어 있으며, 다음 실행에서 색인됩니다(그때는 `indexed`에만 들어감). 넣다가 실패하면 일부 들어간 청크도 지웁니다. 새 내용에서 청크가 안 나와도 옛 청크는 지웁니다(`not_indexed`).
+- **바뀌었거나 반쯤 들어간 파일은 다시 색인합니다.** (2026-12-01) `index_notice`는 청크마다 두 값을 metadata에 저장합니다. `content_hash`는 문서 해시(`kind`, 파일 이름, 단위별 텍스트를 이어 붙인 sha256, 단위 경계 포함)이고, `chunk_total`은 그 파일에서 실제로 넣은 청크 수입니다(빈 청크 제외).
+  - 같은 (bid_no, bid_ord, file_id)가 이미 있으면 해시와 청크 수를 비교합니다. 해시가 같고 저장된 청크 수가 `chunk_total`과 같으면 건너뜁니다(`skipped`). 해시가 다르거나(분류 규칙이 바뀌어 `kind`만 달라진 경우 포함), 청크 수가 다르면(반쯤 들어간 파일) 옛 청크를 지우고 다시 색인합니다(`reindexed`, INFO 로그). `reindexed`의 청크 수는 `indexed`에도 들어갑니다.
+  - **예외: 두 칸이 모두 없는 옛 색인은 내용이 바뀌었어도 건너뜁니다.** 비교할 값이 없고, '다름'으로 보면 평가 색인(chroma_v2)까지 다시 임베딩하게 되기 때문입니다. 해시만 있고 `chunk_total`이 없는 색인(`b924879`)은 그때처럼 본문 해시만 비교합니다. 이때 `kind`·파일 이름이나 청크 수는 보지 않습니다.
+  - 순서는 지우기 → 임베딩 → 넣기입니다. 도중에 실패하면 `RetrievalError`를 내고 그 file_id는 비어 있으며, 다음 실행에서 색인됩니다(그때는 `indexed`에만 들어감). 넣다가 실패하면 일부 들어간 청크도 지우고, 지우지 못했거나 프로그램이 꺼져 일부만 남아도 다음 실행에서 `chunk_total`로 알아채 다시 색인합니다. 새 내용에서 청크가 안 나와도 옛 청크는 지웁니다(`not_indexed`).
 - **`rfp_context`에 넘기는 `docs`는 원본 Requirements Agent처럼 제안요청서(`RFP`)를 앞에 놓습니다.** 나머지 순서는 그대로 둡니다(`sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)`). `rfp_context`는 40,000자 이하이면 받은 순서대로 이어 붙이므로, 정렬하지 않으면 Agent 입력이 원본과 달라집니다. 정렬은 노드가 합니다. (2026-12-01)
 - R1 함수는 **재시도하지 않습니다.** 재시도는 노드가 `retryable=True`일 때 1회 합니다(공통 규칙).
 - **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
@@ -421,9 +421,9 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 
 - 입력: `index_notice(bid_no, bid_ord, docs)`, `docs`는 `ParsedDocument` 목록입니다. 청크는 `rag/r1/chunker.py`(3-4 규칙, 기준 구현 `experiments/r1_eval/chunker_final.py`와 같은 결과)로 만듭니다.
 - 반환: `{"indexed": {file_id: 청크 수}, "skipped": [file_id], "not_indexed": {file_id: 이유}, "reindexed": [file_id]}`. 읽기 실패 문서와 청크가 0개인 문서는 `not_indexed`입니다. 실패하면 `RetrievalError(source="R1")`이고, 그 전에 끝난 file_id는 색인된 채로 남습니다(파일 단위로 한 번에 넣음).
-- 다시 색인할 때: 같은 (bid_no, bid_ord, file_id)가 이미 있으면 `content_hash`를 비교해, 같으면 `skipped`, 다르면 옛 청크를 지우고 다시 색인합니다(`reindexed`). 해시가 없는 옛 색인은 건너뜁니다(3-12). 차수가 다르면 따로 색인합니다.
+- 다시 색인할 때: 같은 (bid_no, bid_ord, file_id)가 이미 있으면 `content_hash`와 청크 수(`chunk_total`)를 비교해, 둘 다 맞으면 `skipped`, 아니면 옛 청크를 지우고 다시 색인합니다(`reindexed`). 두 칸이 없는 옛 색인은 건너뜁니다(3-12). 차수가 다르면 따로 색인합니다.
 - 저장: 컬렉션 `r1_chunks` 하나, 위치는 `RAG_CHROMA_PATH`(공통 설정). 임베딩은 `index_text`, 저장 문서는 원문 `text`입니다. BM25는 검색할 때 필터를 통과한 청크로 만듭니다.
-- 메타데이터 칸: `bid_no`, `bid_ord`, `file_id`, `kind`, `page_start`, `page_end`, `section_path`, `is_table`(항상 False), `text_type`("source"), `file_name`, `index_text`(조항 제목 접두어를 붙인 색인용 글, BM25용), `content_hash`(문서 내용 해시, 2026-12-01. 그 전에 만든 색인에는 없음). 누출 방지 칸(`posted_at` 등)은 R1이 쓰지 않아 넣지 않습니다. 제안요청정보(`rfp_info`)도 kind·file_id 그대로 같은 방식으로 색인합니다.
+- 메타데이터 칸: `bid_no`, `bid_ord`, `file_id`, `kind`, `page_start`, `page_end`, `section_path`, `is_table`(항상 False), `text_type`("source"), `file_name`, `index_text`(조항 제목 접두어를 붙인 색인용 글, BM25용), `content_hash`(`kind`·파일 이름·본문 해시)와 `chunk_total`(그 파일의 저장된 청크 수, int)(2026-12-01. 그 전에 만든 색인에는 없음). 누출 방지 칸(`posted_at` 등)은 R1이 쓰지 않아 넣지 않습니다. 제안요청정보(`rfp_info`)도 kind·file_id 그대로 같은 방식으로 색인합니다.
 - `ParsedDocument.fmt`(새 칸, 기본 None): 첫 바이트로 판별한 실제 형식(pdf/hwp/hwpx)입니다. `read_document_structured` 결과의 `"format"` 키로 `G2BDocumentSource`가 채웁니다. 청크의 PDF 줄 잇기가 이 값을 씁니다(없으면 확장자로 판단).
 - 한글 구간 문서의 겹침 제거: 구간 시작을 (n−1)×2700으로 계산합니다. 마지막을 뺀 구간이 정확히 3,000자가 아니면 그 문서만 겹침 제거를 건너뛰고(겹친 채로 청크) WARNING 로그를 남깁니다.
 

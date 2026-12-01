@@ -177,13 +177,13 @@ def rows_of(bid, fid="f1"):
     return got["ids"], got["documents"], [m.get("content_hash") for m in got["metadatas"]]
 
 
-def drop_hash(bid):
-    """content_hash를 넣기 전에 만든 옛 색인처럼 만든다 (그 칸 없이 지웠다가 다시 넣는다)."""
+def rewrite_meta(bid, *drop, **put):
+    """예전 코드로 만든 색인처럼 metadata를 바꾼다 (칸을 없애려면 지웠다가 다시 넣어야 한다)."""
     col = collection()
     got = col.get(where={"bid_no": bid}, include=["metadatas", "documents", "embeddings"])
     col.delete(ids=got["ids"])
     col.add(ids=got["ids"], documents=got["documents"], embeddings=got["embeddings"],
-            metadatas=[{k: v for k, v in m.items() if k != "content_hash"} for m in got["metadatas"]])
+            metadatas=[{**{k: v for k, v in m.items() if k not in drop}, **put} for m in got["metadatas"]])
 
 
 def test_changed_content_replaces_old_chunks(store, caplog):
@@ -215,7 +215,7 @@ def test_unit_boundary_change_is_a_content_change():
 
 def test_old_chunks_without_hash_are_skipped_even_if_content_changed(store):
     r1_index.index_notice("C2", "000", [doc("f1", text=OLD)])
-    drop_hash("C2")
+    rewrite_meta("C2", "content_hash", "chunk_total")
     assert rows_of("C2")[2] == [None]
     calls = len(store.calls)
     res = r1_index.index_notice("C2", "000", [doc("f1", text=NEW)])
@@ -283,3 +283,77 @@ def test_changed_content_without_chunks_still_removes_old_chunks(store):
     res = r1_index.index_notice("C6", "000", [doc("f1", text="")])
     assert res == {"indexed": {}, "skipped": [], "not_indexed": {"f1": "청크 없음"}, "reindexed": []}
     assert rows_of("C6")[0] == []
+
+
+# ---------------------------------------------------------------- 반쯤 들어간 파일·kind 변경도 다시 색인
+
+def test_chunk_total_is_number_of_stored_chunks_without_blank_ones(store, monkeypatch):
+    with monkeypatch.context() as m:
+        _with_blank_chunks(m, {2: " "})  # 빈 청크는 저장하지 않으므로 전체 수에도 넣지 않는다
+        r1_index.index_notice("D1", "000", [doc("f1", text=THREE)])
+        got = collection().get(where={"bid_no": "D1"}, include=["metadatas"])
+        assert len(got["ids"]) == 2 and {x["chunk_total"] for x in got["metadatas"]} == {2}
+        assert r1_index.index_notice("D1", "000", [doc("f1", text=THREE)])["skipped"] == ["f1"]  # 매번 다시 색인하지 않음
+
+
+def test_half_indexed_file_is_reindexed(store, caplog):
+    r1_index.index_notice("D2", "000", [doc("f1", text=THREE), doc("f2", text=THREE)])
+    ids = rows_of("D2")[0]
+    assert len(ids) == 3
+    collection().delete(ids=ids[1:])  # 넣는 도중 프로그램이 꺼져 일부만 남은 상태 (해시는 같음)
+    with caplog.at_level("INFO", logger=r1_index.__name__):
+        res = r1_index.index_notice("D2", "000", [doc("f1", text=THREE), doc("f2", text=THREE)])
+    assert res == {"indexed": {"f1": 3}, "skipped": ["f2"], "not_indexed": {}, "reindexed": ["f1"]}
+    assert sorted(rows_of("D2")[0]) == sorted(ids)
+    assert any("D2/000 f1" in r.getMessage() and "1/3" in r.getMessage() for r in caplog.records)
+    assert r1_index.index_notice("D2", "000", [doc("f1", text=THREE)])["skipped"] == ["f1"]
+
+
+def test_partial_chunks_left_by_failed_cleanup_are_reindexed_next_run(store, monkeypatch):
+    real_open = r1_index._open_collection
+
+    class NoCleanup(PartialAdd):
+        def delete(self, **kw):
+            raise _api_error("InternalServerError", 503)
+    with monkeypatch.context() as m:
+        m.setattr(r1_index, "_open_collection", lambda: NoCleanup(real_open()))
+        with pytest.raises(RetrievalError):
+            r1_index.index_notice("D3", "000", [doc("f1", text=THREE)])
+    assert len(rows_of("D3")[0]) == 1  # 정리까지 실패해 새 해시를 가진 청크 하나가 남음
+    res = r1_index.index_notice("D3", "000", [doc("f1", text=THREE)])
+    assert res["reindexed"] == ["f1"] and len(rows_of("D3")[0]) == 3
+
+
+@pytest.mark.parametrize("changed", [{"kind": AttachmentKind.RFP}, {"name": "바뀐 이름.hwp"}])
+def test_kind_or_file_name_change_is_reindexed(store, changed):
+    r1_index.index_notice("D4", "000", [doc("f1", text=OLD)])
+    new = doc("f1", text=OLD, **changed)
+    assert r1_index.index_notice("D4", "000", [new])["reindexed"] == ["f1"]
+    meta = collection().get(where={"bid_no": "D4"}, include=["metadatas"])["metadatas"]
+    assert [(m["kind"], m["file_name"]) for m in meta] == [(new.kind.value, new.file_name)]
+    assert r1_index.index_notice("D4", "000", [new])["skipped"] == ["f1"]
+
+
+def test_old_chunks_without_new_fields_are_skipped(store):
+    """content_hash·chunk_total이 없는 옛 색인(chroma_v2 등)은 청크 수나 kind가 달라도 건너뛴다."""
+    r1_index.index_notice("D5", "000", [doc("f1", text=THREE)])
+    rewrite_meta("D5", "content_hash", "chunk_total")
+    collection().delete(ids=rows_of("D5")[0][1:])
+    calls = len(store.calls)
+    res = r1_index.index_notice("D5", "000", [doc("f1", text=THREE, kind=AttachmentKind.RFP)])
+    assert res == {"indexed": {}, "skipped": ["f1"], "not_indexed": {}, "reindexed": []}
+    assert len(store.calls) == calls and len(rows_of("D5")[0]) == 1
+
+
+def test_chunks_with_text_only_hash_and_no_total_behave_as_before(store):
+    """b924879 때 만든 색인(본문만의 해시, chunk_total 없음): 본문이 같으면 건너뛰고 다르면 다시 색인한다."""
+    import hashlib
+
+    old_hash = hashlib.sha256(OLD.encode("utf-8")).hexdigest()  # 쪽이 하나면 본문 그대로의 sha256
+    r1_index.index_notice("D6", "000", [doc("f1", text=OLD)])
+    rewrite_meta("D6", "chunk_total", content_hash=old_hash)
+    calls = len(store.calls)
+    assert r1_index.index_notice("D6", "000", [doc("f1", text=OLD)])["skipped"] == ["f1"]
+    assert len(store.calls) == calls
+    assert r1_index.index_notice("D6", "000", [doc("f1", text=NEW)])["reindexed"] == ["f1"]
+    assert rows_of("D6")[1] == [NEW]
