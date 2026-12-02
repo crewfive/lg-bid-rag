@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from contracts.schemas import AttachmentKind, Budget, Domain, RfpSummary, TextItem
+from contracts.schemas import AttachmentKind, Budget, Domain, Eligibility, RfpSummary, TextItem
 from rag.common import RetrievalError
 from rag.workflow import build_graph
 from tests.fixtures import load_fixture_request
@@ -12,7 +12,8 @@ from tests.fixtures import load_fixture_request
 
 def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
         r3_error=None, rfp_text="RFP 조항", rfp_error=None,
-        overall="ELIGIBLE", supplied=False, prior_status=None, r2_candidates=None, r2_error=None):
+        overall="ELIGIBLE", supplied=False, prior_status=None, r2_candidates=None, r2_error=None,
+        entry=None, fitness_calls=None):
     calls = []
     request = load_fixture_request("fx_forecast_reissue")
     docs = [SimpleNamespace(kind=AttachmentKind.NOTICE_DOC)]
@@ -87,9 +88,15 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
                                selected_ids=[], candidate_ids=[])
 
     monkeypatch.setattr("rag.workflow.graph.match_candidates", match)
-    monkeypatch.setattr("rag.workflow.graph.review_fitness", lambda *_args, **_kw: (
-        SimpleNamespace(opinion="HIGH"), []))
+    def review(*args, **kwargs):
+        if fitness_calls is not None:
+            fitness_calls.append((args, kwargs))
+        return SimpleNamespace(opinion="HIGH"), []
+
+    monkeypatch.setattr("rag.workflow.graph.review_fitness", review)
     initial = {"request": request}
+    if entry:
+        initial.update(entry)
     if prior_status is not None:
         initial["retrieval_status"] = prior_status
     if supplied:
@@ -125,6 +132,99 @@ def test_order_and_state(monkeypatch):
     assert result["workflow_step"] == "fitness"
     assert result["r2_query"] == "\n".join((request.notice.name, "AI_INTELLIGENT", "도시 데이터 플랫폼 구축"))
     assert result["retrieval_status"]["r2_candidates"]["outcome"] == "FOUND"
+
+
+def test_rfp_entry_indexes_without_eligibility_search(monkeypatch):
+    result, calls, request, _, _ = run(monkeypatch, entry={
+        "entry_stage": "RFP_ANALYSIS", "eligibility": {"overall": "ELIGIBLE"}})
+    names = [call[0] for call in calls]
+    assert names == ["fetch"] * len(request.attachments) + [
+        "index", "filters", "rfp", "analyze", "filters", "r2", "match"]
+    assert result["retrieval_status"]["r1_index"]["outcome"] == "FOUND"
+    assert result["retrieval_status"]["r1_rfp"]["outcome"] == "FOUND"
+    assert result["status"] == "DONE"
+
+
+def test_rfp_entry_index_failure_uses_original_documents(monkeypatch):
+    error = RetrievalError("R1", "timeout", "index unavailable")
+    result, calls, *_ = run(monkeypatch, index_error=error, entry={
+        "entry_stage": "RFP_ANALYSIS", "eligibility": {"overall": "ELIGIBLE"}})
+    names = [call[0] for call in calls]
+    assert names.count("index") == 2
+    assert "rfp" not in names and "analyze" in names
+    assert result["retrieval_status"]["r1_index"]["outcome"] == "FAILED"
+    assert result["retrieval_status"]["r1_rfp"]["outcome"] == "FALLBACK"
+
+
+def test_fitness_entry_skips_eligibility_and_rfp(monkeypatch):
+    absent = TextItem(text="기재 없음")
+    summary = RfpSummary(scope=TextItem(text="도시 데이터 플랫폼 구축"), period=absent,
+                         budget=Budget(), staffing=absent, track_record=absent,
+                         evaluation=absent, cautions=absent)
+    result, calls, request, *_ = run(monkeypatch, entry={
+        "entry_stage": "FITNESS", "eligibility": {"overall": "ELIGIBLE"},
+        "rfp_summary": summary})
+    names = [call[0] for call in calls]
+    assert names == ["fetch"] * len(request.attachments) + ["filters", "r2", "match"]
+    assert result["rfp_summary"] == summary and result["status"] == "DONE"
+
+
+@pytest.mark.parametrize("stage,expected_tail", [
+    ("RFP_ANALYSIS", ["index", "filters", "rfp", "analyze", "filters", "r2", "match"]),
+    ("FITNESS", ["filters", "r2", "match"]),
+])
+def test_unconfirmed_eligibility_enters_later_stage(monkeypatch, stage, expected_tail):
+    eligibility = Eligibility(overall="NEEDS_CHECK", unconfirmed=True)
+    entry = {"entry_stage": stage, "eligibility": eligibility.model_dump(mode="json")}
+    if stage == "FITNESS":
+        absent = TextItem(text="기재 없음")
+        entry["rfp_summary"] = RfpSummary(
+            scope=TextItem(text="도시 데이터 플랫폼 구축"), period=absent, budget=Budget(),
+            staffing=absent, track_record=absent, evaluation=absent, cautions=absent)
+
+    result, calls, request, *_ = run(monkeypatch, entry=entry)
+
+    assert [call[0] for call in calls] == ["fetch"] * len(request.attachments) + expected_tail
+    assert result["eligibility"]["overall"] == "NEEDS_CHECK"
+    assert result["eligibility"]["unconfirmed"] is True
+    assert result["status"] == "DONE"
+
+
+def test_fitness_entry_passes_reused_sections_and_new_documents(monkeypatch):
+    eligibility = Eligibility(overall="ELIGIBLE")
+    absent = TextItem(text="기재 없음")
+    summary = RfpSummary(scope=TextItem(text="기존 RFP 범위"), period=absent,
+                         budget=Budget(), staffing=absent, track_record=absent,
+                         evaluation=absent, cautions=absent)
+    notes = ["담당자 자격 확인: 검토 완료", "재분석 요청 사유: 경쟁사 확인"]
+    fitness_calls = []
+    result, calls, request, docs, _ = run(monkeypatch, entry={
+        "entry_stage": "FITNESS", "eligibility": eligibility.model_dump(mode="json"),
+        "rfp_summary": summary, "is_sw_project": False, "sw_basis": "기존 SW 판단",
+        "human_notes": notes}, fitness_calls=fitness_calls)
+
+    assert [call[0] for call in calls] == ["fetch"] * len(request.attachments) + ["filters", "r2", "match"]
+    assert len(fitness_calls) == 1
+    args, kwargs = fitness_calls[0]
+    assert args[1] == request
+    assert args[2] == result["documents"] == [docs[0]] * len(request.attachments)
+    assert args[3] == eligibility
+    assert args[4] == summary
+    assert args[5:8] == (False, "기존 SW 판단", notes)
+    assert args[8] == result["r2_matching"]
+    assert kwargs == {"suitability_refs": None}
+
+
+@pytest.mark.parametrize("entry", [
+    {"entry_stage": "UNKNOWN"},
+    {"entry_stage": "RFP_ANALYSIS"},
+    {"entry_stage": "RFP_ANALYSIS", "eligibility": {"overall": "NEEDS_CHECK"}},
+    {"entry_stage": "FITNESS", "eligibility": {"overall": "ELIGIBLE"}},
+    {"entry_stage": "FITNESS", "eligibility": {"overall": "ELIGIBLE"}, "rfp_summary": {}},
+])
+def test_later_entry_requires_valid_previous_sections(monkeypatch, entry):
+    with pytest.raises(ValueError):
+        run(monkeypatch, entry=entry)
 
 
 @pytest.mark.parametrize("case,candidates,error,outcome,attempts", [

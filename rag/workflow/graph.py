@@ -7,11 +7,11 @@ from langgraph.graph import END, START, StateGraph
 
 from agent.flow.flow import STAGE_MESSAGES, FlowDeps, analyze_requirements, judge_eligibility, match_candidates, review_fitness
 from agent.knowledge.leakage import target_filters
-from contracts.schemas import Eligibility, Stage
+from contracts.schemas import Eligibility, Overall, RfpSummary, Stage
 from rag.common import RetrievalError
 
 from .routing import ROUTES, route_eligibility
-from .r1_node import search_r1_qualification, search_r1_rfp
+from .r1_node import prepare_r1_rfp_index, search_r1_qualification, search_r1_rfp
 from .r2_node import get_r2_suitability_references, search_r2_candidates
 from .r2_query import build_r2_query
 from .r3_node import search_r3
@@ -45,6 +45,29 @@ def _documents(state: WorkflowState, deps: FlowDeps) -> list:
 
 def _prepare_documents(state: WorkflowState, deps: FlowDeps) -> dict:
     return {"documents": _documents(state, deps)}
+
+
+def _route_entry(state: WorkflowState) -> str:
+    """Validate reused sections before entering a later stage."""
+    try:
+        stage = Stage(state.get("entry_stage", Stage.ELIGIBILITY))
+    except ValueError as exc:
+        raise ValueError("entry_stage must be ELIGIBILITY, RFP_ANALYSIS or FITNESS") from exc
+    if stage is Stage.ELIGIBILITY:
+        return "r1_qualification"
+    try:
+        eligibility = Eligibility.model_validate(state["eligibility"])
+    except (KeyError, ValueError) as exc:
+        raise ValueError(f"{stage.value} entry requires valid eligibility") from exc
+    if eligibility.overall is not Overall.ELIGIBLE and not eligibility.unconfirmed:
+        raise ValueError(f"{stage.value} entry requires eligible or unconfirmed eligibility")
+    if stage is Stage.RFP_ANALYSIS:
+        return "r1_rfp_index"
+    try:
+        RfpSummary.model_validate(state["rfp_summary"])
+    except (KeyError, ValueError) as exc:
+        raise ValueError("FITNESS entry requires valid rfp_summary") from exc
+    return "r2_candidates"
 
 
 def _filters(state: WorkflowState) -> dict:
@@ -180,6 +203,7 @@ def build_graph(deps: FlowDeps | None = None, *, reference_path: str | None = No
             raise ValueError("build_graph(deps)에는 R3 reference_path가 필요합니다")
         graph.add_node("documents", _at_stage(partial(_prepare_documents, deps=deps), Stage.ELIGIBILITY))
         graph.add_node("r1_qualification", _at_stage(_r1_qualification, Stage.ELIGIBILITY))
+        graph.add_node("r1_rfp_index", _at_stage(prepare_r1_rfp_index, Stage.RFP_ANALYSIS))
         graph.add_node("r3_precedents", _at_stage(partial(_r3_precedents, reference_path=reference_path), Stage.ELIGIBILITY))
         graph.add_node("r1_rfp", _at_stage(_r1_rfp, Stage.RFP_ANALYSIS))
         graph.add_node("r2_candidates", _at_stage(_r2_candidates, Stage.FITNESS))
@@ -194,7 +218,12 @@ def build_graph(deps: FlowDeps | None = None, *, reference_path: str | None = No
         graph.add_edge(START, "eligibility")
     else:
         graph.add_edge(START, "documents")
-        graph.add_edge("documents", "r1_qualification")
+        graph.add_conditional_edges("documents", _route_entry, {
+            "r1_qualification": "r1_qualification",
+            "r1_rfp_index": "r1_rfp_index",
+            "r2_candidates": "r2_candidates",
+        })
+        graph.add_edge("r1_rfp_index", "r1_rfp")
         graph.add_edge("r1_qualification", "r3_precedents")
         graph.add_edge("r3_precedents", "eligibility")
     if deps is None:

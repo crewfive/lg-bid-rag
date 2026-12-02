@@ -17,6 +17,36 @@ from .state import RetrievalStepStatus, WorkflowState
 log = logging.getLogger(__name__)
 
 
+def prepare_r1_rfp_index(
+    state: WorkflowState, *, index: Callable[..., dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """RFP 단계 재진입 시 자격 검색 없이 현재 문서의 R1 색인을 준비한다."""
+    request = state.get("request")
+    notice = request.notice if isinstance(request, AnalyzeRequest) else None
+    bid_no = getattr(notice, "bid_no", None)
+    bid_ord = getattr(notice, "bid_ord", None)
+    if not all(isinstance(value, str) and value.strip() for value in (bid_no, bid_ord)):
+        error = RetrievalError("R1", "invalid_filter", "request.notice.bid_no와 bid_ord가 필요합니다")
+        status = {"outcome": "FAILED", "attempts": 0, "error": error.to_state(), "fallback": None}
+    else:
+        if index is None:
+            from rag.r1 import index_notice
+
+            index = index_notice
+        for attempt in (1, 2):
+            try:
+                index(bid_no, bid_ord, state["documents"])
+                status = {"outcome": "FOUND", "attempts": attempt, "error": None, "fallback": None}
+                break
+            except RetrievalError as exc:
+                if exc.retryable and attempt == 1:
+                    continue
+                status = {"outcome": "FAILED", "attempts": attempt,
+                          "error": exc.to_state(), "fallback": None}
+                break
+    return {"retrieval_status": {**state.get("retrieval_status", {}), "r1_index": status}}
+
+
 def _fallback(target: str, bid_no: Any, bid_ord: Any, attempts: int, error: dict[str, Any] | None) -> RetrievalStepStatus:
     """최종 실패 상태를 만들고 WARNING을 남긴다. target: 로그에 적을 대상(색인 실패면 그것도 적는다)."""
     log.warning("[%s/%s] R1 검색 실패, 기존 방식 사용 (%s): %s", bid_no, bid_ord, target, error)

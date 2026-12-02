@@ -29,6 +29,7 @@ class RetrievalStatus(TypedDict):
 
 
 class WorkflowState(TypedDict):
+    entry_stage: NotRequired[Stage]  # 생략 시 최초 분석(ELIGIBILITY)
     # build_graph(deps)면 자격 노드가 채운다. deps 없이 부르면 호출자가 검증된 Eligibility를 넣는다.
     eligibility: NotRequired[dict[str, Any]]
     request: NotRequired[AnalyzeRequest]
