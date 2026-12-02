@@ -1,6 +1,6 @@
 from rag.paths import data_path
 from rag.evaluation_tools import weighted_rrf, provenance
-from rag.retrieval_config import default_manifest, r3_search_defaults
+from rag.retrieval_config import default_manifest, r3_search_defaults, r2_search_defaults
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -70,9 +70,9 @@ def retrieve(
         if _source not in {"R2", "R3"}: raise ValueError("invalid source")
         validate_filters(filters, source=_source)
         if method is None:
-            method, selected_vector, selected_bm25 = r3_search_defaults() if _source == "R3" else ("vector", 1.0, 1.0)
+            method, selected_vector, selected_bm25 = r3_search_defaults() if _source == "R3" else r2_search_defaults()
         else:
-            selected_vector, selected_bm25 = (1.0, 2.0) if method == "hybrid_weighted" and _source == "R3" else (1.0, 1.0)
+            selected_vector, selected_bm25 = (1.0, 2.0) if method == "hybrid_weighted" else (1.0, 1.0)
         if vector_weight is None:
             vector_weight = selected_vector
         if bm25_weight is None:
