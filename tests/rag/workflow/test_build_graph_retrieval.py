@@ -13,7 +13,7 @@ from tests.fixtures import load_fixture_request
 def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
         r3_error=None, rfp_text="RFP 조항", rfp_error=None,
         overall="ELIGIBLE", supplied=False, prior_status=None, r2_candidates=None, r2_error=None,
-        entry=None, fitness_calls=None):
+        entry=None, fitness_calls=None, scope="도시 데이터 플랫폼 구축"):
     calls = []
     request = load_fixture_request("fx_forecast_reissue")
     docs = [SimpleNamespace(kind=AttachmentKind.NOTICE_DOC)]
@@ -77,7 +77,7 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
     def analyze(_deps, _request, passed_docs, _notes, _is_sw, _basis, *, rfp_text):
         calls.append(("analyze", passed_docs, rfp_text))
         absent = TextItem(text="기재 없음")
-        return RfpSummary(scope=TextItem(text="도시 데이터 플랫폼 구축"), period=absent,
+        return RfpSummary(scope=TextItem(text=scope), period=absent,
                           budget=Budget(), staffing=absent, track_record=absent,
                           evaluation=absent, cautions=absent, domains=[Domain.AI_INTELLIGENT]), []
 
@@ -130,8 +130,58 @@ def test_order_and_state(monkeypatch):
     assert calls[-2] == ("r2", result["r2_query"], filters, 5, request.notice.org)
     assert calls[-1] == ("match", result["r2_candidates"])
     assert result["workflow_step"] == "fitness"
-    assert result["r2_query"] == "\n".join((request.notice.name, "AI_INTELLIGENT", "도시 데이터 플랫폼 구축"))
+    assert result["r2_query"] == "도시 데이터 플랫폼 구축"
     assert result["retrieval_status"]["r2_candidates"]["outcome"] == "FOUND"
+
+
+@pytest.mark.parametrize("stage", ["ELIGIBILITY", "RFP_ANALYSIS", "FITNESS"])
+def test_scope_only_r2_query_in_each_entry_path(monkeypatch, stage):
+    absent = TextItem(text="기재 없음")
+    entry = {"entry_stage": stage}
+    if stage != "ELIGIBILITY":
+        entry["eligibility"] = {"overall": "ELIGIBLE"}
+    if stage == "FITNESS":
+        entry["rfp_summary"] = RfpSummary(
+            scope=TextItem(text="도시 데이터 플랫폼 구축"), period=absent,
+            budget=Budget(), staffing=absent, track_record=absent,
+            evaluation=absent, cautions=absent, domains=[Domain.AI_INTELLIGENT])
+
+    result, calls, request, _, filters = run(monkeypatch, entry=entry)
+
+    assert result["r2_query"] == "도시 데이터 플랫폼 구축"
+    assert ("r2", "도시 데이터 플랫폼 구축", filters, 5, request.notice.org) in calls
+    assert request.notice.name not in result["r2_query"]
+    assert Domain.AI_INTELLIGENT.value not in result["r2_query"]
+
+
+@pytest.mark.parametrize("stage", ["ELIGIBILITY", "RFP_ANALYSIS", "FITNESS"])
+@pytest.mark.parametrize("missing_scope", ["기재 없음", "  \n  "])
+def test_missing_task_scope_skips_both_search_routes_but_continues_fitness(
+    monkeypatch, stage, missing_scope,
+):
+    absent = TextItem(text="기재 없음")
+    entry = {"entry_stage": stage}
+    if stage != "ELIGIBILITY":
+        entry["eligibility"] = {"overall": "ELIGIBLE"}
+    if stage == "FITNESS":
+        entry["rfp_summary"] = RfpSummary(
+            scope=TextItem(text=missing_scope), period=absent, budget=Budget(),
+            staffing=absent, track_record=absent, evaluation=absent, cautions=absent)
+    fitness_calls = []
+    result, calls, *_ = run(
+        monkeypatch, entry=entry, scope=missing_scope, fitness_calls=fitness_calls)
+
+    names = [call[0] for call in calls]
+    assert "r2" not in names  # retrieve_candidates가 의미·동일 기관 검색을 함께 수행한다.
+    assert ("match", []) in calls
+    assert result["r2_query"] == "" and result["r2_candidates"] == []
+    assert result["retrieval_status"]["r2_candidates"] == {
+        "outcome": "NOT_RUN", "attempts": 0, "error": None,
+        "fallback": None, "reason": "no_usable_task_scope"}
+    assert result["r2_matching"].selected_ids == []
+    assert result["bid_result_queried"] is True
+    assert result["status"] == "DONE" and result["workflow_step"] == "fitness"
+    assert len(fitness_calls) == 1
 
 
 def test_rfp_entry_indexes_without_eligibility_search(monkeypatch):
@@ -242,7 +292,7 @@ def test_r2_search_outcomes_in_graph(monkeypatch, case, candidates, error, outco
     assert len([call for call in calls if call[0] == "r2"]) == attempts
     assert result["r2_candidates"] == ([] if outcome in {"EMPTY", "FAILED"} else candidates)
     assert next(call for call in calls if call[0] == "match")[1] == result["r2_candidates"]
-    assert result["r2_query"].startswith(request.notice.name)
+    assert result["r2_query"] == "도시 데이터 플랫폼 구축"
     assert all(call[2:] == (filters, 5, request.notice.org) for call in calls if call[0] == "r2")
     if outcome == "FAILED":
         assert result["retrieval_status"]["r2_candidates"]["error"] == error.to_state()

@@ -91,6 +91,11 @@ def _r1_rfp(state: WorkflowState) -> dict:
 def _r2_candidates(state: WorkflowState) -> dict:
     request = state["request"]
     query = build_r2_query(request.notice, state["rfp_summary"])
+    if not query:
+        return {"r2_query": "", "r2_candidates": [], "retrieval_status": {
+            **state.get("retrieval_status", {}), "r2_candidates": {
+                "outcome": "NOT_RUN", "attempts": 0, "error": None,
+                "fallback": None, "reason": "no_usable_task_scope"}}}
     return {"r2_query": query, **search_r2_candidates(
         state, query=query, filters=_filters(state), agency=request.notice.org)}
 

@@ -13,7 +13,7 @@ def summary(scope: str, domains: list[Domain] | None = None) -> RfpSummary:
     )
 
 
-def test_uses_only_notice_name_domains_and_written_scope():
+def test_uses_only_written_scope():
     notice = load_fixture_request("fx_forecast_reissue").notice.model_copy(update={
         "name": "도시 정보시스템 구축", "org": "발주기관 A"})
     rfp = summary("도시 데이터 플랫폼 구축. 주요 기능은 통합 검색이며 산출물은 설계서.",
@@ -21,16 +21,17 @@ def test_uses_only_notice_name_domains_and_written_scope():
 
     query = build_r2_query(notice, rfp)
 
-    assert query == ("도시 정보시스템 구축\nAI_INTELLIGENT\nISP_ISMP\n"
-                     "도시 데이터 플랫폼 구축. 주요 기능은 통합 검색이며 산출물은 설계서.")
+    assert query == "도시 데이터 플랫폼 구축. 주요 기능은 통합 검색이며 산출물은 설계서."
+    assert notice.name not in query
+    assert all(domain.value not in query for domain in rfp.domains)
     assert notice.org not in query
 
 
-def test_omits_missing_scope_and_repeated_content():
+def test_missing_scope_does_not_fall_back_to_title_or_domain():
     notice = load_fixture_request("fx_forecast_reissue").notice.model_copy(update={
         "name": "  정보시스템   구축  "})
-    assert build_r2_query(notice, summary("기재 없음", [Domain.NON_SW, Domain.NON_SW])) == (
-        "정보시스템 구축\nNON_SW")
+    assert build_r2_query(notice, summary("기재 없음", [Domain.NON_SW, Domain.NON_SW])) == ""
+    assert build_r2_query(notice, summary("  \n  ", [Domain.NON_SW])) == ""
     assert build_r2_query(notice, summary("  정보시스템 구축  ")) == "정보시스템 구축"
 
 
