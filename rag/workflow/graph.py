@@ -7,7 +7,7 @@ from langgraph.graph import END, START, StateGraph
 
 from agent.flow.flow import STAGE_MESSAGES, FlowDeps, analyze_requirements, judge_eligibility, match_candidates, review_fitness
 from agent.knowledge.leakage import target_filters
-from contracts.schemas import Eligibility, Overall, RfpSummary, Stage
+from contracts.schemas import AnalysisResult, AnalyzeRequest, Eligibility, Overall, RfpSummary, Stage
 from rag.common import RetrievalError
 
 from .routing import ROUTES, route_eligibility
@@ -68,6 +68,42 @@ def _route_entry(state: WorkflowState) -> str:
     except (KeyError, ValueError) as exc:
         raise ValueError("FITNESS entry requires valid rfp_summary") from exc
     return "r2_candidates"
+
+
+def build_initial_state(
+    request: AnalyzeRequest, *, entry_stage: Stage = Stage.ELIGIBILITY,
+    previous_result: AnalysisResult | None = None,
+    eligibility: Eligibility | None = None,
+    human_notes: list[str] | None = None,
+) -> WorkflowState:
+    """Build a fresh graph input from the sections needed by the selected stage.
+
+    For HITL continuation, the service supplies already reviewed eligibility and notes.
+    For reanalysis, previous_result supplies the sections retained by the old Flow.
+    """
+    if not isinstance(request, AnalyzeRequest):
+        raise ValueError("request must be AnalyzeRequest")
+    if previous_result is not None and not isinstance(previous_result, AnalysisResult):
+        raise ValueError("previous_result must be AnalysisResult")
+    if human_notes is not None and (not isinstance(human_notes, list)
+                                    or any(not isinstance(note, str) for note in human_notes)):
+        raise ValueError("human_notes must be a list of strings")
+    try:
+        stage = Stage(entry_stage)
+    except ValueError as exc:
+        raise ValueError("entry_stage must be ELIGIBILITY, RFP_ANALYSIS or FITNESS") from exc
+
+    state: WorkflowState = {"request": request, "entry_stage": stage,
+                            "human_notes": list(human_notes or [])}
+    if stage is not Stage.ELIGIBILITY:
+        retained = eligibility if eligibility is not None else (
+            previous_result.eligibility if previous_result is not None else None)
+        if retained is not None:
+            state["eligibility"] = Eligibility.model_validate(retained).model_dump(mode="json")
+        if stage is Stage.FITNESS and previous_result is not None and previous_result.rfp_summary is not None:
+            state["rfp_summary"] = RfpSummary.model_validate(previous_result.rfp_summary)
+        _route_entry(state)
+    return state
 
 
 def _filters(state: WorkflowState) -> dict:
