@@ -109,7 +109,7 @@ app = FastAPI(
     version="0.2.0",
     description=(
         "나라장터 공고 수집·화면값 조회·"
-        "규칙 기반 필터링과 에이전트(CrewAI) 1차 검토를 수행하는 FastAPI 서버"
+        "규칙 기반 필터링과 에이전트(LangGraph) 1차 검토를 수행하는 FastAPI 서버"
     ),
 )
 

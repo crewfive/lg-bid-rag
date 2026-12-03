@@ -10,10 +10,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-# crewai 텔레메트리·트레이싱 끔 (외부 전송 없이 로컬에서만 실행)
-os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
+# OpenTelemetry(chromadb 의존성) 추적 내보내기 끔 (외부 전송 없이 로컬에서만 실행)
 os.environ.setdefault("OTEL_SDK_DISABLED", "true")
-os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")
 
 
 def _data_dir() -> Path:
