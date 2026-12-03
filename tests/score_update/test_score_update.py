@@ -14,7 +14,7 @@ from score_update.backtest import auc
 from score_update.graph import build_graph, decide_outcome, initial_state
 from score_update.judge import judgments
 
-W0 = {"사법·수사 분야": 17.5, "사업금액 20억 이상": 17.5, "SW가 아닌 용역": 17.5, "AI·지능형 분야": 0.0, "ISP·ISMP 계획수립": 17.5}
+W0 = {"사법·수사 분야": 20.0, "사업금액 20억 이상": 20.0, "SW가 아닌 용역": 20.0, "AI·지능형 분야": 0.0, "ISP·ISMP 계획수립": 20.0}  # 운영 A 80(12-03)
 V0 = {"version": "v0", "status": "approved", "created_at": "2026-11-30", "known_at": 20260819, "weights": W0,
       "thresholds": {"high": 75.0, "medium": 50.0}}
 
@@ -48,16 +48,16 @@ def test_judgments_use_operation_rules():
     assert judgments(no_amount)["사업금액 20억 이상"] is None  # 판정 못 함
 
 
-def test_fit_gives_more_points_to_bigger_bid_rate_lift_and_keeps_total_70():
+def test_fit_gives_more_points_to_bigger_bid_rate_lift_and_keeps_a_total():
     cases = synthetic()
     stats = F.criterion_stats(cases, judg_of(cases), 20250630, F.DEFAULT_PARAMS)
     assert stats["사법·수사 분야"]["lift"] > stats["사업금액 20억 이상"]["lift"]
     # Laplace: 충족 6건 모두 양성이어도 응찰률 1이 아님
     assert stats["사법·수사 분야"]["rate_met"] < 1.0
     target, notes = F.target_weights(stats, W0, F.DEFAULT_PARAMS)
-    assert round(sum(target.values()), 6) == 70.0
+    assert F.A_TOTAL == 80.0 and round(sum(target.values()), 6) == F.A_TOTAL
     assert "사례 부족" in notes["SW가 아닌 용역"]  # SW 아님 사례 0건 → 이전 값 유지
-    assert target["SW가 아닌 용역"] == 17.5
+    assert target["SW가 아닌 용역"] == W0["SW가 아닌 용역"]
 
 
 def test_decay_half_life():
@@ -66,12 +66,12 @@ def test_decay_half_life():
 
 
 def test_cap_changes_limits_each_criterion_to_5_points_and_keeps_total():
-    target = {"사법·수사 분야": 40.0, "사업금액 20억 이상": 0.0, "SW가 아닌 용역": 17.5, "AI·지능형 분야": 0.0, "ISP·ISMP 계획수립": 12.5}
+    target = {"사법·수사 분야": 40.0, "사업금액 20억 이상": 0.0, "SW가 아닌 용역": 20.0, "AI·지능형 분야": 0.0, "ISP·ISMP 계획수립": 15.0}
     capped = F.cap_changes(target, W0, 5.0)
     assert all(abs(capped[c] - W0[c]) <= 5.0 + 1e-9 for c in W0)
-    assert capped["사법·수사 분야"] == 22.5  # 40 → 상한 17.5+5
-    # 자른 뒤 남은 5점은 아직 한계에 닿지 않은 기준에 나눠 합계 70 유지 (사업금액은 하한 12.5에서 다시 올라감)
-    assert sum(capped.values()) == pytest.approx(70.0) and capped["사업금액 20억 이상"] > 12.5
+    assert capped["사법·수사 분야"] == 25.0  # 40 → 상한 20+5
+    # 자른 뒤 남은 5점은 아직 한계에 닿지 않은 기준에 나눠 합계 80 유지 (사업금액은 하한 15에서 다시 올라감)
+    assert sum(capped.values()) == pytest.approx(80.0) and capped["사업금액 20억 이상"] > 15.0
 
 
 def test_auc():
@@ -82,9 +82,9 @@ def test_auc():
 
 def test_decide_three_branches():
     assert decide_outcome(W0, W0, 0.70, 0.60)[0] == "rejected"                     # 나빠짐
-    big = dict(W0, **{"사법·수사 분야": 22.5, "사업금액 20억 이상": 12.5, "ISP·ISMP 계획수립": 12.5, "AI·지능형 분야": 5.0})
+    big = dict(W0, **{"사법·수사 분야": 25.0, "사업금액 20억 이상": 15.0, "ISP·ISMP 계획수립": 15.0, "AI·지능형 분야": 5.0})
     assert decide_outcome(W0, big, 0.70, 0.71)[0] == "pending"                     # 변화 합계 20 > 10
-    small = dict(W0, **{"사법·수사 분야": 20.0, "사업금액 20억 이상": 15.0})
+    small = dict(W0, **{"사법·수사 분야": 22.5, "사업금액 20억 이상": 17.5})
     assert decide_outcome(W0, small, 0.70, 0.70)[0] == "approved"                  # 변화 5, 같음
     assert decide_outcome(W0, small, 0.70, 0.69)[0] == "approved"                  # 허용 범위(0.02) 안
 
@@ -183,7 +183,7 @@ def test_pending_approval_interrupts_and_resumes(tmp_path):
     out = g.invoke(Command(resume={"approved": True, "by": "검토자", "at": "2026-12-01"}), cfg)
     saved = json.loads((tmp_path / "versions" / "v1.json").read_text(encoding="utf-8"))
     assert out["version"]["status"] == "approved" and saved["status"] == "approved" and saved["approved_by"] == "검토자"
-    assert saved["known_at"] == 20250601 and sum(saved["weights"].values()) == pytest.approx(70.0)
+    assert saved["known_at"] == 20250601 and sum(saved["weights"].values()) == pytest.approx(80.0)
 
 
 def test_human_rejection_is_recorded_without_approver(tmp_path):
@@ -208,16 +208,16 @@ def test_rejected_when_backtest_gets_worse(tmp_path):
 
 
 def test_thresholds_keep_v0_ratio_of_a_total():
-    scaled, points = F.scale_thresholds(V0, dict(W0, **{"AI·지능형 분야": 10.0}))  # A 만점 80
-    assert points == {"high": 60.0, "medium": 40.0} and scaled == {"high": 75.0, "medium": 50.0}
-    scaled, points = F.scale_thresholds(V0, W0)  # 만점 70 그대로 → 경계도 그대로
-    assert points == {"high": 52.5, "medium": 35.0} and scaled == V0["thresholds"]
+    scaled, points = F.scale_thresholds(V0, dict(W0, **{"AI·지능형 분야": 10.0}))  # A 만점 90
+    assert points == {"high": 67.5, "medium": 45.0} and scaled == {"high": 75.0, "medium": 50.0}
+    scaled, points = F.scale_thresholds(V0, W0)  # 만점 80 그대로 → 경계도 그대로
+    assert points == {"high": 60.0, "medium": 40.0} and scaled == V0["thresholds"]
 
 
 def test_version_records_threshold_rule_and_decision_params(tmp_path):
     st, fetch, _ = setup_graph_files(tmp_path, synthetic())
     build_graph(fetch=fetch).invoke(st)
     v = json.loads((tmp_path / "versions" / "v1.json").read_text(encoding="utf-8"))
-    assert v["thresholds_rule"] == F.THRESHOLDS_RULE and v["thresholds_points"]["high"] == 52.5
+    assert v["thresholds_rule"] == F.THRESHOLDS_RULE and v["thresholds_points"]["high"] == 60.0  # 75% × A 만점 80
     assert v["decision_params"]["big_change"] == 10.0 and v["decision_params"]["worse_tolerance"] == 0.02
     assert "바꿀 수 있음" in v["decision_params"]["note"]
