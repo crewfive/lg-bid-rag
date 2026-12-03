@@ -133,7 +133,9 @@ def _r2_candidates(state: WorkflowState) -> dict:
                 "outcome": "NOT_RUN", "attempts": 0, "error": None,
                 "fallback": None, "reason": "no_usable_task_scope"}}}
     return {"r2_query": query, **search_r2_candidates(
-        state, query=query, filters=_filters(state), agency=request.notice.org)}
+        state, query=query, filters=_filters(state),
+        # R2 색인의 agency는 수요기관이라 대행 공고(공고기관 '조달청')도 수요기관으로 찾는다
+        agency=request.notice.demand_org or request.notice.org)}
 
 
 def _r2_matching(state: WorkflowState, deps: FlowDeps) -> dict:

@@ -13,9 +13,11 @@ from tests.fixtures import load_fixture_request
 def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
         r3_error=None, rfp_text="RFP 조항", rfp_error=None,
         overall="ELIGIBLE", supplied=False, prior_status=None, r2_candidates=None, r2_error=None,
-        entry=None, fitness_calls=None, scope="도시 데이터 플랫폼 구축"):
+        entry=None, fitness_calls=None, scope="도시 데이터 플랫폼 구축", org=None):
     calls = []
     request = load_fixture_request("fx_forecast_reissue")
+    if org:
+        request.notice = request.notice.model_copy(update={"org": org})
     docs = [SimpleNamespace(kind=AttachmentKind.NOTICE_DOC)]
     filters = {"mode": request.mode.value, "target_posted_at": 20261129,
                "target_business_group_id": "BG-1"}
@@ -127,7 +129,7 @@ def test_order_and_state(monkeypatch):
                                               filters, result["documents"])
     assert calls[names.index("analyze")][1:] == (result["documents"], "RFP 조항")
     assert result["retrieval_status"]["r1_rfp"]["outcome"] == "FOUND"
-    assert calls[-2] == ("r2", result["r2_query"], filters, 5, request.notice.org)
+    assert calls[-2] == ("r2", result["r2_query"], filters, 5, request.notice.demand_org)
     assert calls[-1] == ("match", result["r2_candidates"])
     assert result["workflow_step"] == "fitness"
     assert result["r2_query"] == "도시 데이터 플랫폼 구축"
@@ -149,7 +151,7 @@ def test_scope_only_r2_query_in_each_entry_path(monkeypatch, stage):
     result, calls, request, _, filters = run(monkeypatch, entry=entry)
 
     assert result["r2_query"] == "도시 데이터 플랫폼 구축"
-    assert ("r2", "도시 데이터 플랫폼 구축", filters, 5, request.notice.org) in calls
+    assert ("r2", "도시 데이터 플랫폼 구축", filters, 5, request.notice.demand_org) in calls
     assert request.notice.name not in result["r2_query"]
     assert Domain.AI_INTELLIGENT.value not in result["r2_query"]
 
@@ -183,6 +185,13 @@ def test_missing_task_scope_skips_both_search_routes_but_continues_fitness(
     assert result["status"] == "DONE" and result["workflow_step"] == "fitness"
     assert len(fitness_calls) == 1
 
+
+
+def test_r2_agency_is_demand_org_for_delegated_notice(monkeypatch):
+    _, calls, request, _, _ = run(monkeypatch, org="조달청 서울지방조달청")
+
+    assert request.notice.org == "조달청 서울지방조달청"
+    assert [c[4] for c in calls if c[0] == "r2"] == ["기상청"]
 
 def test_rfp_entry_indexes_without_eligibility_search(monkeypatch):
     result, calls, request, _, _ = run(monkeypatch, entry={

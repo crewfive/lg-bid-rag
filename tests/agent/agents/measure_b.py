@@ -87,7 +87,7 @@ def prep_one(bid: str, d, download) -> None:
         cands, err = [], "NOT_RUN"
     else:
         try:
-            cands, err = retrieve_candidates(scope, filters, agency=n.org), None
+            cands, err = retrieve_candidates(scope, filters, agency=n.demand_org or n.org), None
         except RetrievalError as e:
             cands, err = [], e.to_state()
     path.parent.mkdir(parents=True, exist_ok=True)
