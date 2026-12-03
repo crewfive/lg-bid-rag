@@ -38,7 +38,7 @@ from agent.flow.guards import (
     screen_value,
 )
 from agent.agents.verifier.output import RestrictionResult
-from agent.knowledge.leakage import filter_eligibility_cases, filter_project_cases
+from agent.knowledge.leakage import filter_bid_results, filter_eligibility_cases, filter_project_cases
 from agent.knowledge.models import Knowledge
 from contracts.schemas import (
     AnalyzeRequest,
@@ -109,7 +109,7 @@ def _verify(
         if ev is None or ev.source not in DOC_SOURCES:
             continue
         if not check_quote(docs, ev.file_id, ev.page, ev.quote):
-            failed.append(VerifyResult(key=key, result="MISMATCH", reason="인용 문장이 해당 쪽에 없음 (원문 그대로 인용할 것)"))
+            failed.append(VerifyResult(key=key, result="MISMATCH", reason="인용 문장이 해당 쪽에 없음 (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)"))
             continue
         to_llm.append(
             VerifyItem(key=key, claim=claim, file_id=ev.file_id, page=ev.page, quote=ev.quote,
@@ -203,11 +203,12 @@ _STOP = {"2026년", "2025년", "구축", "사업", "용역", "수립", "위한",
 def select_candidates(request: AnalyzeRequest, results: list[BidResult]) -> list[BidResult]:
     """유사 공고 후보: 같은 수요기관 또는 공고명 단어가 겹치는 과거 공고 (최대 20건)."""
     words = set(_WORD.findall(request.notice.name)) - _STOP
+    org = request.notice.demand_org or request.notice.org  # 개찰결과의 org는 수요기관
     scored = []
     for r in results:
         if r.bid_no == request.notice.bid_no:
             continue
-        score = (3 if r.org == request.notice.org else 0) + len(words & set(_WORD.findall(r.name)))
+        score = (3 if r.org == org else 0) + len(words & set(_WORD.findall(r.name)))
         if score:
             scored.append((score, r))
     scored.sort(key=lambda x: (-x[0], x[1].posted_at))
@@ -394,7 +395,9 @@ def match_candidates(
     """유사 공고 매칭 단계 (Flow와 LangGraph 노드가 같이 쓴다).
     candidates: 노드가 구한 R2 retrieve_candidates 결과. None이면 기존 후보 방식(select_candidates), []이면 후보 없음."""
     d, nid = deps, request.notice_id
-    results = d.bid_source.search(before=request.notice.posted_at.date())
+    n = request.notice
+    results = filter_bid_results(d.bid_source.search(before=n.posted_at.date()),
+                                 mode=request.mode, bid_no=n.bid_no, posted_at=n.posted_at)
     summaries, ids = None, {}
     if candidates is None:
         rows = select_candidates(request, results)
@@ -418,7 +421,8 @@ def review_fitness(
     suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
     d, nid = deps, request.notice_id
     req, results = request, matching.results
-    history, competition = aggregate_cases(matching.draft, results, org=req.notice.org)
+    # 대행 공고는 공고기관이 '조달청'이라 수요기관으로 비교한다
+    history, competition = aggregate_cases(matching.draft, results, org=req.notice.demand_org or req.notice.org)
     _nlog(nid, "과거 이력: 표본 %d건, 동일 기관=%s, 유사 사업=%s / 경쟁: 표본 %d건, 평균 응찰 %s곳, 직전 낙찰자=%s",
           history.sample_size, history.same_org.model_dump() if history.same_org else None,
           history.similar_projects.model_dump() if history.similar_projects else None,

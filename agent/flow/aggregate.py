@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 from agent.agents.matcher.output import MatchDraft
 from contracts.schemas import Competition, CountPair, History, Incumbent, SimilarProjects
-from agent.sources.bid_results import BidResult
-
-US = "엘지씨엔에스"
+from agent.knowledge.leakage import leak_fields
+from agent.sources.bid_results import US, BidResult
 
 
 def _participated(r: BidResult) -> bool:
-    return any(b.name == US for b in r.bidders)
+    return r.winner == US or any(b.name == US for b in r.bidders)  # 명단이 없어도 낙찰했으면 응찰한 것
+
+
+def _by_group(rows: list[BidResult]) -> list[list[BidResult]]:
+    """재공고는 같은 사업이라 한 건으로 센다(business_group_id, 누출 방지 표). 표에 없으면 공고 하나가 한 사업."""
+    fields, groups = leak_fields(), defaultdict(list)
+    for r in rows:
+        m = fields.get((r.bid_no, "notice")) or fields.get((r.bid_no, "result"))
+        groups[(m or {}).get("business_group_id") or r.bid_no].append(r)
+    return list(groups.values())
 
 
 def aggregate_cases(matches: MatchDraft, results: list[BidResult], *, org: str) -> tuple[History, Competition]:
@@ -36,15 +44,16 @@ def aggregate_cases(matches: MatchDraft, results: list[BidResult], *, org: str) 
         basis=f"유사 공고 {len(with_bidders)}건" if with_bidders else None,
     )
     same_org = [r for r in results if r.org == org]  # Agent 선택과 무관하게 코드가 센다
+    org_projects = _by_group(same_org)
     if not similar and incumbent is None and not same_org:
         return History(), competition
 
     history = History(
         sample_size=len(similar),
         same_org=CountPair(
-            bid_count=sum(_participated(r) for r in same_org),
-            win_count=sum(r.winner == US for r in same_org),
-            notice_count=len(same_org),
+            bid_count=sum(any(map(_participated, g)) for g in org_projects),
+            win_count=sum(any(r.winner == US for r in g) for g in org_projects),
+            notice_count=len(org_projects),
         ) if same_org else None,
         similar_projects=SimilarProjects(
             bid_count=sum(_participated(r) for r in similar),

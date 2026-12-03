@@ -8,8 +8,9 @@ from difflib import SequenceMatcher
 
 from agent.sources.documents import ParsedDocument
 
-# 비교에서 지우는 문자: 공백, 따옴표·괄호류, 가운뎃점류 (ㆍ는 NFKC 후 ᆞ가 됨)
-_STRIP = re.compile(r"[\s「」『』“”‘’\"'〈〉《》·•∙・ㆍᆞ]")
+# 비교에서 지우는 문자: 공백, 따옴표·괄호류, 가운뎃점류 (ㆍ는 NFKC 후 ᆞ가 됨),
+# 사용자 영역 문자(HWP 기호 글꼴의 글머리표·가운뎃점이 U+F0A7·U+F09E 등으로 나옴)
+_STRIP = re.compile(r"[\s「」『』“”‘’\"'〈〉《》·•∙・ㆍᆞ\ue000-\uf8ff]")
 _ELLIPSIS = re.compile(r"…|\.{3,}")
 SNAP_MIN_RATIO = 0.85  # 이 이상 비슷하면 LLM이 몇 글자 바꿔 옮긴 것으로 보고 원문 문장으로 바꾼다
 

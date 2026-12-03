@@ -53,3 +53,22 @@ def test_unknown_target_in_evaluation_keeps_date_rule():
     out = filter_eligibility_cases(k.eligibility_cases, mode=Mode.EVALUATION, bid_no="R26BK01700001",
                                    posted_at=datetime(2026, 2, 24, tzinfo=KST))
     assert out and all(_known(c.bid_no) < 20260224 for c in out)
+
+
+def test_bid_results_leakage():
+    from datetime import date
+
+    from agent.knowledge.leakage import filter_bid_results
+    from agent.sources.bid_results import BidResult
+
+    def row(no, opened):
+        return BidResult(bid_no=no, name="", org="", posted_at=date(2025, 1, 1), opened_at=opened, contract="", outcome="")
+
+    rows = [row("R26BK01284664", date(2026, 2, 10)),  # 같은 사업(BG005)
+            row("R25BK00727391", date(2025, 4, 1)),  # 다른 사업(BG041)
+            row("R00표에없음", date(2025, 4, 1)),  # 사업 그룹 모름
+            row("R25BK00727391", date(2026, 2, 24))]  # 대상 게시일에 개찰 → 아직 모름
+    ev = filter_bid_results(rows, mode=Mode.EVALUATION, **FORECAST)
+    op = filter_bid_results(rows, mode=Mode.OPERATION, **FORECAST)
+    assert ev == [rows[1]]
+    assert op == rows[:3]

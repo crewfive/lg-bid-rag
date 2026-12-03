@@ -123,12 +123,12 @@ def _history_section(h: History) -> ScoreSection:
     org = h.same_org
     if org is None or org.notice_count < MIN_SAMPLES:
         same_org = ScoreItem(key="same_org", label="동일 수요기관 응찰 이력", max=SAME_ORG_MAX, no_data=True,
-                             basis=f"동일 기관 과거 공고 {org.notice_count if org else 0}건 (기준 {MIN_SAMPLES}건 미만)")
+                             basis=f"동일 기관 과거 사업 {org.notice_count if org else 0}건 (기준 {MIN_SAMPLES}건 미만)")
     else:
         pts = SAME_ORG_MAX if org.bid_count else 0
         same_org = ScoreItem(key="same_org", label="동일 수요기관 응찰 이력",
                              value=f"참여 {org.bid_count}건, 낙찰 {org.win_count}건", max=SAME_ORG_MAX, score=pts,
-                             basis=f"동일 기관 과거 공고 {org.notice_count}건")
+                             basis=f"동일 기관 과거 사업 {org.notice_count}건 (재공고는 1건)")
     sim = h.similar_projects
     if sim is None or sim.notice_count < MIN_SAMPLES:
         similar = ScoreItem(key="similar_projects", label="유사 사업 응찰 이력", max=SIMILAR_MAX, no_data=True,

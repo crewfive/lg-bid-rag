@@ -65,3 +65,9 @@ def test_snap_quote_leaves_unrelated_or_exact_quotes():
     assert snap_quote([doc], "f1", 1, "대기업은 본 입찰에 참여할 수 없으며 중소기업자만 참여할 수 있습니다") is None
     assert snap_quote([doc], "f1", 1, "아래의 자격을 모두 갖춘 자이어야 합니다") is None  # 이미 일치
     assert snap_quote([doc], "f1", 1, "입찰참가자격을 … 등록한 자") is None  # '…'로 자른 인용은 건드리지 않음
+
+
+def test_symbol_font_private_use_chars_ignored():
+    # HWP 기호 글꼴의 가운뎃점·글머리표는 사용자 영역 문자(U+F09E 등)로 나온다(학자금 제안요청서)
+    doc = DOC.model_copy(update={"pages": [Page(page=1, text=" 정제방안: 건별 수작업, 수정삭제재생성 등")]})
+    assert check_quote([doc], "f1", 1, "정제방안: 건별 수작업, 수정·삭제·재생성 등")

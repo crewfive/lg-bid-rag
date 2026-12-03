@@ -19,6 +19,7 @@ from pathlib import Path
 
 from agent.config import get_settings
 from agent.knowledge.models import EligibilityCase, ProjectCase
+from agent.sources.bid_results import BidResult
 from contracts.schemas import Mode
 from rag.common import build_predicate, prepare_leak_metadata, to_yyyymmdd
 
@@ -57,6 +58,22 @@ def filter_eligibility_cases(
     keep = build_predicate(target_filters(mode=mode, bid_no=bid_no, posted_at=posted_at), source="R3")
     fields = leak_fields()
     return [c for c in cases if keep(fields.get((c.bid_no, "notice"), _NONE))]
+
+
+def filter_bid_results(
+    results: list[BidResult], *, mode: Mode, bid_no: str, posted_at: datetime,
+) -> list[BidResult]:
+    """개찰결과 누출 방지. known_at = 개찰일(없으면 게시일), 사업 그룹은 누출 방지 표에서 찾는다.
+    평가 모드는 표에 없는 공고(그룹 모름)를 빼고, 운영 모드는 날짜 조건만 본다."""
+    keep = build_predicate(target_filters(mode=mode, bid_no=bid_no, posted_at=posted_at), source="R2")
+    fields = leak_fields()
+
+    def meta(r: BidResult) -> dict:
+        f = fields.get((r.bid_no, "notice")) or fields.get((r.bid_no, "result"))
+        known = to_yyyymmdd(r.opened_at or r.posted_at)
+        return {**f, "known_at": known} if f else {**_NONE, "known_at": known}
+
+    return [r for r in results if keep(meta(r))]
 
 
 def filter_project_cases(

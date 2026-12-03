@@ -54,3 +54,31 @@ def test_classify_rfp_keyword_still_wins():
 def test_default_source_has_no_results():
     # 낙찰정보 API 연동 전 운영 기본값: 더미 없이 '결과 없음'
     assert FixtureBidResultSource().search(before=date(2027, 1, 1)) == []
+
+
+def test_load_bid_results_joins_bidder_list(tmp_path):
+    from openpyxl import Workbook
+
+    from agent.flow.aggregate import _participated
+    from agent.sources.bid_results import US, load_bid_results
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "개찰결과 106건"
+    ws.append(["공고번호", "공고명", "게시일", "개찰일시", "진행상태", "낙찰자", "낙찰금액(원)"])
+    ws.append(["R1", "가", "20260110", "2026-01-27 11:00:00", "개찰완료", "주식회사 케이티", 100])
+    ws.append(["R2", "나", "20260111", "2026-01-28 11:00:00", "개찰완료", "주식회사 엘지씨엔에스", 200])
+    xlsx = tmp_path / "개찰결과.xlsx"
+    wb.save(xlsx)
+    csv_ = tmp_path / "응찰기록.csv"
+    csv_.write_text(
+        "﻿공고번호,차수,공고명,수요기관,개찰일,참가수,LG응찰,LG순위,대기업응찰,1위,응찰업체\n"
+        "R1,000,가,기관A,2026-01-27,4,Y,2,,주식회사 케이티,1위 주식회사 케이티 / 2 주식회사 엘지씨엔에스 / 위 다른회사 / 순위없음 끝회사\n"
+        "R2,000,나,기관B,2026-01-28,1,Y,1,,,1위 주식회사 엘지씨엔에스\n",
+        encoding="utf-8")
+    r1, r2 = load_bid_results(xlsx, [csv_])
+    assert (r1.org, r1.posted_at, r1.opened_at, r1.outcome) == ("기관A", date(2026, 1, 10), date(2026, 1, 27), "낙찰")
+    assert [(b.rank, b.name) for b in r1.bidders] == [(1, "주식회사 케이티"), (2, US), (None, "다른회사"), (None, "끝회사")]
+    assert r2.winner == US
+    # 명단이 없어도 LG가 낙찰했으면 응찰로 센다
+    assert _participated(r2.model_copy(update={"bidders": []})) and not _participated(r1.model_copy(update={"bidders": []}))

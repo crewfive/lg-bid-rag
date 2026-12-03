@@ -35,6 +35,10 @@ class Settings:
     criteria_xlsx: Path = field(default_factory=lambda: _data_dir() / "기준표_2026.xlsx")
     company_csv: Path = field(default_factory=lambda: _data_dir() / "company_industries_lgcns.csv")
     leak_fields_csv: Path = field(default_factory=lambda: _data_dir() / "leak_fields.csv")  # 누출 방지 칸(공통필드)
+    # BID_RESULTS_CSV는 os.pathsep로 여러 개를 받는다
+    bid_results_xlsx: Path | None = field(default_factory=lambda: Path(p) if (p := os.getenv("BID_RESULTS_XLSX")) else None)
+    bid_results_csv: list[Path] = field(default_factory=lambda: [
+        Path(p) for p in os.getenv("BID_RESULTS_CSV", "").split(os.pathsep) if p])
 
 
 def get_settings() -> Settings:
