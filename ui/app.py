@@ -2275,7 +2275,7 @@ elif st.session_state.page == "detail":
                     '<div class="similar-case-caption">유사 판단 이유</div>'
                     f'<div class="similar-case-text">{html.escape(shown(case.get("why_similar")))}</div>'
                     + (
-                        '<div class="similar-case-caption" style="margin-top:10px">미응찰 사유</div>'
+                        '<div class="similar-case-caption" style="margin-top:10px">이번 공고에 주는 시사점</div>'
                         f'<div class="similar-case-text">{html.escape(shown(case.get("why_not_followed")))}</div>'
                         if case.get("why_not_followed") else ''
                     )

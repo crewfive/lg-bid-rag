@@ -28,7 +28,7 @@ from pydantic import BaseModel, ValidationError
 from agent.agents.eligibility import agent as eligibility
 from agent.agents.eligibility.output import EligibilityDraft
 from agent.agents.fitness import agent as fitness
-from agent.agents.fitness.output import FitnessDraft
+from agent.agents.fitness.output import FitnessDraft, FitnessSummaryDraft
 from agent.agents.matcher import agent as matcher
 from agent.agents.matcher.output import MatchDraft
 from agent.agents.requirements import agent as requirements
@@ -178,3 +178,6 @@ class ChainAgentRunner:
 
     def review_fitness(self, **kw) -> FitnessDraft:
         return _invoke(fitness, "fitness", FitnessDraft, fitness.task_description(**kw))
+
+    def summarize_fitness(self, **kw) -> FitnessSummaryDraft:
+        return _invoke(fitness, "fitness", FitnessSummaryDraft, fitness.summary_description(**kw))

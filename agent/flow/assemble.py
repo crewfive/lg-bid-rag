@@ -204,6 +204,29 @@ def score_summary(score: Score) -> str:
     return " · ".join(parts)
 
 
+# 기준 이름이 역방향이라('SW가 아닌 용역', '계획수립 사업이 아니면 충족') 충족·미충족을 사실 문장으로 바꿔 쓴다
+_FACT = {
+    "사법·수사 분야": ("사법·수사 분야", "사법·수사 분야 아님"),
+    "사업금액 20억 이상": ("사업금액 20억 이상", "사업금액 20억 미만"),
+    "SW가 아닌 용역": ("SW가 아닌 용역", "SW 개발·운영 사업"),
+    "ISP·ISMP 계획수립": ("소규모 계획수립 감점 없음", "10억 미만 계획수립 사업"),
+}
+
+
+def score_reason(score: Score) -> str:
+    """등급이 나온 이유를 사실로(코드). LLM은 역방향 기준을 자주 거꾸로 읽어 이 부분은 맡기지 않는다."""
+    got = [i for i in score.fitness.items if i.max and i.result is CriterionResult.MET]
+    lost = [i for i in score.fitness.items if i.max and i.result is not CriterionResult.MET]
+    def part(label, items, k):
+        return f"{label} {sum(i.max for i in items):g}점({', '.join(_FACT.get(i.label, (i.label, i.label))[k] for i in items)})"
+    pieces = [part("얻은 점수", got, 0)] if got else []
+    pieces += [part("못 받은 점수", lost, 1)] if lost else []
+    h = score.history
+    hist = "과거 이력은 비교할 개찰결과가 부족해 점수에서 빠짐" if h.no_data else f"과거 이력 {h.score:g}/{h.max:g}점"
+    head = f"{score.total:g}점" if score.total is not None else "점수 없음"
+    return f"{head}. 적합도 기준 {', '.join(pieces) or '판정 없음'}. {hist}."
+
+
 def fitness_reason_summary(fitness: Fitness, unconfirmed: bool) -> str:
     s = f"적합도 {OPINION_LABEL[fitness.opinion]}: {fitness.opinion_summary}"
     return f"[자격 미확정 · 판단 보류] {s}" if unconfirmed else s
