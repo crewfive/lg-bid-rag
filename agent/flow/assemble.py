@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from agent.agents.fitness.output import FitnessDraft
-from agent.agents.requirements.output import REQUIREMENT_FIELDS, DraftText, RequirementsDraft
+from agent.agents.requirements.output import DraftText, RequirementsDraft
 from agent.flow.aggregate import US
 from agent.flow.criteria_rules import RuleJudgement
 from agent.flow.guards import evidence_label, to_evidence
@@ -127,15 +127,6 @@ def build_rfp_summary(draft: RequirementsDraft, docs: list[ParsedDocument], noti
         cautions=_text_item(draft.cautions, docs),
         domains=list(dict.fromkeys(t.domain for t in draft.domains)),
     )
-
-
-def unverified_requirement_fields(summary: RfpSummary) -> list[str]:
-    out = []
-    for f in REQUIREMENT_FIELDS:
-        ev = getattr(summary, f).evidence
-        if ev is not None and not ev.verified:
-            out.append(f)
-    return out
 
 
 def _case_result(r: BidResult) -> str:

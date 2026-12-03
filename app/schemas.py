@@ -158,16 +158,6 @@ class PreparedNotice(BaseModel):
     filter: FilterResult
     agent_required: bool
 
-class QuoteVerifyRequest(BaseModel):
-
-    quote: str = Field(
-        ...,
-        min_length=2,
-        description=(
-            "RFP 원문에서 존재 여부를 "
-            "확인할 인용문"
-        ),
-    )
     
 # =========================================================
 # Human Review 결과

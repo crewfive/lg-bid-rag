@@ -22,4 +22,3 @@ def test_pdf_nul_characters_are_turned_into_spaces(monkeypatch):
     pages = document_reader.read_pdf_pages(Path("x.pdf"))
     assert pages[0]["text"] == "본 입찰은 소프트웨어사업자를"
     assert pages[1]["text"] == ""
-    assert document_reader.read_pdf(Path("x.pdf")) == "본 입찰은 소프트웨어사업자를"

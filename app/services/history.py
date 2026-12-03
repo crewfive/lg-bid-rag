@@ -341,22 +341,3 @@ def trace_business_chain(
 # --------------------------------
 # business_id만 간단히 가져오기
 # --------------------------------
-
-def get_business_id(
-    notice: Notice,
-) -> str:
-    """
-    현재 공고가 속한 사업의 business_id를 반환한다.
-
-    정상 추적:
-        최초 공고번호 반환
-
-    추적 중 일부 조회 실패:
-        확인 가능한 가장 오래된 공고번호 반환
-    """
-
-    result = trace_business_chain(
-        notice
-    )
-
-    return result["business_id"]
