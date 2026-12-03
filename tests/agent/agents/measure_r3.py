@@ -14,7 +14,7 @@ crew는 LLM 호출이 LangChain 콜백에 안 잡혀 입력 토큰이 0으로 �
 - 요청: 나라장터 API(000차수) → prepare_real_notice → build_analyze_request (서버와 같은 경로), mode=EVALUATION
 - 문서: G2BDocumentSource 그대로, 다운로드만 공유 원문(RAGData/documents/공고문서/<공고번호>/000/)으로 바꾼다
 - R1: index_notice → qualification_evidence (실패하면 None = 원본 키워드 방식)
-- R3 참고 정보: 측정용 승인 가정 파일(--reference). 예비 측정.
+- R3 참고 정보: 초안 72건에 데이터 담당 검토본(12-03, 판정·신호·근거·known_at 확정)을 덮어쓴 측정용 사본.
 
 실행(.env 값을 셸에 export, OPENAI_API_KEY·G2B_API_KEY 필요):
     python -m tests.agent.agents.measure_r3 refs                 # 측정용 참고 정보(R3·R2) 사본 생성
@@ -43,7 +43,8 @@ DOCS = DATA / "documents/공고문서"
 # 측정용 참고 정보(refs 명령이 만든다). 원본: R3 초안(pending), R2 분야 검수본(approved, known_at 없음)
 R3_TEMPLATE = DATA / "processed/r3_case_references_v2.json"  # prepare_r3_data.py --reference-template
 R2_REVIEWED = DATA / "processed/r2_field_references_v4_106_rebound_20261201.json"
-REFERENCE = DATA / "processed/r3_case_references_measure_20261201.json"
+REFERENCE = DATA / "processed/r3_case_references_measure_20261203.json"
+R3_REVIEWED = ROOT / "정답파일_공유/R3_판단선례_검토완료_20261203.xlsx"  # 평가 정답이 아니라 선례 참고 정보 검토본(안내 시트)
 R2_REFERENCE = DATA / "processed/r2_field_references_measure_20261201.json"
 GOLD = ROOT / "정답파일_공유/정답셋30_제안.xlsx"  # 채점에만 쓴다. Agent 입력에 넣지 않는다
 CONDITIONS = ("base", "pool", "r3")
@@ -160,16 +161,35 @@ def r3_hits(query: str, filters: dict, top_k: int):
         return [], e.to_state()
 
 
-def make_refs() -> None:
-    """측정용 참고 정보 사본을 만든다(원본은 그대로). 팀 정식 승인이 아니라 예비 측정용 가정이다.
+def reviewed_r3() -> dict[str, dict]:
+    """검토본 '판단선례 72건' 시트 → 공고번호별 판정·신호·근거·known_at."""
+    import re
 
-    - R3: 초안 72건(pending)을 승인으로 본다(데이터 담당 후보 조건표 72건 검토 완료 기준. 판정·이유·신호 승인은 아님)
-    - R2: 분야 검수 17건(approved)은 그대로, 비어 있는 known_at만 채운다
-    - known_at: 선례 문서의 known_at(= 게시일). 게시 시점에 원문만으로 같은 판단을 할 수 있었다는 가정
+    from openpyxl import load_workbook
+
+    ws = load_workbook(R3_REVIEWED, read_only=True)["판단선례 72건"]
+    rows = list(ws.iter_rows(values_only=True))
+    ix = {k: i for i, k in enumerate(rows[0])}
+    out = {}
+    for r in rows[1:]:
+        sig = r[ix["신호(검토·코드)"]] or ""
+        codes = re.findall(r"(?:가능|불가|보류)-\d+", sig)
+        out[r[ix["공고번호"]]] = {"judgment": r[ix["판정(검토)"]], "signals": codes or [sig],  # 코드 밖 신호(지역제한)는 문구 그대로
+                                 "reason": r[ix["근거 문장(원문)"]], "known_at": int(r[ix["known_at"]])}
+    return out
+
+
+def make_refs() -> None:
+    """측정용 참고 정보 사본을 만든다(원본은 그대로).
+
+    - R3: 초안 72건에 검토본(12-03)의 판정·신호·근거·known_at을 덮어쓴다. 판정이 다르면 멈춘다(검토 결과 바뀐 건 0건)
+    - R2: 분야 검수 17건(approved)은 그대로, 비어 있는 known_at만 채운다(측정용 가정)
     """
     from rag.retrieval_config import load_active_documents
 
-    basis = "측정용 가정(팀 정식 승인 아님): known_at = 선례 문서 known_at(공고 게시일)"
+    r2_basis = "측정용 가정(팀 정식 승인 아님): known_at = 선례 문서 known_at(공고 게시일)"
+    r3_basis = f"데이터 담당 검토 완료(12-03, {R3_REVIEWED.name}). known_at = 공고 게시일, 사후 정보 제외"
+    reviewed = reviewed_r3()
     for src, inp, out in (("R3", R3_TEMPLATE, REFERENCE), ("R2", R2_REVIEWED, R2_REFERENCE)):
         active, digest = load_active_documents(src)
         docs = {d["id"]: d["metadata"] for d in active}
@@ -178,9 +198,17 @@ def make_refs() -> None:
             print(f"{src}: 원본 참고 정보가 다른 문서 판에 묶여 있어 건너뜀 ({inp.name})")
             continue
         for r in data["records"]:
+            if src == "R3":
+                rv = reviewed[r["bid_no"]]
+                assert rv["judgment"] == r["judgment"], (r["bid_no"], r["judgment"], rv["judgment"])
+                r.update(review_status="approved", review_note=r3_basis, known_at_basis=r3_basis,
+                         signals=rv["signals"], reason=rv["reason"], known_at=rv["known_at"])
+                continue
             if r["review_status"] != "approved":
-                r.update(review_status="approved", review_note=basis)
-            r.update(known_at=docs[r["id"]]["known_at"], known_at_basis=basis)
+                r.update(review_status="approved", review_note=r2_basis)
+            r.update(known_at=docs[r["id"]]["known_at"], known_at_basis=r2_basis)
+        if src == "R3":
+            assert len(data["records"]) == len(reviewed), (len(data["records"]), len(reviewed))
         out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{src}: {len(data['records'])}건 → {out}")
 
@@ -224,9 +252,12 @@ def r3_condition_hits(pages, filters):
 
 
 def redo_r3() -> None:
-    """준비된 공고의 R3 검색만 다시 한다(질의 방식을 바꿨을 때)."""
+    """준비된 공고의 R3 검색(r3·pool)만 다시 한다(질의 방식이나 참고 정보를 바꿨을 때)."""
+    order = snapshot_order()
     for path in sorted((OUT / "prep").glob("*.pkl")):
         item = pickle.loads(path.read_bytes())
+        item["pool"], item["pool_error"] = r3_hits("입찰 참가자격", item["filters"], 72)
+        item["pool"].sort(key=lambda h: order[h["id"]])
         item["r3"], item["r3_error"], queries = r3_condition_hits(item["pages"], item["filters"])
         item["r3_query_len"] = {q: len(t) for q, t in queries.items()}
         path.write_bytes(pickle.dumps(item))
