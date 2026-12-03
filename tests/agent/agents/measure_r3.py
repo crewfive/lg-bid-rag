@@ -302,6 +302,22 @@ class CacheSource:
         return self.by_id[attachment.file_id]
 
 
+_STATES: dict = {}
+
+
+def _capture_states(svc) -> None:
+    """응답에 없는 검색 상태를 기록용으로 잡는다. 동시 실행에서 섞이지 않게 한 번만 감싸고 공고 번호로 나눠 둔다."""
+    if getattr(svc.to_review_state, "captures", False):
+        return
+    original = svc.to_review_state
+
+    def capture(state):
+        _STATES[state["request"].notice_id] = state
+        return original(state)
+    capture.captures = True
+    svc.to_review_state = capture
+
+
 def run_graph(bid: str, rnd: int, item: dict, out: Path) -> None:
     """최종 시스템: 서버와 같은 analyze()를 끝까지 돌린다. 자격 판정은 결과의 eligibility로 채점한다."""
     import asyncio
@@ -311,22 +327,13 @@ def run_graph(bid: str, rnd: int, item: dict, out: Path) -> None:
     import agent.service as svc
     from agent.service import CrewBidReviewAgent
 
-    states = {}
-    original = svc.to_review_state
-
-    def capture(state):  # 응답에 없는 검색 상태를 기록용으로 잡는다
-        states["last"] = state
-        return original(state)
-    svc.to_review_state = capture
-    try:
-        with get_usage_metadata_callback() as cb:
-            res = asyncio.run(CrewBidReviewAgent(doc_source=CacheSource(item["docs"])).analyze(item["request"]))
-    finally:
-        svc.to_review_state = original
+    _capture_states(svc)
+    with get_usage_metadata_callback() as cb:
+        res = asyncio.run(CrewBidReviewAgent(doc_source=CacheSource(item["docs"])).analyze(item["request"]))
     if res.error and res.error.retryable:  # 한도·시간 초과 같은 일시 오류는 기록하지 않는다. 다시 돌리면 이 건만 돈다
         print(f"[graph {rnd}] {bid}: 일시 오류로 기록 안 함 ({res.error.code.value}: {res.error.message[:80]})", flush=True)
         return
-    st = states.get("last", {})
+    st = _STATES.pop(item["request"].notice_id, {})
     e = res.eligibility
     usage = {"input": sum(u.get("input_tokens", 0) for u in cb.usage_metadata.values()),
              "output": sum(u.get("output_tokens", 0) for u in cb.usage_metadata.values())}
@@ -387,6 +394,10 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
 
 
 def run(rounds: int, conds: tuple[str, ...] = CONDITIONS, workers: int = 6) -> None:
+    if "graph" in conds:  # chromadb는 같은 경로의 첫 초기화가 여러 스레드에서 겹치면 깨진다 → 스레드 전에 한 번 연다
+        import chromadb
+
+        chromadb.PersistentClient(path=os.environ["RAG_CHROMA_PATH"])
     bids = sorted(p.stem for p in (OUT / "prep").glob("*.pkl"))
     jobs = [(b, c, r) for r in range(1, rounds + 1) for c in conds for b in bids]
     with ThreadPoolExecutor(workers) as ex:
