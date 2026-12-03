@@ -2,6 +2,8 @@
 
 기준 시점: 2026-11-26, `main` `0e64b6c`(lg-bid-automation 복사본).
 
+> **2026-12-04 반영**: 엔드포인트를 URL 앞부분별 라우터로 나눴다(`routers/system.py`·`analysis.py`·`batch.py`·`decision.py`, `APIRouter(prefix, tags)`). `main.py`는 로그 설정·`lifespan`·라우터 연결만 한다. 화면이 쓰지 않는 `/dev` 8개·`/test` 6개·`/batch/pipeline/real/agent-input`을 지웠고, 그것만 쓰던 `services/agent_payload.py`·`case_filter.py`·`case_repository.py`도 지웠다. 남은 URL은 그대로다. `config.py`(BaseSettings)·`dependencies.py`는 만들지 않았다. 환경변수 두 개와 `get_agent` 위치 때문에 의존성을 늘리고 import 경로를 바꿀 이유가 작아서다. 아래 1장은 기록이다.
+
 - 1장은 현재 구조, 2장은 FastAPI 공식 문서 기준 정리안이다.
 - 정리안은 제안이다. `app/`을 어디까지 남길지는 서버 담당이 정해지지 않아 아직 미정이다.
 - 이번 Agent runner 전환(CrewAI → LangChain)은 `app/`을 건드리지 않는다. `agent/`·`rag/`·`ui/`는 `app`을 import하지 않고, `app`이 에이전트를 만나는 곳은 `services/agent_runtime.py`의 `create_agent()` 한 군데다.

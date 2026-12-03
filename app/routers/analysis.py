@@ -1,9 +1,6 @@
-"""에이전트 분석 Workflow API.
+"""MVP(/analysis): 분석 요청 → (공고와 원문이 다르면) 확인 요청 판정 → 리포트.
 
-MVP(/analysis): 분석 요청 → (공고와 원문이 다르면) 확인 요청 판정 → 리포트
-분석후결정(/decision): 재분석 요청 (최종 결정 저장은 main.py)
-단계별확인(/dev): 더미 공고 분석
-결과는 contracts.schemas.AnalysisResult 하나로 저장·응답한다.
+결과는 contracts.schemas.AnalysisResult 하나로 저장·응답한다. 재분석은 decision.py.
 """
 
 import logging
@@ -17,22 +14,17 @@ from contracts.schemas import (
     AnalyzeRequest,
     HumanVerdict,
     Mode,
-    ReanalyzeRequest,
     RelatedNotice,
     ResumeRequest,
-    Stage,
     Status,
 )
 
 
 from app.api_tags import (
-    TAG_DECISION,
-    TAG_DEV,
     TAG_MVP,
 )
 from app.schemas import (
     HumanReviewRequest,
-    ReanalyzeRequestBody,
 )
 from app.services.agent_bridge import (
     RUNNING_WORKFLOW_STATUS,
@@ -62,7 +54,7 @@ from app.services.result_store import (
 
 log = logging.getLogger(__name__)
 
-router = APIRouter()
+router = APIRouter(prefix="/analysis", tags=[TAG_MVP])
 
 
 # =========================================================
@@ -194,8 +186,7 @@ def _start_analysis(
 # =========================================================
 
 @router.get(
-    "/analysis/notices",
-    tags=[TAG_MVP],
+    "/notices",
     summary="분석 공고 목록 조회",
 )
 def list_analyzed_notices(
@@ -251,9 +242,8 @@ def list_analyzed_notices(
 # =========================================================
 
 @router.post(
-    "/analysis/notices/{bid_no}",
+    "/notices/{bid_no}",
     status_code=202,
-    tags=[TAG_MVP],
     summary="공고 분석 요청",
 )
 def analyze_notice(
@@ -414,8 +404,7 @@ def analyze_notice(
 # =========================================================
 
 @router.get(
-    "/analysis/notices/{bid_no}",
-    tags=[TAG_MVP],
+    "/notices/{bid_no}",
     summary="분석 리포트 상세 조회",
 )
 def read_agent_result(
@@ -448,8 +437,7 @@ def read_agent_result(
 # =========================================================
 
 @router.post(
-    "/analysis/notices/{bid_no}/human-review",
-    tags=[TAG_MVP],
+    "/notices/{bid_no}/human-review",
     summary="확인 요청 판정 (참여 가능 / 불가 / 보류)",
 )
 def receive_human_review(
@@ -546,74 +534,4 @@ def receive_human_review(
             if verdict is HumanVerdict.ELIGIBLE
             else "stop"
         ),
-    }
-
-
-# =========================================================
-# 재분석 요청
-# =========================================================
-
-@router.post(
-    "/decision/notices/{bid_no}/reanalyze",
-    status_code=202,
-    tags=[TAG_DECISION],
-    summary="재분석 요청",
-)
-def reanalyze_notice(
-    bid_no: str,
-    body: ReanalyzeRequestBody,
-    bg: BackgroundTasks,
-    bid_order: str = "000",
-    agent: BidReviewAgent = Depends(get_agent),
-):
-    """
-    지정 단계(from_stage)부터 다시 분석한다.
-    이전 단계 결과는 저장된 직전 결과에서 가져온다.
-    """
-
-    result_key = notice_id_for(bid_no, bid_order)
-    record = _record_or_404(result_key)
-    _ensure_not_running(record)
-
-    previous = _stored_result(record)
-
-    if previous is None:
-        raise HTTPException(
-            status_code=409,
-            detail="이전 분석 결과가 없습니다.",
-        )
-
-    reanalyze_request = ReanalyzeRequest(
-        request_id=new_request_id("reanalyze"),
-        analyze_request=_stored_request(record),
-        previous_result=previous,
-        from_stage=Stage(body.from_stage),
-        reason=body.reason,
-        requested_by=body.requested_by,
-    )
-
-    update_agent_result_fields(
-        result_key,
-        workflow_status="reanalyzing",
-    )
-
-    log.info(
-        "[%s] 재분석 요청: %s부터 (요청자=%s, 사유=%s)",
-        result_key,
-        body.from_stage,
-        body.requested_by,
-        body.reason,
-    )
-
-    bg.add_task(
-        run_and_store,
-        result_key,
-        lambda on_progress: agent.reanalyze(reanalyze_request, on_progress),
-    )
-
-    return {
-        "accepted": True,
-        "result_key": result_key,
-        "request_id": reanalyze_request.request_id,
-        "workflow_status": "reanalyzing",
     }

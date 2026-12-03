@@ -6,9 +6,9 @@ from fastapi.testclient import TestClient
 
 from agent.mock import MockBidReviewAgent
 from agent.service import GraphBidReviewAgent
-from app.api_tags import OPENAPI_TAGS, TAG_BATCH, TAG_DECISION, TAG_DEV, TAG_MVP, TAG_SYSTEM, TAG_TEST
+from app.api_tags import OPENAPI_TAGS, TAG_BATCH, TAG_DECISION, TAG_MVP, TAG_SYSTEM
 from app.main import app
-from app.routers import agent_workflow
+from app.routers import analysis
 from app.services.agent_runtime import get_agent
 from tests.app.test_agent_bridge import prepared
 from app.services.agent_bridge import new_request_id, notice_id_for
@@ -41,7 +41,7 @@ def start_kimst() -> None:
         "notice_id": notice_id_for(request.notice.bid_no, request.notice.bid_ord),
     })
     bg = BackgroundTasks()
-    agent_workflow._start_analysis(request, bg, app.dependency_overrides[get_agent](),
+    analysis._start_analysis(request, bg, app.dependency_overrides[get_agent](),
                                    business_id=request.notice.biz_no, source="g2b")
     asyncio.run(bg())
 
@@ -121,11 +121,11 @@ def test_decision_saves_decider_and_reanalyze(client):
 
 def test_real_notice_analyze_builds_request_from_pipeline(client, monkeypatch):
     p = prepared()
-    monkeypatch.setattr(agent_workflow, "collect_real_notice_by_bid_no", lambda bid_no: p.notice)
-    monkeypatch.setattr(agent_workflow, "prepare_real_notice", lambda notice: p)
-    monkeypatch.setattr(agent_workflow, "trace_business_chain",
+    monkeypatch.setattr(analysis, "collect_real_notice_by_bid_no", lambda bid_no: p.notice)
+    monkeypatch.setattr(analysis, "prepare_real_notice", lambda notice: p)
+    monkeypatch.setattr(analysis, "trace_business_chain",
                         lambda notice: {"business_id": "R26BK00000001", "resolved": True, "chain": ["R26BK00000001"]})
-    monkeypatch.setattr(agent_workflow, "get_bid_license_limits", lambda **kw: [])
+    monkeypatch.setattr(analysis, "get_bid_license_limits", lambda **kw: [])
     app.dependency_overrides[get_agent] = MockBidReviewAgent
 
     r = client.post("/analysis/notices/R26BK00000001")
@@ -137,8 +137,8 @@ def test_real_notice_analyze_builds_request_from_pipeline(client, monkeypatch):
 
 def test_real_notice_excluded_by_rule_filter(client, monkeypatch):
     p = prepared().model_copy(update={"agent_required": False})
-    monkeypatch.setattr(agent_workflow, "collect_real_notice_by_bid_no", lambda bid_no: p.notice)
-    monkeypatch.setattr(agent_workflow, "prepare_real_notice", lambda notice: p)
+    monkeypatch.setattr(analysis, "collect_real_notice_by_bid_no", lambda bid_no: p.notice)
+    monkeypatch.setattr(analysis, "prepare_real_notice", lambda notice: p)
     assert client.post("/analysis/notices/R26BK00000001").status_code == 409
 
 
@@ -146,7 +146,7 @@ def test_missing_g2b_key_returns_503(client, monkeypatch):
     def no_key(bid_no):
         raise RuntimeError("G2B_API_KEY가 .env에 설정되어 있지 않습니다.")
 
-    monkeypatch.setattr(agent_workflow, "collect_real_notice_by_bid_no", no_key)
+    monkeypatch.setattr(analysis, "collect_real_notice_by_bid_no", no_key)
     assert client.post("/analysis/notices/R26BK00000001").status_code == 503
 
 
@@ -154,8 +154,6 @@ PREFIX_BY_TAG = {
     TAG_MVP: "/analysis",
     TAG_BATCH: "/batch",
     TAG_DECISION: "/decision",
-    TAG_DEV: "/dev",
-    TAG_TEST: "/test",
     TAG_SYSTEM: "/health",
 }
 
