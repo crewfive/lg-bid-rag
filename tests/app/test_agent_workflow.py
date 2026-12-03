@@ -5,7 +5,7 @@ from fastapi import BackgroundTasks
 from fastapi.testclient import TestClient
 
 from agent.mock import MockBidReviewAgent
-from agent.service import GraphBidReviewAgent
+from workflow.service import GraphBidReviewAgent
 from app.api_tags import OPENAPI_TAGS, TAG_BATCH, TAG_DECISION, TAG_MVP, TAG_SYSTEM
 from app.main import app
 from app.routers import analysis

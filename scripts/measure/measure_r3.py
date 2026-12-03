@@ -324,8 +324,8 @@ def run_graph(bid: str, rnd: int, item: dict, out: Path) -> None:
 
     from langchain_core.callbacks import get_usage_metadata_callback
 
-    import agent.service as svc
-    from agent.service import GraphBidReviewAgent
+    import workflow.service as svc
+    from workflow.service import GraphBidReviewAgent
 
     _capture_states(svc)
     with get_usage_metadata_callback() as cb:

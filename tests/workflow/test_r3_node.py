@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 
 from rag.common import RetrievalError
-from rag.workflow.r3_node import r3_queries_from_r1, search_r3
+from workflow.r3_node import r3_queries_from_r1, search_r3
 
 
 FILTERS = {"mode": "EVALUATION", "target_posted_at": 20261129,

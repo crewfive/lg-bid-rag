@@ -9,7 +9,7 @@ from agent.agents.chain_runner import ChainAgentRunner
 from agent.agents.eligibility.output import EligibilityDraft
 from agent.agents.verifier.output import VerificationDraft, VerifyItem
 from agent.knowledge.loader import get_knowledge
-from agent.service import LLMOutputError
+from agent.agents.runner import LLMOutputError
 from tests.fixtures import FixtureDocumentSource, load_fixture_request
 
 

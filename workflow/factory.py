@@ -17,6 +17,6 @@ def create_agent(
         from agent.mock import MockBidReviewAgent
 
         return MockBidReviewAgent()
-    from agent.service import GraphBidReviewAgent
+    from workflow.service import GraphBidReviewAgent
 
     return GraphBidReviewAgent(doc_source=doc_source, bid_source=bid_source)

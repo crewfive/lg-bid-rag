@@ -8,7 +8,7 @@ from agent.agents.matcher.output import MatchDraft, MatchItem
 from agent.flow.flow import Matching
 from contracts.schemas import Budget, Fitness, FitnessOpinion, Question, RfpSummary, TextItem
 from rag.common import RetrievalError
-from rag.workflow.graph import _fitness, _r2_references
+from workflow.graph import _fitness, _r2_references
 from tests.fixtures import load_fixture_request
 
 
@@ -29,7 +29,7 @@ def state_with_match(selected=True):
 def test_selected_ids_and_allowed_ids_are_passed_to_reference_lookup(monkeypatch):
     state = state_with_match()
     calls = []
-    monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **kw: {
+    monkeypatch.setattr("workflow.graph.target_filters", lambda **kw: {
         "mode": "EVALUATION", "target_posted_at": 20261129, "target_business_group_id": "BG-1"})
     monkeypatch.setattr("rag.r2.get_suitability_references", lambda *args, **kw: (
         calls.append((args, kw)) or [{"id": "R2:PAST:000:task_summary", "bid_no": "PAST", "fields": []}]))
@@ -80,8 +80,8 @@ def test_reference_outcomes_and_fitness_continues(monkeypatch, case, outcome, at
             Question(question_id="", question="적합도 근거 확인", source_item="fitness")]
 
     monkeypatch.setattr("rag.r2.get_suitability_references", retrieve)
-    monkeypatch.setattr("rag.workflow.graph.review_fitness", review)
-    monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **kw: {
+    monkeypatch.setattr("workflow.graph.review_fitness", review)
+    monkeypatch.setattr("workflow.graph.target_filters", lambda **kw: {
         "mode": "EVALUATION", "target_posted_at": 20261129, "target_business_group_id": "BG-1"})
     deps = SimpleNamespace(progress=lambda *_: None)
     state.update(_r2_references(state, reference_path="references.json"))

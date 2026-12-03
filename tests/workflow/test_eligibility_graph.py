@@ -1,6 +1,6 @@
 import pytest
 
-from rag.workflow import build_graph
+from workflow import build_graph
 
 
 @pytest.mark.parametrize(

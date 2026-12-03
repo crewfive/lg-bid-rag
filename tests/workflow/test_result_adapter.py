@@ -7,9 +7,9 @@ import pytest
 from agent.flow.flow import FlowDeps
 from contracts.schemas import AgentError, ErrorCode, Eligibility, Stage, Status
 from rag.common import RetrievalError
-from rag.workflow import build_graph
-from rag.workflow.graph import WorkflowNodeError, _at_stage
-from rag.workflow.result_adapter import to_review_state
+from workflow import build_graph
+from workflow.graph import WorkflowNodeError, _at_stage
+from workflow.result_adapter import to_review_state
 from tests.fakes import fake_for
 from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent
 
@@ -20,10 +20,10 @@ from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent
     (DONE_FID, DONE_SCREEN, Status.DONE),
 ])
 def test_graph_end_state_reuses_existing_result_builder(fid, screen, status, monkeypatch):
-    monkeypatch.setattr("rag.workflow.graph.search_r1_qualification", lambda *_a, **_k: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_a, **_k: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r1_rfp", lambda *_a, **_k: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r2_candidates", lambda *_a, **_k: {
+    monkeypatch.setattr("workflow.graph.search_r1_qualification", lambda *_a, **_k: {})
+    monkeypatch.setattr("workflow.graph.search_r3", lambda *_a, **_k: {})
+    monkeypatch.setattr("workflow.graph.search_r1_rfp", lambda *_a, **_k: {})
+    monkeypatch.setattr("workflow.graph.search_r2_candidates", lambda *_a, **_k: {
         "r2_candidates": [], "retrieval_status": {"r2_candidates": {"outcome": "EMPTY"}}})
     agent = make_agent(fake_for(fid))
     deps = FlowDeps(runner=agent.runner, doc_source=agent.doc_source, bid_source=agent.bid_source,
@@ -76,10 +76,10 @@ def test_failed_state_preserves_existing_agent_error_contract():
 
 
 def test_zero_bid_rows_still_records_lookup(monkeypatch):
-    monkeypatch.setattr("rag.workflow.graph.search_r1_qualification", lambda *_a, **_k: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_a, **_k: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r1_rfp", lambda *_a, **_k: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r2_candidates", lambda *_a, **_k: {
+    monkeypatch.setattr("workflow.graph.search_r1_qualification", lambda *_a, **_k: {})
+    monkeypatch.setattr("workflow.graph.search_r3", lambda *_a, **_k: {})
+    monkeypatch.setattr("workflow.graph.search_r1_rfp", lambda *_a, **_k: {})
+    monkeypatch.setattr("workflow.graph.search_r2_candidates", lambda *_a, **_k: {
         "r2_candidates": [], "retrieval_status": {"r2_candidates": {"outcome": "EMPTY"}}})
     agent = make_agent(fake_for(DONE_FID, no_bid_results=True))
     deps = FlowDeps(runner=agent.runner, doc_source=agent.doc_source, bid_source=agent.bid_source,
@@ -106,7 +106,7 @@ def test_graph_invoke_failure_exposes_stage_to_caller(monkeypatch):
     def fail(*_args, **_kwargs):
         raise RuntimeError("검색 외 실행 실패")
 
-    monkeypatch.setattr("rag.workflow.graph.search_r1_qualification", fail)
+    monkeypatch.setattr("workflow.graph.search_r1_qualification", fail)
     agent = make_agent(fake_for(DONE_FID))
     deps = FlowDeps(runner=agent.runner, doc_source=agent.doc_source, bid_source=agent.bid_source,
                     knowledge=agent.knowledge, progress=lambda *_: None)

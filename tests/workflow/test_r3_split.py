@@ -3,8 +3,8 @@
 from types import SimpleNamespace
 
 from rag.common import RetrievalError
-from rag.workflow.r3_node import search_r3
-from rag.workflow.r3_tokens import MAX_EMBEDDING_TOKENS, embedding_encoding, split_query
+from workflow.r3_node import search_r3
+from workflow.r3_tokens import MAX_EMBEDDING_TOKENS, embedding_encoding, split_query
 
 FILTERS = {"mode": "EVALUATION", "target_posted_at": 20261129,
            "target_business_group_id": "BG-1"}
@@ -26,7 +26,7 @@ def hits(*ids):
 
 def test_encoding_uses_official_model_lookup(monkeypatch):
     import tiktoken
-    import rag.workflow.r3_tokens as tokens
+    import workflow.r3_tokens as tokens
 
     expected = SimpleNamespace(name="cl100k_base")
     called = []
@@ -71,7 +71,7 @@ def test_oversized_single_page_is_split_without_unicode_loss():
 
 
 def test_split_chunks_fuse_within_condition_before_interleave(monkeypatch):
-    import rag.workflow.r3_node as node
+    import workflow.r3_node as node
 
     monkeypatch.setattr(node, "split_query", lambda pages, _encoding: (
         [("part-1", 4), ("part-2", 4)] if pages == ["long"]
@@ -92,7 +92,7 @@ def test_split_chunks_fuse_within_condition_before_interleave(monkeypatch):
 
 
 def test_split_condition_is_limited_to_five_before_global_merge():
-    import rag.workflow.r3_node as node
+    import workflow.r3_node as node
 
     responses = {"part-1": hits("a", "b", "c", "d", "e"),
                  "part-2": hits("f", "g", "h", "i", "j")}
@@ -102,7 +102,7 @@ def test_split_condition_is_limited_to_five_before_global_merge():
 
 
 def test_partial_chunk_failure_keeps_hits_and_error(monkeypatch):
-    import rag.workflow.r3_node as node
+    import workflow.r3_node as node
 
     monkeypatch.setattr(node, "split_query", lambda *_args: [("first", 3), ("second", 4)])
     error = RetrievalError("R3", "config_error", "embedding request rejected")
@@ -116,7 +116,7 @@ def test_partial_chunk_failure_keeps_hits_and_error(monkeypatch):
 
 
 def test_all_chunks_fail_with_retryable_and_nonretryable_errors(monkeypatch):
-    import rag.workflow.r3_node as node
+    import workflow.r3_node as node
 
     monkeypatch.setattr(node, "split_query", lambda *_args: [("first", 3), ("second", 4)])
     timeout = RetrievalError("R3", "timeout", "temporary")
@@ -138,7 +138,7 @@ def test_all_chunks_fail_with_retryable_and_nonretryable_errors(monkeypatch):
 
 
 def test_retry_success_keeps_first_error_in_chunk_diagnostics(monkeypatch):
-    import rag.workflow.r3_node as node
+    import workflow.r3_node as node
 
     monkeypatch.setattr(node, "split_query", lambda *_args: [("first", 3)])
     timeout = RetrievalError("R3", "timeout", "temporary")
@@ -169,7 +169,7 @@ def test_actual_split_search_keeps_all_query_text():
 
 
 def test_tokenizer_failure_is_recorded_without_search(monkeypatch):
-    import rag.workflow.r3_node as node
+    import workflow.r3_node as node
 
     monkeypatch.setattr(node, "embedding_encoding", lambda: (_ for _ in ()).throw(ConnectionError("encoding download")))
     result = run([page("자격")], lambda *_args, **_kw: (_ for _ in ()).throw(AssertionError("must not search")))

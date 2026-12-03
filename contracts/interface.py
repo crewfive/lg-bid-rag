@@ -1,6 +1,6 @@
 """API 서버가 호출하는 에이전트 모듈 진입점 (에이전트인터페이스_v1.md 2장).
 
-구현체 생성은 agent.factory.create_agent()가 맡는다. 이 파일은 계약(추상 클래스)만 둔다.
+구현체 생성은 workflow.factory.create_agent()가 맡는다. 이 파일은 계약(추상 클래스)만 둔다.
 """
 
 from __future__ import annotations
