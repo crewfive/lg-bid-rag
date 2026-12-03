@@ -16,7 +16,7 @@ from agent.agents.requirements.output import REQUIREMENT_FIELDS, RequirementsDra
 from agent.agents.runner import AgentRunner
 from agent.agents.verifier.output import VerifyItem, VerifyResult
 from agent.flow.aggregate import aggregate_cases
-from agent.flow.assemble import api_budget, build_fitness, build_rfp_summary, doc_period
+from agent.flow.assemble import FIELD_LABELS, api_budget, build_fitness, build_rfp_summary, doc_period
 from agent.flow.criteria_rules import judge_by_rules, mark_vat_unknown, sw_project
 from agent.agents.fitness.output import FitnessDraft
 from agent.flow.rag_inputs import candidate_rows, precedent_cases, reference_notes
@@ -59,6 +59,8 @@ from agent.tools.quote_check import check_quote, snap_quote
 
 log = logging.getLogger(__name__)
 MAX_CANDIDATES = 20
+QUOTE_MISSING = "인용 문장이 해당 쪽에 없음"
+QUOTE_HINT = " (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)"  # LLM 재작업 지시. 담당자 질문에는 넣지 않는다
 STAGE_MESSAGES = {
     Stage.ELIGIBILITY: "자격 확인 중",
     Stage.RFP_ANALYSIS: "제안요청서 분석 중",
@@ -108,7 +110,7 @@ def _verify(
         if ev is None or ev.source not in DOC_SOURCES:
             continue
         if not check_quote(docs, ev.file_id, ev.page, ev.quote):
-            failed.append(VerifyResult(key=key, result="MISMATCH", reason="인용 문장이 해당 쪽에 없음 (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)"))
+            failed.append(VerifyResult(key=key, result="MISMATCH", reason=QUOTE_MISSING + QUOTE_HINT))
             continue
         to_llm.append(
             VerifyItem(key=key, claim=claim, file_id=ev.file_id, page=ev.page, quote=ev.quote,
@@ -362,7 +364,8 @@ def analyze_requirements(
                 update={f.key: item.model_copy(update={"evidence": item.evidence.model_copy(update={"verified": False})})}
             )
         questions.append(
-            Question(question_id="", question=f"제안요청서 '{f.key}' 항목의 근거 확인 필요: {f.reason}",
+            Question(question_id="", question=f"제안요청서 '{FIELD_LABELS.get(f.key, f.key).removeprefix('② ')}' 근거를 원문에서 "
+                                                  f"확인해 주세요: {f.reason.removesuffix(QUOTE_HINT)}",
                      source_item=f.key)
         )
     return summary, questions
@@ -455,5 +458,6 @@ def review_fitness(
         similar=similar, **kw,
     )
     draft = mark_vat_unknown_criteria(draft, d.knowledge.criteria, rules)
+    _nlog(nid, "적합도 Agent 요약(화면에는 점수 근거를 씀): %s", draft.opinion_summary)
     return build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
                          allowed={r.bid_no for r, _ in similar})
