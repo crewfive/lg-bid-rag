@@ -416,7 +416,7 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 | 문서 검색 | `agent/tools/document_search.py` `search_documents(docs, query, kind, top_k)` |
 
 - 원본 `search_documents`와 R1 `search_documents`는 이름은 같고 인자가 다릅니다. import할 때 경로로 구분합니다.
-- 원본 Agent 진입은 async입니다(`CrewBidReviewAgent.analyze` / `resume` / `reanalyze`).
+- 원본 Agent 진입은 async입니다(`GraphBidReviewAgent.analyze` / `resume` / `reanalyze`).
 
 **색인 (`rag/r1/index.py` `index_notice`, 2026-11-29 구현)**
 

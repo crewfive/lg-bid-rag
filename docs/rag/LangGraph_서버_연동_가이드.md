@@ -31,7 +31,7 @@
 
 ## 3. 실행 목적별 호출 형태
 
-아래 코드는 `CrewBidReviewAgent` 안에서 현재 `self._run()`의 의존성·진행 callback·`_result()` 조립을 재사용한다는 전제다. 공통 실행부는 별도 함수가 필수는 아니며, 개념상 다음 호출로 충분하다.
+아래 코드는 `GraphBidReviewAgent` 안에서 현재 `self._run()`의 의존성·진행 callback·`_result()` 조립을 재사용한다는 전제다. 공통 실행부는 별도 함수가 필수는 아니며, 개념상 다음 호출로 충분하다.
 
 ```python
 from rag.workflow import build_graph, build_initial_state

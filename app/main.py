@@ -1249,7 +1249,7 @@ def run_real_pipeline(
 
 
 # --------------------------------
-# 12. CrewAI 전달 대상 실제 공고
+# 12. Agent 전달 대상 실제 공고
 # --------------------------------
 
 @app.post(
@@ -1266,7 +1266,7 @@ def get_agent_ready_notices(
     """
     실제 나라장터 공고를 수집하고
     규칙 기반 필터링을 수행한 뒤,
-    CrewAI 분석이 필요한 공고만 반환한다.
+    Agent 분석이 필요한 공고만 반환한다.
 
     agent_required == True 인 공고만 반환
     """
@@ -1305,7 +1305,7 @@ def get_agent_ready_notices(
 
 
 # --------------------------------
-# 13. CrewAI 실제 입력용 JSON
+# 13. Agent 실제 입력용 JSON
 # --------------------------------
 
 @app.post(
@@ -1322,7 +1322,7 @@ def get_agent_input(
     """
     실제 나라장터 공고를 수집하고
     필터링한 뒤,
-    CrewAI가 바로 사용할 수 있는
+    Agent가 바로 사용할 수 있는
     형태로 변환한다.
 
     agent_required == True인 공고만 반환한다.
@@ -1382,7 +1382,7 @@ def receive_final_decision(
     bid_order: str = "000",
 ):
     """
-    CrewAI 분석 및 1차 의견을 바탕으로
+    Agent 분석 및 1차 의견을 바탕으로
     담당자/팀장의 최종 결정을 저장한다.
 
     proceed
@@ -1415,7 +1415,7 @@ def receive_final_decision(
         raise HTTPException(
             status_code=404,
             detail=(
-                "저장된 CrewAI 분석 결과를 "
+                "저장된 Agent 분석 결과를 "
                 "찾을 수 없습니다."
             ),
         )

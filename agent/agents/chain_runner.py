@@ -8,6 +8,9 @@ CrewAI는 2026-12-03에 삭제했고 문구는 tests/agent/agents/test_chain_run
 - 도구 있는 Agent(자격 판정·RFP 분석): 도구는 선택(auto)이고 response_format 없이 돈다. 도구 없이 낸 최종 텍스트를
   Draft로 검증하고, 안 되면 구조화 출력으로 한 번 변환한다. max_iter를 넘기면 최종 답을 요구하는 메시지로 한 번 더 부른다.
 - 매칭 Agent의 개찰결과 도구는 옮기지 않는다(후보는 그래프·코드가 넘긴다).
+본문 스키마·최종 답 안내를 빼고 response_format에만 맡기는 정리는 12-03에 시험하고 접었다(R26BK01547046):
+루프에 response_format을 걸면 같은 검색을 max_iter까지 되풀이해 RFP 분석이 128k 토큰을 넘고 자격이 가능→불가로 바뀌었다.
+루프를 분리하면 판정은 돌아오지만 모델이 출력 형식을 몰라 매번 검색부터 해 입력 토큰이 9.5만 → 44만이 됐다.
 """
 
 from __future__ import annotations

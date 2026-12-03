@@ -1,4 +1,4 @@
-"""CrewBidReviewAgent: BidReviewAgent 구현. LangGraph 실행, resume/reanalyze 준비, 예외 → FAILED 변환."""
+"""GraphBidReviewAgent: BidReviewAgent 구현. LangGraph 실행, resume/reanalyze 준비, 예외 → FAILED 변환."""
 
 from __future__ import annotations
 
@@ -124,7 +124,7 @@ def _log_run(notice_id: str, state: WorkflowState) -> None:
     log.info("[%s] 검색 결과 %s", notice_id, {k: v.get("outcome") for k, v in state.get("retrieval_status", {}).items()})
 
 
-class CrewBidReviewAgent(BidReviewAgent):
+class GraphBidReviewAgent(BidReviewAgent):
     def __init__(
         self,
         runner: AgentRunner | None = None,

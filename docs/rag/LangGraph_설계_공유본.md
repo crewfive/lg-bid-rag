@@ -112,7 +112,7 @@ R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에�
 
 현재 분기 코드에서는 `INELIGIBLE`이면 `early_exit_reason`만, `NEEDS_CHECK`이면 `waiting_reason`만 내부 State의 `reason_summary`에 기록합니다. 값이 없으면 다른 분기의 사유를 대신 사용하지 않습니다. `to_review_state()`는 사유가 담긴 `Eligibility`를 기존 `ReviewState`로 변환하며, 기존 서비스의 실제 `AnalysisResult` 조립·저장 호출과 담당자 재개는 아직 연결되지 않았습니다.
 
-담당자 확인 결정값과 최종 결정 API의 의미는 기존 API·스키마 계약을 따릅니다. 관련 API와 `CrewBidReviewAgent.resume()`는 이 저장소에 있으나 현재 서비스는 LangGraph를 호출하지 않습니다. `waiting_human`은 `WAITING_HUMAN` 종료 State를 만들며, 기존 저장 결과를 이용해 **새 State로 다시 진입**하는 방식의 연결부가 준비됐습니다. interrupt·checkpointer는 도입하지 않았습니다. 담당자 판정 반영·메모 구성은 기존 `_apply_human_review()`·`_human_notes()`를 서비스에서 재사용합니다. `exclude`는 즉시 `EARLY_EXIT`, `hold`는 기존 API의 `WAITING_HUMAN` 유지를 따르므로 그래프 재실행이 없습니다. 기존 서비스의 HITL 2 최종 결정 처리는 이번 HITL 1 재개·단계별 재분석 진입 구조와 별개이며 변경하지 않습니다. 역할 분담은 수현님이 그래프 내부 HITL 분기·재개·단계별 재진입 구조, 유진님이 기존 Agent 서비스 실행 경로 전환·서버 API 연동을 맡습니다.
+담당자 확인 결정값과 최종 결정 API의 의미는 기존 API·스키마 계약을 따릅니다. 관련 API와 `GraphBidReviewAgent.resume()`는 이 저장소에 있으나 현재 서비스는 LangGraph를 호출하지 않습니다. `waiting_human`은 `WAITING_HUMAN` 종료 State를 만들며, 기존 저장 결과를 이용해 **새 State로 다시 진입**하는 방식의 연결부가 준비됐습니다. interrupt·checkpointer는 도입하지 않았습니다. 담당자 판정 반영·메모 구성은 기존 `_apply_human_review()`·`_human_notes()`를 서비스에서 재사용합니다. `exclude`는 즉시 `EARLY_EXIT`, `hold`는 기존 API의 `WAITING_HUMAN` 유지를 따르므로 그래프 재실행이 없습니다. 기존 서비스의 HITL 2 최종 결정 처리는 이번 HITL 1 재개·단계별 재분석 진입 구조와 별개이며 변경하지 않습니다. 역할 분담은 수현님이 그래프 내부 HITL 분기·재개·단계별 재진입 구조, 유진님이 기존 Agent 서비스 실행 경로 전환·서버 API 연동을 맡습니다.
 
 ### 단계별 진입 라우팅과 초기 State (`abf4803`, `8e5b624`)
 

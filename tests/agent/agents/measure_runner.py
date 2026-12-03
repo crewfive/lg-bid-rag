@@ -11,7 +11,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from agent.service import CrewBidReviewAgent
+from agent.service import GraphBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
 from tests.fixtures import BID_RESULTS, FixtureDocumentSource, list_fixtures, load_fixture_request
 
@@ -51,7 +51,7 @@ def key_fields(r: dict) -> dict:
 async def run(name: str, rounds: int) -> None:
     for i in range(1, rounds + 1):
         for fid in list_fixtures():
-            agent = CrewBidReviewAgent(runner=make_runner(name), doc_source=FixtureDocumentSource(),
+            agent = GraphBidReviewAgent(runner=make_runner(name), doc_source=FixtureDocumentSource(),
                                        bid_source=FixtureBidResultSource(BID_RESULTS))
             res = await agent.analyze(load_fixture_request(fid))
             path = OUT / name / f"{fid}_{i}.json"

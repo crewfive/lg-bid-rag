@@ -7,7 +7,7 @@
 - pool : R3 선례 72건 풀 전체(누출 필터 후) + pick_cases. 풀 순서는 문서 스냅샷 순서(검색 순위 아님)
 - r3   : R3 조건별 검색. R1 자격 근거를 질의 종류(query_ids)별로 묶어 조건마다 질의 → 조건별 상위 5를
          순위대로 번갈아 합치고 중복 제거, 최대 10건 (설계 4-6 build_eligibility_query "현재 조항·조건 → 질의", 4-3 상한 10)
-- graph: 최종 시스템. 서버와 같은 CrewBidReviewAgent.analyze()(LangGraph + R1·R3·R2, 적합도까지).
+- graph: 최종 시스템. 서버와 같은 GraphBidReviewAgent.analyze()(LangGraph + R1·R3·R2, 적합도까지).
          참고 JSON·개찰결과는 .env(R3_REFERENCE_PATH·R2_REFERENCE_PATH·BID_RESULTS_*). 공고별 전체 결과는 runs/graph_<n>/<공고>.result.json
 crew→nor1 = runner 교체, nor1→base = R1, base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과, crew→graph = 최종 전후 비교.
 crew는 LLM 호출이 LangChain 콜백에 안 잡혀 입력 토큰이 0으로 나온다(미측정).
@@ -325,11 +325,11 @@ def run_graph(bid: str, rnd: int, item: dict, out: Path) -> None:
     from langchain_core.callbacks import get_usage_metadata_callback
 
     import agent.service as svc
-    from agent.service import CrewBidReviewAgent
+    from agent.service import GraphBidReviewAgent
 
     _capture_states(svc)
     with get_usage_metadata_callback() as cb:
-        res = asyncio.run(CrewBidReviewAgent(doc_source=CacheSource(item["docs"])).analyze(item["request"]))
+        res = asyncio.run(GraphBidReviewAgent(doc_source=CacheSource(item["docs"])).analyze(item["request"]))
     if res.error and res.error.retryable:  # 한도·시간 초과 같은 일시 오류는 기록하지 않는다. 다시 돌리면 이 건만 돈다
         print(f"[graph {rnd}] {bid}: 일시 오류로 기록 안 함 ({res.error.code.value}: {res.error.message[:80]})", flush=True)
         return
