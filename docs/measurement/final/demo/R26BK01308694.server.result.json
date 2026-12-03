@@ -1,0 +1,411 @@
+{
+  "notice_id": "R26BK01308694:000",
+  "notice": {
+    "bid_no": "R26BK01308694",
+    "bid_ord": "000",
+    "name": "한국무역보험공사 K-SURE AI 대전환 전략 수립 컨설팅",
+    "org": "한국무역보험공사",
+    "amount": 931818182,
+    "period": "계약체결일로부터 6개월 이내",
+    "deadline_at": null,
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01308694&bidPbancOrd=000"
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "적합도 낮음: 29.7점 · 충족 AI·지능형 분야(0), ISP·ISMP 계획수립(20) · 미충족 사법·수사 분야(0), 사업금액 20억 이상(0), SW가 아닌 용역(0) · 과거 이력 6.7/20점(유사 공고 3건 중 LG 응찰 2건)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "[입찰공고문] 한국무역보험공사 K-SURE AI 대전환 전략 수립 컨설팅.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01308694&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 2,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f3",
+      "file_name": "[제안요청서] 한국무역보험공사 K-SURE AI 대전환 전략 수립 컨설팅.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01308694&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 18,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "ELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "공고서·제안요청서 전체에 '대기업'·'상호출자' 문구가 없음 → 대기업 참여 제한 없음 (코드 확인, 가능-6)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "공고서·제안요청서 전체 검색"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "값 없음",
+        "doc_text": "면허제한정보 API에 등록업종 조건이 없습니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "입찰참가자격 조항에 중소기업·소상공인 한정이 없음 → 중소기업 참여 제한 없음 (다른 곳의 관련 문장 1개는 서류 목록·안내, 코드 확인, 가능-7)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "입찰참가자격 조항 확인"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "본 사업은 공동수급 및 하도급을 불허함",
+          "label": "공고서 구간 1",
+          "verified": false
+        }
+      }
+    ]
+  },
+  "rfp_summary": {
+    "scope": {
+      "text": "AI 거버넌스 수립, AX 전략 수립, Action Plan 수립, 다이렉트 상품 고도화 등.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f3",
+        "page": 1,
+        "quote": "□ AI 거버넌스 수립\n ㅇ 국내외 AI 거버넌스 분야 동향 파악 및 국내 공공·금융 분야 ICT, 데이터, 보안 등 AX 관련 정책 분석\n ㅇ 윤리·안전 원칙, 책임·관리 구조, 조직 및 내규 등 전사 AI 거버넌스 및 변화 관리 전략 수립\n ㅇ 조직, 업무 문화 변화를 위한 AI 활용 확산 방안 및 AI에 대한 이해도·활용도 제고를 위한 역량 강화 방안 도출\n□ AX 전략 수립\n ㅇ 공사 현황(디지털 전환·AI 추진체계 및 리터러시 등), 국내 공공·금융 분야 AX 사례, 국정과제를 포함한 국가 AI 전략 및 행동계획 등 대내외 환경분석\n ㅇ 대내외 환경분석 결과를 통한 비전, 목표, 방향성 수립 및 전략과제* 도출\n   * AI 기반 무역사기 방지 방안, AI 업무 자동화 시 사기 리스크 진단 등 포함\n□ Action Plan 수립\n ㅇ 전략 과제별 세부 과제 도출 및 AX 전환 로드맵(‘K-SURE AI Action Plan’) 수립\n ㅇ 도출된 전략과제 대상 유효성 검증을 위한 시범 사업 및 정량적·정성적 결과 수집 및 효용성 분석 실시\n ㅇ 유관부서 대상 조사를 통한 추가 과제 발굴 및 업무 중요도, 타당성 분석에 따른 우선순위 선정\n□ 다이렉트 상품 고도화\n ㅇ 대고객 AI 서비스 혁신을 위한 다이렉트 상품 과제 발굴 및 추진 계획 마련",
+        "label": "제안요청서 구간 1"
+      }
+    },
+    "period": {
+      "text": "계약체결일로부터 6개월 이내",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f3",
+        "page": 1,
+        "quote": "사업기간 : 계약체결일로부터 6개월 이내",
+        "label": "제안요청서 구간 1"
+      }
+    },
+    "budget": {
+      "amount": 1025000000,
+      "vat_included": true,
+      "evidence": {
+        "source": "HEADER",
+        "file_id": null,
+        "page": null,
+        "quote": "1,025,000,000원",
+        "label": "나라장터 공고 정보 (추정가격 + 부가세)"
+      }
+    },
+    "staffing": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "track_record": {
+      "text": "최근 3년 이내 2건 이상의 인공지능 전환(AX) 또는 디지털 전환 전략 수립 컨설팅 용역 수행 실적이 있는 자.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f3",
+        "page": 7,
+        "quote": "입찰공고일 기준, 최근 3년 이내 2건 이상의 인공지능 전환(AX) 또는 디지털 전환(AI 관련 전략 수립이 포함된 경우만 해당) 전략 수립 컨설팅 용역 수행 실적이 있는 자",
+        "label": "제안요청서 구간 7"
+      }
+    },
+    "evaluation": {
+      "text": "기술평가(90점) + 가격평가(10점), 기술평가 점수는 85% 이상이어야 함.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f3",
+        "page": 11,
+        "quote": "□ 기술평가와 가격평가를 실시하여 종합평가 점수로 평가\n  - 종합평가점수 = 기술평가점수 + 가격평가점수\n  - 평가점수 : 기술평가(90점) + 가격평가(10점)\n  ※ 「협상에 의한 계약체결기준(재정경제부 계약예규)」제7조제2항에 의거, 기술평가 배점 한도 가산 조정",
+        "label": "제안요청서 구간 11",
+        "verified": false
+      }
+    },
+    "cautions": {
+      "text": "하도급 불가, 보안 요구사항 준수.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f3",
+        "page": 6,
+        "quote": "○ 본 사업은 공동수급 및 하도급을 허용하지 않음",
+        "label": "제안요청서 구간 6"
+      }
+    },
+    "domains": [
+      "AI_INTELLIGENT",
+      "ISP_ISMP"
+    ]
+  },
+  "fitness": {
+    "opinion": "LOW",
+    "opinion_summary": "29.7점 · 충족 AI·지능형 분야(0), ISP·ISMP 계획수립(20) · 미충족 사법·수사 분야(0), 사업금액 20억 이상(0), SW가 아닌 용역(0) · 과거 이력 6.7/20점(유사 공고 3건 중 LG 응찰 2건)",
+    "criteria": [
+      {
+        "criterion_id": "C1",
+        "criterion": "사법·수사 분야",
+        "result": "NOT_MET",
+        "basis": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "criterion_id": "C2",
+        "criterion": "사업금액 20억 이상",
+        "result": "NOT_MET",
+        "basis": "공고 사업금액(추정가격+부가세) 10.2억 < 20억 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C3",
+        "criterion": "SW가 아닌 용역",
+        "result": "NOT_MET",
+        "basis": "자격 확인 Agent 판단 (본 사업은 인공지능 전환 전략 수립을 포함하고 있어 SW 사업으로 판단됨.) → SW 사업 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C4",
+        "criterion": "AI·지능형 분야",
+        "result": "MET",
+        "basis": "공고명에 'AI' 포함 → AI·지능형 분야 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C5",
+        "criterion": "ISP·ISMP 계획수립",
+        "result": "MET",
+        "basis": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": {
+      "sample_size": 3,
+      "same_org": null,
+      "similar_projects": {
+        "bid_count": 2,
+        "win_count": 2,
+        "notice_count": 3,
+        "label": "국회빅데이터플랫폼(AI국회) 구축 1단계 사업 외 2건"
+      },
+      "basis": "개찰결과 3건 (동일 기관 0건, 유사 공고 3건)"
+    },
+    "competition": {
+      "sample_size": 3,
+      "avg_bidders": 2.0,
+      "incumbent": null,
+      "top_competitors": [
+        "삼성에스디에스 주식회사",
+        "주식회사 케이티",
+        "메가존 주식회사"
+      ],
+      "basis": "유사 공고 3건"
+    },
+    "similar_cases": [
+      {
+        "bid_no": "20241232282",
+        "name": "국회빅데이터플랫폼(AI국회) 구축 1단계 사업",
+        "result": "삼성에스디에스 주식회사 낙찰 (LG CNS 미참여)",
+        "why_similar": "AI 거버넌스 및 데이터 활용을 통한 플랫폼 구축 사업으로, AI 기술을 적용하여 데이터 거버넌스를 수립하는 점에서 유사하다.",
+        "why_not_followed": null
+      },
+      {
+        "bid_no": "R25BK00827135",
+        "name": "AI-데이터 중심의 경기교육 디지털플랫폼 구축",
+        "result": "LG CNS 낙찰",
+        "why_similar": "AI 및 빅데이터를 활용한 디지털 플랫폼 구축 사업으로, AI 전략 수립과 관련된 점에서 비슷하다.",
+        "why_not_followed": null
+      },
+      {
+        "bid_no": "R25BK00847223",
+        "name": "차세대 지급결제 구조 진단 컨설팅 용역",
+        "result": "LG CNS 낙찰",
+        "why_similar": "지급결제 플랫폼의 구조 진단을 통한 컨설팅 사업으로, 전략 수립 및 개선 계획 수립이 포함되어 있어 유사하다.",
+        "why_not_followed": null
+      }
+    ]
+  },
+  "fit_summary": {
+    "criteria": [
+      {
+        "key": "C1",
+        "label": "사법·수사 분야",
+        "fact": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "key": "C2",
+        "label": "사업금액 20억 이상",
+        "fact": "공고 사업금액(추정가격+부가세) 10.2억 < 20억 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 10 / 13, 응찰 안 한 사업 중 2 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C3",
+        "label": "SW가 아닌 용역",
+        "fact": "자격 확인 Agent 판단 (본 사업은 인공지능 전환 전략 수립을 포함하고 있어 SW 사업으로 판단됨.) → SW 사업 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C4",
+        "label": "AI·지능형 분야",
+        "fact": "공고명에 'AI' 포함 → AI·지능형 분야 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 7 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C5",
+        "label": "ISP·ISMP 계획수립",
+        "fact": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 3 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": [
+      {
+        "key": "same_org",
+        "label": "동일 수요기관 이력",
+        "fact": "개찰결과에 같은 수요기관의 과거 공고 없음",
+        "reference": "개찰결과 3건 (동일 기관 0건, 유사 공고 3건)",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "similar_projects",
+        "label": "유사 사업 이력",
+        "fact": "유사 공고 3건(국회빅데이터플랫폼(AI국회) 구축 1단계 사업 외 2건) 중 LG CNS 응찰 2건, 낙찰 2건",
+        "reference": "유사 공고 선정은 유사 공고 매칭 Agent, 건수는 개찰결과에서 계산",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "competition": [
+      {
+        "key": "avg_bidders",
+        "label": "평균 응찰 업체 수",
+        "fact": "응찰 명단이 있는 유사 공고 3건 평균 2.0곳",
+        "reference": "유사 공고 3건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "incumbent",
+        "label": "직전 사업 낙찰자",
+        "fact": "직전 사업을 찾지 못함",
+        "reference": null,
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "top_competitors",
+        "label": "유사 공고 응찰 상위 업체",
+        "fact": "삼성에스디에스 주식회사, 주식회사 케이티, 메가존 주식회사",
+        "reference": "유사 공고 3건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "limits": [
+      "기준표_2026 사업 사례 18건(LG 탈락 2건)에서 센 비율이라 참고값입니다",
+      "기준표에 '사례 적음'으로 표시된 기준: 사법·수사 분야, ISP·ISMP 계획수립",
+      "표본 3건 미만: 동일 수요기관 이력"
+    ],
+    "score": 29.7,
+    "score_provisional": false
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "question": "제안요청서 '평가 기준' 근거를 원문에서 확인해 주세요: 인용 문장이 해당 쪽에 없음",
+      "source_item": "evaluation",
+      "source_label": null
+    },
+    {
+      "question_id": "q2",
+      "question": "본 사업에 필요한 인력은 어떤 수준인지 확인이 필요합니다.",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q3",
+      "question": "이 사업의 수익성은 어떻게 평가되는지 확인이 필요합니다.",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q4",
+      "question": "경쟁사와의 비교에서 LG의 강점은 무엇인지 확인이 필요합니다.",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q5",
+      "question": "이 사업의 전략적 중요성에 대한 평가가 필요합니다.",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    }
+  ],
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": "2026-12-04T00:08:45.497429+09:00"
+  }
+}
