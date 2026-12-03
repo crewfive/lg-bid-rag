@@ -108,7 +108,7 @@ def audit_r3(documents, docroot, catalog, catalog_hash):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, required=True)
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[3])
     args = parser.parse_args()
     repo = args.repo_root.resolve()
     sys.path.insert(0, str(repo))

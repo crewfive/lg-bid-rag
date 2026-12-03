@@ -6,7 +6,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]  # 저장소 루트
 DATA_DIR = data_path('processed')
 
 documents = json.loads(

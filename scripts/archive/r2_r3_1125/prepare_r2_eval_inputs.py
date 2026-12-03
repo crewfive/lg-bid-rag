@@ -6,7 +6,7 @@ from openpyxl import load_workbook
 from rag.paths import data_path
 
 def main():
-    root=Path(__file__).resolve().parent
+    root=Path(__file__).resolve().parents[3]  # 저장소 루트
     wb=load_workbook(root/'정답파일_공유/R2_유사공고_정답근거.xlsx',read_only=True,data_only=True)
     it=wb['정답표'].values;heads=next(it);rows=[dict(zip(heads,r)) for r in it if r[0]];wb.close()
     gold={};queries={}

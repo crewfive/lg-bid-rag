@@ -6,7 +6,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 from rag.common import prepare_leak_metadata
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]  # 저장소 루트
 OUTPUT_DIR = data_path('processed')
 SUMMARY_FILE = OUTPUT_DIR / "r2_candidate_task_summaries.md"
 COMMON_FILE = ROOT / "정답파일_공유/공통필드_초안.xlsx"

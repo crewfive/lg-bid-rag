@@ -7,7 +7,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]  # 저장소 루트
 GOLD_PATH = ROOT / "정답파일_공유" / "R3_자격선례_정답근거.xlsx"
 OUTPUT_DIR = data_path('processed')
 

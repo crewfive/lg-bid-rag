@@ -52,7 +52,7 @@ def main():
     tmp.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding='utf-8')
     tmp.replace(target)
     print('활성 설정:', target)
-    print('기존 색인·평가 결과 유지. 다음: finalize_r2_r3.py --data-root "' + str(root) + '"')
+    print('기존 색인·평가 결과 유지. 다음: select_r2_default.py / select_r3_default.py로 가중 방식 선택 (R2_R3_연동_재현_안내.md)')
 
 
 if __name__ == '__main__':

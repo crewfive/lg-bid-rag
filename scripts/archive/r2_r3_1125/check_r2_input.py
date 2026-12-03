@@ -3,7 +3,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3]  # 저장소 루트
 SHARED = ROOT / "정답파일_공유"
 DOCUMENTS = data_path('documents/공고문서')
 
