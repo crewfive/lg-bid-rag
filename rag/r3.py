@@ -10,6 +10,7 @@ from rag.common import (
     RetrievalError,
     build_predicate,
     build_where,
+    chroma_client,
     chroma_path,
     date_unverified,
     from_exception,
@@ -92,8 +93,6 @@ def retrieve(
         if method not in {"vector", "bm25", "hybrid", "hybrid_weighted", "title_overlap"}:
             raise ValueError("method는 vector, bm25, hybrid, hybrid_weighted, title_overlap 중 하나입니다.")
 
-        import chromadb
-
         config = json.loads(
             Path(manifest_path).read_text(encoding="utf-8")
         )
@@ -106,7 +105,7 @@ def retrieve(
             if not __import__("os").environ.get("RAG_CHROMA_PATH"):
                 raise ValueError("Chroma 경로 변경 시 RAG_CHROMA_PATH를 명시하세요.")
 
-        db = chromadb.PersistentClient(path=str(storage_path))
+        db = chroma_client(storage_path)
         collection = db.get_collection(
             name=config["collection_name"],
             embedding_function=None,

@@ -1,0 +1,392 @@
+{
+  "notice_id": "R26BK01443600:000",
+  "notice": {
+    "bid_no": "R26BK01443600",
+    "bid_ord": "000",
+    "name": "2026년도 경찰 수사지원AI 고도화 사업",
+    "org": "경찰청",
+    "amount": 4235454545,
+    "period": "계약 후 240일 이내",
+    "deadline_at": "2026-05-20T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01443600&bidPbancOrd=000"
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "reason_summary": "적합도 보통: 본 사업은 경찰 수사지원 AI 고도화 사업으로, LG의 사법·수사 분야 경험과 AI·지능형 분야에서의 참여 이력이 있어 적합하다고 판단됩니다. 그러나 정보시스템 개발 서비스라는 점에서 SW 사업으로 분류되어 미충족 기준이 존재합니다. (기준 충족 4/5)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "(입찰공고서)_국가_예외인정_수평_SW_1468_차등3점.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01443600&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 6,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "ELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "예",
+        "doc_text": "본 사업은 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업참여 지원) 제3항 제2호 및 제4호, 제5항에 따른 예외인정 및 고시하는 사업으로 상호출자제한 기업집단 소속회사를 포함한 모든 소프트웨어사업자의 참여 가능",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "본 사업은 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업참여 지원) 제3항 제2호 및 제4호, 제5항에 따른 예외인정 및 고시하는 사업으로 상호출자제한 기업집단 소속회사를 포함한 모든 소프트웨어사업자의 참여 가능",
+          "label": "공고서 구간 2"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "아니오",
+        "doc_text": null,
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": null,
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 3,
+          "quote": "공동계약은 허용하지 아니함",
+          "label": "공고서 구간 3",
+          "verified": false
+        }
+      }
+    ]
+  },
+  "rfp_summary": {
+    "scope": {
+      "text": "본 사업은 경찰 수사지원 AI 고도화 사업으로 정보시스템 개발 서비스를 포함합니다.",
+      "evidence": {
+        "source": "NOTICE_DOC",
+        "file_id": "f1",
+        "page": 1,
+        "quote": "품 명 : 정보시스템개발서비스",
+        "label": "공고서 구간 1"
+      }
+    },
+    "period": {
+      "text": "계약 후 240일 이내",
+      "evidence": {
+        "source": "NOTICE_DOC",
+        "file_id": "f1",
+        "page": 1,
+        "quote": "납 품 기 한 : 계약 후 240일 이내",
+        "label": "공고서 구간 1"
+      }
+    },
+    "budget": {
+      "amount": 4659000000,
+      "vat_included": true,
+      "evidence": {
+        "source": "HEADER",
+        "file_id": null,
+        "page": null,
+        "quote": "4,659,000,000원",
+        "label": "나라장터 공고 정보 (추정가격 + 부가세)"
+      }
+    },
+    "staffing": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "track_record": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "evaluation": {
+      "text": "제안서 기술능력평가 결과 순위에 따라 입찰자의 순위를 정하고, 입찰자의 순위 간 점수차는 3점입니다.",
+      "evidence": {
+        "source": "NOTICE_DOC",
+        "file_id": "f1",
+        "page": 6,
+        "quote": "기재 없음",
+        "label": "공고서 구간 6",
+        "verified": false
+      }
+    },
+    "cautions": {
+      "text": "입찰자는 반드시 입찰서 제출 시 청렴계약서에 관한 내용을 숙지․승낙하여야 하며, 동 내용을 위반한 경우 발주기관의 조치에 대하여 어떠한 이의도 제기할 수 없습니다.",
+      "evidence": {
+        "source": "NOTICE_DOC",
+        "file_id": "f1",
+        "page": 1,
+        "quote": "본 계약은 「국가를 당사자로 하는 계약에 관한 법률」에 따른 청렴계약제가 적용됩니다.",
+        "label": "공고서 구간 1"
+      }
+    },
+    "domains": [
+      "JUDICIAL",
+      "AI_INTELLIGENT"
+    ]
+  },
+  "fitness": {
+    "opinion": "MEDIUM",
+    "opinion_summary": "본 사업은 경찰 수사지원 AI 고도화 사업으로, LG의 사법·수사 분야 경험과 AI·지능형 분야에서의 참여 이력이 있어 적합하다고 판단됩니다. 그러나 정보시스템 개발 서비스라는 점에서 SW 사업으로 분류되어 미충족 기준이 존재합니다.",
+    "criteria": [
+      {
+        "criterion_id": "C1",
+        "criterion": "사법·수사 분야",
+        "result": "MET",
+        "basis": "공고명에 '경찰' 포함 → 사법·수사 분야 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "criterion_id": "C2",
+        "criterion": "사업금액 20억 이상",
+        "result": "MET",
+        "basis": "공고 사업금액(추정가격+부가세) 46.6억 ≥ 20억 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C3",
+        "criterion": "SW가 아닌 용역",
+        "result": "NOT_MET",
+        "basis": "세부품명 '정보시스템개발서비스' (대분류 ICT 서비스) → SW 사업 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C4",
+        "criterion": "AI·지능형 분야",
+        "result": "MET",
+        "basis": "공고명에 'AI' 포함 → AI·지능형 분야 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C5",
+        "criterion": "ISP·ISMP 계획수립",
+        "result": "MET",
+        "basis": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": {
+      "sample_size": 4,
+      "same_org": {
+        "bid_count": 1,
+        "win_count": 0,
+        "notice_count": 1
+      },
+      "similar_projects": {
+        "bid_count": 1,
+        "win_count": 0,
+        "notice_count": 4,
+        "label": "경찰견문관리시스템 고도화 사업  외 3건"
+      },
+      "basis": "개찰결과 5건 (동일 기관 1건, 유사 공고 4건)"
+    },
+    "competition": {
+      "sample_size": 1,
+      "avg_bidders": 2.0,
+      "incumbent": null,
+      "top_competitors": [
+        "삼성에스디에스 주식회사"
+      ],
+      "basis": "유사 공고 1건"
+    },
+    "similar_cases": [
+      {
+        "bid_no": "R25BK00741336",
+        "name": "경찰견문관리시스템 고도화 사업 ",
+        "result": "LG CNS 참여, 삼성에스디에스 주식회사 낙찰",
+        "why_similar": "경찰 수사지원 AI 고도화 사업과 관련된 경찰 시스템 고도화 사업으로, AI 및 데이터 분석 기능을 포함한다.",
+        "why_not_followed": null
+      },
+      {
+        "bid_no": "R26BK01259560",
+        "name": "전송형 전자영장 집행시스템 구축사업 ",
+        "result": "유찰",
+        "why_similar": "형사사법절차 전자화와 관련된 시스템 구축 사업으로, 경찰 수사와 관련된 전자 시스템 개발을 포함한다.",
+        "why_not_followed": null
+      },
+      {
+        "bid_no": "R26BK01265640",
+        "name": "2026년 사법업무전산화시스템 운영 및 유지관리 사업",
+        "result": "유찰",
+        "why_similar": "사법업무전산화시스템 운영 사업으로, 경찰 수사와 관련된 정보 시스템 개발 및 운영을 포함한다.",
+        "why_not_followed": null
+      }
+    ]
+  },
+  "fit_summary": {
+    "criteria": [
+      {
+        "key": "C1",
+        "label": "사법·수사 분야",
+        "fact": "공고명에 '경찰' 포함 → 사법·수사 분야 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "key": "C2",
+        "label": "사업금액 20억 이상",
+        "fact": "공고 사업금액(추정가격+부가세) 46.6억 ≥ 20억 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 10 / 13, 응찰 안 한 사업 중 2 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C3",
+        "label": "SW가 아닌 용역",
+        "fact": "세부품명 '정보시스템개발서비스' (대분류 ICT 서비스) → SW 사업 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C4",
+        "label": "AI·지능형 분야",
+        "fact": "공고명에 'AI' 포함 → AI·지능형 분야 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 7 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C5",
+        "label": "ISP·ISMP 계획수립",
+        "fact": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 3 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": [
+      {
+        "key": "same_org",
+        "label": "동일 수요기관 이력",
+        "fact": "과거 공고 1건 중 LG CNS 응찰 1건, 낙찰 0건",
+        "reference": "개찰결과 5건 (동일 기관 1건, 유사 공고 4건)",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "similar_projects",
+        "label": "유사 사업 이력",
+        "fact": "유사 공고 4건(경찰견문관리시스템 고도화 사업  외 3건) 중 LG CNS 응찰 1건, 낙찰 0건",
+        "reference": "유사 공고 선정은 유사 공고 매칭 Agent, 건수는 개찰결과에서 계산",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "competition": [
+      {
+        "key": "avg_bidders",
+        "label": "평균 응찰 업체 수",
+        "fact": "응찰 명단이 있는 유사 공고 1건 평균 2.0곳",
+        "reference": "유사 공고 1건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "incumbent",
+        "label": "직전 사업 낙찰자",
+        "fact": "직전 사업을 찾지 못함",
+        "reference": null,
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "top_competitors",
+        "label": "유사 공고 응찰 상위 업체",
+        "fact": "삼성에스디에스 주식회사",
+        "reference": "유사 공고 1건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "limits": [
+      "기준표_2026 사업 사례 18건(LG 탈락 2건)에서 센 비율이라 참고값입니다",
+      "기준표에 '사례 적음'으로 표시된 기준: 사법·수사 분야, ISP·ISMP 계획수립",
+      "표본 3건 미만: 동일 수요기관 이력, 평균 응찰 업체 수"
+    ],
+    "score": 69.4,
+    "score_provisional": false
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "question": "제안요청서 'evaluation' 항목의 근거 확인 필요: 인용 문장이 해당 쪽에 없음 (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)",
+      "source_item": "evaluation",
+      "source_label": null
+    },
+    {
+      "question_id": "q2",
+      "question": "본 사업에 필요한 인력은 어떻게 구성되어 있나요?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q3",
+      "question": "이 사업의 수익성은 어떻게 평가되나요?",
+      "source_item": "evaluation",
+      "source_label": "② 평가 기준"
+    },
+    {
+      "question_id": "q4",
+      "question": "경쟁사 대비 LG의 전략은 무엇인가요?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    }
+  ],
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": "2026-12-03T20:45:20.105087+09:00"
+  }
+}

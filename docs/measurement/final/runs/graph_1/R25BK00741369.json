@@ -1,0 +1,35 @@
+{
+  "bid_no": "R25BK00741369",
+  "condition": "graph",
+  "round": 1,
+  "overall": "INELIGIBLE",
+  "usage": {
+    "input": 19033,
+    "output": 590
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": null,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "참여 불가. 중기간경쟁제품: 「중소기업기본법」 제2조에 따른 중소기업자로서 「중소기업범위 및 확인에 관한 규정」에 따라 발급된 중기업확인서·소기업확인서·소상공인확인서 중 하나를 소지한 업체 (제안요청서 구간 1)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

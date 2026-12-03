@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01352627",
+  "condition": "graph",
+  "round": 1,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 66250,
+    "output": 1684
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": 0.0,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 낮음: 공고는 ISP 분야에 해당하며, LG의 과거 ISP 사업 참여 경험이 있으나 사업금액이 6.3억으로 상대적으로 작아 경쟁력이 낮을 수 있음. (기준 충족 1/5)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

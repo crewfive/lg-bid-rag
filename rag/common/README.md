@@ -6,7 +6,7 @@ R1·R2·R3가 함께 쓰는 코드입니다. 누출 방지 규칙·예외 형식
 ```python
 from rag.common import (
     prepare_leak_metadata, validate_filters, build_where, build_predicate, date_unverified,
-    RetrievalError, from_exception, chroma_path, make_embedding_client, rrf,
+    RetrievalError, from_exception, chroma_client, chroma_path, make_embedding_client, rrf,
     EMBEDDING_MODEL, RRF_K, detect_format,
 )
 ```
@@ -72,6 +72,7 @@ except Exception as e:
 ## 4. 설정
 
 - `chroma_path(source)`: 환경변수 `RAG_CHROMA_PATH`, 없으면 Windows `%LOCALAPPDATA%\lg-bid-rag\chroma`, 그 밖에는 `~/.lg-bid-rag/chroma`. 폴더는 만들지 않습니다. 경로에 한글 등 ASCII가 아닌 글자가 있으면 `config_error`(hnswlib가 한글 경로에 색인을 제대로 쓰지 못함). 레포 안에 두지 마세요.
+- `chroma_client(path)`: 같은 경로의 Chroma 클라이언트를 하나만 만들어 재사용합니다. chromadb는 같은 경로의 첫 초기화가 여러 스레드에서 겹치면 실패하므로, 서버는 시작할 때(`lifespan`) 한 번 열고, **서버 밖에서 여러 스레드로 쓸 때도 스레드를 띄우기 전에 한 번 엽니다**(`chroma_client(chroma_path("R1"))`).
 - `make_embedding_client()`: `openai.OpenAI(max_retries=0)`. 키는 환경변수 `OPENAI_API_KEY`에서만 읽습니다. 모델은 `EMBEDDING_MODEL`(`text-embedding-3-small`).
 - `rrf(rank_lists, k=RRF_K)`: id 순위 목록 여러 개(예: 벡터, BM25)를 합쳐 `[(id, score), ...]`를 점수 내림차순으로 돌려줍니다. 검색 방식이 하나면 쓰지 않아도 됩니다.
 - `detect_format(path)`: 첫 바이트로 `"hwp"`/`"hwpx"`/`"pdf"`/`"zip"`/`"unknown"` 판별. 판별이 안 되면 확장자로.

@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from contracts.schemas import HumanReview, ScreenValue
-from agent.service import CrewBidReviewAgent
+from agent.service import GraphBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
 from tests.fixtures import BID_RESULTS, FixtureDocumentSource, load_fixture_request
 from tests.fakes import fake_for
@@ -20,9 +20,9 @@ def load(name: str) -> dict:
     return json.loads((SAMPLES / name).read_text(encoding="utf-8"))
 
 
-def make_agent(runner) -> CrewBidReviewAgent:
+def make_agent(runner) -> GraphBidReviewAgent:
     bid_source = FixtureBidResultSource(rows=[]) if runner.no_bid_results else FixtureBidResultSource(BID_RESULTS)
-    return CrewBidReviewAgent(runner=runner, doc_source=FixtureDocumentSource(), bid_source=bid_source)
+    return GraphBidReviewAgent(runner=runner, doc_source=FixtureDocumentSource(), bid_source=bid_source)
 
 
 # 화면값과 공고서 본문이 일치하는 forecast (화면 대기업 '예' + 공고서 재발주 예외).

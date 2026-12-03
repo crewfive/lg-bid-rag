@@ -5,7 +5,7 @@ import os
 import pytest
 
 from contracts.schemas import ConditionItem, EvidenceSource, Match, Status
-from agent.service import CrewBidReviewAgent
+from agent.service import GraphBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
 from tests.fixtures import BID_RESULTS, FixtureDocumentSource, load_fixture_request
 
@@ -25,7 +25,7 @@ EXPECTED = {
 
 @pytest.mark.parametrize("fid", list(EXPECTED))
 async def test_fixture_end_to_end(fid):
-    res = await CrewBidReviewAgent(doc_source=FixtureDocumentSource(),
+    res = await GraphBidReviewAgent(doc_source=FixtureDocumentSource(),
                                bid_source=FixtureBidResultSource(BID_RESULTS)).analyze(load_fixture_request(fid))
     print(f"\n[{fid}] {res.status} / {res.ai_opinion} / {res.reason_summary}")
     for c in res.eligibility.conditions:

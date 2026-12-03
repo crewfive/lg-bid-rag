@@ -2,9 +2,9 @@
 
 - 오래된 사례 가중치: 반감기 half_life_months (기준일 as_of와 개찰일 사이 개월 수)
 - 기준별 응찰률: 판정된 사례만(None 제외), (가중 양성 + 1) / (가중 전체 + 2) (Laplace)
-- 응찰률 차이(충족 − 미충족)가 0보다 큰 기준에 A 합계(70)를 차이에 비례해 나눈다. 0 이하면 0점.
+- 응찰률 차이(충족 − 미충족)가 0보다 큰 기준에 A 합계(운영 score.py 배점 합, 12-03부터 80)를 차이에 비례해 나눈다. 0 이하면 0점.
 - 기준마다 충족·미충족이 각 min_feature_cases(기본 3) 사업 미만이면 그 기준은 이전 버전 값을 유지한다.
-- 이전 버전 대비 기준당 ±max_step(기본 5)만 바꾼다(합계 70 유지).
+- 이전 버전 대비 기준당 ±max_step(기본 5)만 바꾼다(합계 A_TOTAL 유지).
 - 등급 경계는 학습하지 않는다: v0 경계가 v0 A 만점에서 차지하는 비율 × 새 A 만점 (scale_thresholds).
 """
 
@@ -12,7 +12,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-A_TOTAL = 70.0
+from agent.flow.score import CRITERION_RULES
+
+A_TOTAL = float(sum(r.max for r in CRITERION_RULES.values()))  # 운영 A 만점과 같게(12-03 A:B = 8:2 → 80)
 DEFAULT_PARAMS = {"half_life_months": 12, "max_step": 5.0, "min_feature_cases": 3,
                   "min_pos_projects": 10, "min_neg_projects": 5, "laplace": 1.0}
 

@@ -14,11 +14,11 @@
   "note": "원본 15건은 특정할 수 없음(experiments/score_update/report.md)"
  },
  "weights": {
-  "사법·수사 분야": 17.5,
-  "사업금액 20억 이상": 17.5,
-  "SW가 아닌 용역": 17.5,
+  "사법·수사 분야": 20.0,
+  "사업금액 20억 이상": 20.0,
+  "SW가 아닌 용역": 20.0,
   "AI·지능형 분야": 0,
-  "ISP·ISMP 계획수립": 17.5
+  "ISP·ISMP 계획수립": 20.0
  },
  "thresholds": {
   "high": 75.0,
@@ -28,5 +28,5 @@
  "backtest": null,
  "approved_by": "원본 고정값",
  "approved_at": null,
- "notes": "known_at: leak_fields.csv 결과 줄 18개 중 가장 늦은 날"
+ "notes": "known_at: leak_fields.csv 결과 줄 18개 중 가장 늦은 날 / 12-03: 운영 A 80(A:B = 8:2, C 제거)에 맞춰 17.5 → 20. v1·v2(거절)는 70 기준 기록 그대로"
 }

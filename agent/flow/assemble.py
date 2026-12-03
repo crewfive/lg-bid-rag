@@ -9,7 +9,7 @@ from agent.agents.requirements.output import REQUIREMENT_FIELDS, DraftText, Requ
 from agent.flow.aggregate import US
 from agent.flow.criteria_rules import RuleJudgement
 from agent.flow.guards import evidence_label, to_evidence
-from agent.flow.score import compute_score, grade
+from agent.flow.score import Score, compute_score, grade
 from agent.knowledge.models import FitnessCriterion, ProjectCase
 from contracts.schemas import (
     AiOpinion,
@@ -183,17 +183,29 @@ def build_fitness(
                  source_label=labels.get(q.source_item))
         for i, q in enumerate(draft.questions, start=1)
     ]
-    score = compute_score(items, history, competition, provisional=False)  # 등급은 잠정 여부와 무관
+    score = compute_score(items, history, provisional=False)  # 등급은 잠정 여부와 무관
     fitness = Fitness(
-        opinion=grade(score.total), opinion_summary=draft.opinion_summary, criteria=items,
+        opinion=grade(score.total), opinion_summary=score_summary(score), criteria=items,
         history=history, competition=competition, similar_cases=cases,
     )
     return fitness, questions
 
 
+def score_summary(score: Score) -> str:
+    """등급을 정한 점수 근거를 코드로 쓴다. LLM 요약은 배점·과거 이력을 몰라 등급과 반대로 읽힐 수 있어 쓰지 않는다(12-03)."""
+    def items(result):
+        return ", ".join(f"{i.label}({i.score:g})" for i in score.fitness.items if i.result is result) or "없음"
+    parts = [f"{score.total:g}점" if score.total is not None else "점수 데이터 없음",
+             f"충족 {items(CriterionResult.MET)}", f"미충족 {items(CriterionResult.NOT_MET)}"]
+    hist = [i.basis.split(" (")[0] + ("" if i.key == "similar_projects" else f" 중 {i.value}")
+            for i in score.history.items if not i.no_data]  # 예: 유사 공고 3건 중 LG 응찰 1건
+    if hist:
+        parts.append(f"과거 이력 {score.history.score:g}/{score.history.max:g}점({', '.join(hist)})")
+    return " · ".join(parts)
+
+
 def fitness_reason_summary(fitness: Fitness, unconfirmed: bool) -> str:
-    met = sum(c.result is CriterionResult.MET for c in fitness.criteria)
-    s = f"적합도 {OPINION_LABEL[fitness.opinion]}: {fitness.opinion_summary} (기준 충족 {met}/{len(fitness.criteria)})"
+    s = f"적합도 {OPINION_LABEL[fitness.opinion]}: {fitness.opinion_summary}"
     return f"[자격 미확정 · 판단 보류] {s}" if unconfirmed else s
 
 

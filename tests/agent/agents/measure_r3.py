@@ -7,7 +7,9 @@
 - pool : R3 선례 72건 풀 전체(누출 필터 후) + pick_cases. 풀 순서는 문서 스냅샷 순서(검색 순위 아님)
 - r3   : R3 조건별 검색. R1 자격 근거를 질의 종류(query_ids)별로 묶어 조건마다 질의 → 조건별 상위 5를
          순위대로 번갈아 합치고 중복 제거, 최대 10건 (설계 4-6 build_eligibility_query "현재 조항·조건 → 질의", 4-3 상한 10)
-crew→nor1 = runner 교체, nor1→base = R1, base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과.
+- graph: 최종 시스템. 서버와 같은 GraphBidReviewAgent.analyze()(LangGraph + R1·R3·R2, 적합도까지).
+         참고 JSON·개찰결과는 .env(R3_REFERENCE_PATH·R2_REFERENCE_PATH·BID_RESULTS_*). 공고별 전체 결과는 runs/graph_<n>/<공고>.result.json
+crew→nor1 = runner 교체, nor1→base = R1, base→r3 = R3 연동 총효과, pool→r3 = 검색으로 고른 효과, crew→graph = 최종 전후 비교.
 crew는 LLM 호출이 LangChain 콜백에 안 잡혀 입력 토큰이 0으로 나온다(미측정).
 
 입력
@@ -19,7 +21,8 @@ crew는 LLM 호출이 LangChain 콜백에 안 잡혀 입력 토큰이 0으로 �
 실행(.env 값을 셸에 export, OPENAI_API_KEY·G2B_API_KEY 필요):
     python -m tests.agent.agents.measure_r3 refs                 # 측정용 참고 정보(R3·R2) 사본 생성
     python -m tests.agent.agents.measure_r3 prep                 # 요청·문서·R1·R3 준비 (LLM 없음)
-    python -m tests.agent.agents.measure_r3 run 2 crew,nor1,base,r3   # 조건 × 2회 (조건 생략 시 CONDITIONS)
+    python -m tests.agent.agents.measure_r3 run 2 base,r3        # 조건 × 2회 (조건 생략 시 CONDITIONS). crew는 12-03 이후 실행 불가
+    python -m tests.agent.agents.measure_r3 run 2 graph 3        # 최종 시스템(그래프), 동시 3건
     python -m tests.agent.agents.measure_r3 report               # 채점 표
 """
 
@@ -289,11 +292,72 @@ class RecordingRunner:
         return d
 
 
+class CacheSource:
+    """prep에서 공유 원문으로 파싱해 둔 문서를 그대로 준다(서버의 G2BDocumentSource 자리)."""
+
+    def __init__(self, docs):
+        self.by_id = {d.file_id: d for d in docs}
+
+    def fetch(self, attachment):
+        return self.by_id[attachment.file_id]
+
+
+_STATES: dict = {}
+
+
+def _capture_states(svc) -> None:
+    """응답에 없는 검색 상태를 기록용으로 잡는다. 동시 실행에서 섞이지 않게 한 번만 감싸고 공고 번호로 나눠 둔다."""
+    if getattr(svc.to_review_state, "captures", False):
+        return
+    original = svc.to_review_state
+
+    def capture(state):
+        _STATES[state["request"].notice_id] = state
+        return original(state)
+    capture.captures = True
+    svc.to_review_state = capture
+
+
+def run_graph(bid: str, rnd: int, item: dict, out: Path) -> None:
+    """최종 시스템: 서버와 같은 analyze()를 끝까지 돌린다. 자격 판정은 결과의 eligibility로 채점한다."""
+    import asyncio
+
+    from langchain_core.callbacks import get_usage_metadata_callback
+
+    import agent.service as svc
+    from agent.service import GraphBidReviewAgent
+
+    _capture_states(svc)
+    with get_usage_metadata_callback() as cb:
+        res = asyncio.run(GraphBidReviewAgent(doc_source=CacheSource(item["docs"])).analyze(item["request"]))
+    if res.error and res.error.retryable:  # 한도·시간 초과 같은 일시 오류는 기록하지 않는다. 다시 돌리면 이 건만 돈다
+        print(f"[graph {rnd}] {bid}: 일시 오류로 기록 안 함 ({res.error.code.value}: {res.error.message[:80]})", flush=True)
+        return
+    st = _STATES.pop(item["request"].notice_id, {})
+    e = res.eligibility
+    usage = {"input": sum(u.get("input_tokens", 0) for u in cb.usage_metadata.values()),
+             "output": sum(u.get("output_tokens", 0) for u in cb.usage_metadata.values())}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.with_suffix(".result.json").write_text(res.model_dump_json(indent=2), encoding="utf-8")
+    out.write_text(json.dumps({
+        "bid_no": bid, "condition": "graph", "round": rnd, "overall": e.overall.value if e else "FAILED", "usage": usage,
+        "status": res.status.value, "stage": res.stage.value, "ai_opinion": res.ai_opinion.value if res.ai_opinion else None,
+        "score": res.fit_summary.score if res.fit_summary else None,
+        "error": res.error.message if res.error else None,
+        "retrieval": {k: v.get("outcome") for k, v in st.get("retrieval_status", {}).items()},
+        "r3_ids": [h.get("id") for h in st.get("r3_hits") or []],
+        "r2_ids": [h.get("id") for h in st.get("r2_candidates") or []],
+        "r2_query": st.get("r2_query"),
+        "conditions": [{"item": c.item.value, "verdict": c.verdict.value} for c in e.conditions] if e else [],
+        "reason": res.reason_summary,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[graph {rnd}] {bid}: {res.status.value} {e.overall.value if e else '-'} (입력 토큰 {usage['input']})", flush=True)
+
+
 def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     from langchain_core.callbacks import get_usage_metadata_callback
 
     from agent.agents.chain_runner import ChainAgentRunner
-    from agent.agents.runner import CrewAgentRunner
     from agent.flow.flow import FlowDeps, judge_eligibility
     from agent.knowledge.loader import get_knowledge
     from agent.sources.bid_results import FixtureBidResultSource
@@ -302,7 +366,11 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     if out.exists():
         return
     item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
-    runner = RecordingRunner(CrewAgentRunner() if cond == "crew" else ChainAgentRunner())
+    if cond == "graph":
+        return run_graph(bid, rnd, item, out)
+    if cond == "crew":  # 기준선은 12-01에 잼(runs/crew_*). CrewAI는 12-03에 삭제
+        raise SystemExit("crew 조건은 CrewAI 삭제로 다시 잴 수 없다. 저장된 runs/crew_*로 report만 가능")
+    runner = RecordingRunner(ChainAgentRunner())
     deps = FlowDeps(runner=runner, doc_source=None, bid_source=FixtureBidResultSource(),  # 자격 판정만 재므로 개찰결과 불필요
                     knowledge=get_knowledge(), progress=lambda *_: None)
     precedents = {"crew": None, "nor1": None, "base": None, "pool": item["pool"], "r3": item["r3"]}[cond]
@@ -326,6 +394,10 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
 
 
 def run(rounds: int, conds: tuple[str, ...] = CONDITIONS, workers: int = 6) -> None:
+    if "graph" in conds:  # chromadb는 같은 경로의 첫 초기화가 여러 스레드에서 겹치면 깨진다 → 스레드 전에 한 번 연다
+        from rag.common import chroma_client, chroma_path
+
+        chroma_client(chroma_path("R1"))
     bids = sorted(p.stem for p in (OUT / "prep").glob("*.pkl"))
     jobs = [(b, c, r) for r in range(1, rounds + 1) for c in conds for b in bids]
     with ThreadPoolExecutor(workers) as ex:
@@ -341,7 +413,8 @@ def run(rounds: int, conds: tuple[str, ...] = CONDITIONS, workers: int = 6) -> N
 def report() -> None:
     answers = gold()
     rows = []
-    for path in sorted(p for p in (OUT / "runs").glob("*/*.json") if not p.parent.name.startswith("diag_")):
+    for path in sorted(p for p in (OUT / "runs").glob("*/*.json")
+                       if not p.parent.name.startswith("diag_") and not p.name.endswith(".result.json")):
         r = json.loads(path.read_text(encoding="utf-8"))
         r["gold"] = answers[r["bid_no"]]
         rows.append(r)
@@ -353,7 +426,7 @@ def report() -> None:
                         r["overall"] == expected(r["gold"]), r["usage"]["input"]])
     print("| 조건 | 회차 | 건수 | 정답 일치 | 불가 회수 | 가능→확인 필요 | 불가→가능(놓침) | 공고당 입력 토큰 |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    for cond in [c for c in ("crew", "nor1", "base", "pool", "r3") if any(r["condition"] == c for r in rows)]:
+    for cond in [c for c in ("crew", "nor1", "base", "pool", "r3", "graph") if any(r["condition"] == c for r in rows)]:
         for rnd in sorted({r["round"] for r in rows}):
             rs = [r for r in rows if r["condition"] == cond and r["round"] == rnd]
             if not rs:
@@ -379,7 +452,8 @@ if __name__ == "__main__":
     elif cmd == "redo-r3":
         redo_r3()
     elif cmd == "run":
-        run(int(sys.argv[2]), tuple(sys.argv[3].split(",")) if len(sys.argv) > 3 else CONDITIONS)
+        run(int(sys.argv[2]), tuple(sys.argv[3].split(",")) if len(sys.argv) > 3 else CONDITIONS,
+            int(sys.argv[4]) if len(sys.argv) > 4 else 6)
     elif cmd == "diag":  # diag <회차> <공고번호...>: r3 조건만, 초안 포함, runs/diag_r3_<n>/
         with ThreadPoolExecutor(4) as ex:
             list(ex.map(lambda j: run_one(*j, tag="diag_"),

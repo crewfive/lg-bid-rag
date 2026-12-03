@@ -1,0 +1,48 @@
+{
+  "bid_no": "R25BK00699458",
+  "condition": "graph",
+  "round": 1,
+  "overall": "INELIGIBLE",
+  "usage": {
+    "input": 19642,
+    "output": 751
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": null,
+  "error": null,
+  "retrieval": {
+    "r1_index": "FOUND",
+    "r1_qualification": "FOUND",
+    "r3": "FOUND"
+  },
+  "r3_ids": [
+    "R3:새 후보 선례(추가):28:R25BK00669768",
+    "R3:새 후보 선례(추가):18:R25BK00599984",
+    "R3:새 후보 선례(추가):2:R25BK00690290",
+    "R3:새 후보 선례(추가):15:R25BK00587559",
+    "R3:새 후보 선례(추가):24:R25BK00567308"
+  ],
+  "r2_ids": [],
+  "r2_query": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "NEEDS_CHECK"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "참여 불가. 대기업 참여제한: 입찰참가자격: 제안요청서 참조 (공고서 구간 1 \"「중소기업기본법」 제2조에 따른 중.소기업 및 「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 중기업.\")"
+}

@@ -1,0 +1,114 @@
+{
+  "notice_id": "R25BK00823697:000",
+  "notice": {
+    "bid_no": "R25BK00823697",
+    "bid_ord": "000",
+    "name": "2025년 전남경찰청 정보통신시스템 통합유지보수 용역사업 계약 ",
+    "org": "경찰청 전남경찰청",
+    "amount": 306290000,
+    "period": null,
+    "deadline_at": "2025-06-10T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00823697&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 대기업 참여제한: 이 사업은 사업금액이 20억원 미만인 사업으로서 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침(과학기술정보통신부 고시)」에 따라 대기업 및 중견기업인 소프트웨어사업자는 본 입찰에 참여할 수 없으며 (공고서 구간 2)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "공고서_서면평가_협상_국가.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00823697&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 10,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "제안요청서.zip",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00823697&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "FAILED",
+      "page_count": null,
+      "fail_reason": "hwpx 구성이 없는 일반 zip"
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 대기업 참여제한: 이 사업은 사업금액이 20억원 미만인 사업으로서 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침(과학기술정보통신부 고시)」에 따라 대기업 및 중견기업인 소프트웨어사업자는 본 입찰에 참여할 수 없으며 (공고서 구간 2)",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "아니오",
+        "doc_text": "이 사업은 사업금액이 20억원 미만인 사업으로서 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침(과학기술정보통신부 고시)」에 따라 대기업 및 중견기업인 소프트웨어사업자는 본 입찰에 참여할 수 없으며",
+        "match": "MATCH",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "이 사업은 사업금액이 20억원 미만인 사업으로서 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침(과학기술정보통신부 고시)」에 따라 대기업 및 중견기업인 소프트웨어사업자는 본 입찰에 참여할 수 없으며",
+          "label": "공고서 구간 2"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "정보통신공사업/0036, 소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "예",
+        "doc_text": "불가 판정의 근거가 중소기업 참여 제한 문장이 아님",
+        "match": "MISMATCH",
+        "verdict": "NEEDS_CHECK",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "다음 중 어느 하나에 해당하는 경우에는 입찰참가자격이 없습니다.",
+          "label": "공고서 구간 2"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동이행방식으로만 입찰참여가 가능하며 공동수급체 구성원은 각각 본 입찰에서 요구하는 입찰참가자격을 모두 갖추어야 합니다.",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 3,
+          "quote": "공동이행방식으로만 입찰참여가 가능하며 공동수급체 구성원은 각각 본 입찰에서 요구하는 입찰참가자격을 모두 갖추어야 합니다.",
+          "label": "공고서 구간 3"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

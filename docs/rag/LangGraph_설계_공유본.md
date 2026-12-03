@@ -9,7 +9,7 @@
 
 설계상 LangGraph는 **현재 공고의 R1 근거 → R3 자격 선례 → 자격 판정·검증 → RFP 분석 → R2 유사 공고 → 적합도 분석**을 연결합니다. 자격 결과, 검색 장애, 근거 검증 실패, 담당자 결정에 따라 다음 단계를 바꾸고 그 이유를 State에 기록합니다. 현재 그래프에 연결된 범위는 아래에서 별도로 밝힙니다.
 
-현재 `build_graph(deps)`는 문서 준비 → R1 자격 검색 → R3 선례 검색 → 기존 자격 Agent·검증 → R1 RFP 검색 → 기존 RFP Agent → R2 질의·후보 검색 → 기존 매칭·독립 개찰 조회 → R2 분야 참고 조회 → 기존 최종 적합도 Agent까지 연결합니다. 자격 미충족과 담당자 확인 필요 분기는 R2에 진입하지 않고 종료합니다. `entry_stage`와 `build_initial_state()`로 HITL 1 계속 진행 및 자격·RFP·적합도 단계별 재진입의 초기 State를 구성할 수 있습니다. `WorkflowState`를 기존 `ReviewState`로 변환하는 연결부도 준비됐지만, 서버의 LangGraph 실행 전환·`AnalysisResult` 반환·저장·HITL 재개 호출은 아직 연결되지 않았습니다. 아래는 **구현된 함수 / 그래프·Agent·API 연결 / 실제 검증**을 구분합니다.
+현재 `build_graph(deps)`는 문서 준비 → R1 자격 검색 → R3 선례 검색 → 기존 자격 Agent·검증 → R1 RFP 검색 → 기존 RFP Agent → R2 질의·후보 검색 → 기존 매칭·독립 개찰 조회 → R2 분야 참고 조회 → 기존 최종 적합도 Agent까지 연결합니다. 자격 미충족과 담당자 확인 필요 분기는 R2에 진입하지 않고 종료합니다. `entry_stage`와 `build_initial_state()`로 HITL 1 계속 진행 및 자격·RFP·적합도 단계별 재진입의 초기 State를 구성할 수 있습니다. 서버(`AgentService`)는 12-03부터 이 그래프로 분석·담당자 재개·재분석을 실행하고 `to_review_state()` → 기존 `_result()`로 응답·저장합니다(`LangGraph_서버_연동_가이드.md` 6-1). 아래는 **구현된 함수 / 그래프·Agent·API 연결 / 실제 검증**을 구분합니다.
 
 ## 2. 전체 흐름 (13주차 7.2)
 
@@ -79,7 +79,7 @@ R2·R3 검색 계약은 `retrieve(query, filters, top_k) -> [{id, text, score, m
 | 실패 위치 | State 저장값 | 이후 경로와 대체 기록 |
 |---|---|---|
 | R1 색인 최종 실패 | `r1_index`: `FAILED`, 색인 시도 1~2회와 색인 오류. `r1_qualification_pages=None`, `r1_qualification`: `FALLBACK`, `attempts=0`, 같은 오류 | 자격 검색은 호출하지 않고 기존 `find_qualification_pages(docs)` 사용. 자격 판정이 `ELIGIBLE`로 RFP 단계까지 가면 RFP 검색도 호출하지 않으며 `r1_rfp_text=None`, `r1_rfp`: `FALLBACK`, `attempts=0`, 같은 오류를 기록하고 기존 `documents_text` 사용. RFP 단계에 가지 않으면 `r1_rfp`는 없음 |
-| R1 자격 검색 최종 실패 | `r1_index`: `FOUND`, `r1_qualification_pages=None`, `r1_qualification`: `FALLBACK`, 검색 시도 1~2회와 검색 오류 | 기존 `find_qualification_pages(docs)` 사용. R1 근거가 없어 R3 선례 검색은 `NOT_RUN` |
+| R1 자격 검색 최종 실패 | `r1_index`: `FOUND`, `r1_qualification_pages=None`, `r1_qualification`: `FALLBACK`, 검색 시도 1~2회와 검색 오류 | 기존 `find_qualification_pages(docs)` 사용. R1 근거가 없어 R3 선례 검색은 `NOT_RUN` → **자격 판정은 선례 없이 진행**(빈 목록, 자격확인 시트 사례로 대체하지 않음) |
 | R1 RFP 검색 최종 실패 | 기존 색인·자격 상태 보존, `r1_rfp_text=None`, `r1_rfp`: `FALLBACK`, 검색 시도 1~2회와 RFP 검색 오류 | 기존 `documents_text` 사용 |
 
 각 노드는 실패 결과를 반환할 때 `fallback=None`으로 두고, 그래프의 Agent 단계가 원본 입력을 **실제로 선택할 때** 자격은 `original_qualification_pages_selected`, RFP는 `original_documents_text_selected`를 기록합니다. `None`이면 해당 Agent 인자를 넘기지 않아 원본 함수를 사용하고, 정상 0건의 `[]`·`""`는 그대로 넘깁니다. RFP 노드는 원본 Requirements Agent와 같이 제안요청서(`RFP`)를 먼저 놓도록 `docs`를 안정 정렬해 `rfp_context`에 전달하며 State의 문서 순서는 바꾸지 않습니다.
@@ -96,7 +96,7 @@ PR #9를 `2c2f841`에서 병합한 후, 기존 R2 `retrieve_candidates()`는 의
 
 분할 검색 결과는 조건 내부에서 ID 중복을 제거하고 공통 RRF 순위로 통합해 조건당 최대 5건으로 만듭니다. 분할되지 않은 조건은 기존 검색 순서를 그대로 사용합니다. 그런 다음 Q2~Q6의 결과를 기존 순위·조건 순서대로 교차 병합해 **최종 선례 최대 5건**을 Agent에 전달합니다. 각 분할 질의의 토큰 수·시도 횟수·오류는 `r3_query_status`, 조건별 집계는 `r3_condition_status`에 기록합니다. 일부 분할이 실패해도 확보한 결과는 사용하며 실패 기록은 보존합니다.
 
-정연님 답변에 따라 R3 `FOUND`는 검색된 선례를 자격 판정 Agent에 전달하고, `EMPTY`·`FAILED`·`NOT_RUN`은 빈 리스트(`[]`)를 전달합니다. 기존 과거 사례 fallback은 적용하지 않으며, 선례 없이 현재 공고 원문과 기존 자격 판단·근거 검증 절차를 유지합니다. `NOT_RUN`은 검색을 호출하지 않고 `attempts=0`, `r3_hits=[]`로 기록합니다. 이때 선택적 `reason`은 R1 색인 `FAILED`이면 `r1_index_failed`, R1 자격 검색 `FALLBACK`이면 `r1_qualification_failed`, R1 자격 검색 `EMPTY`이면 `r1_qualification_empty`, 그 밖에 사용 가능한 Q2~Q6 질의를 만들 수 없으면 `no_usable_r3_query`입니다. `EMPTY`와 `FAILED`에는 같은 사유를 `reason`에 중복 기록하지 않고 정상 0건 상태와 기존 오류 정보로 구분합니다.
+정연님 답변에 따라 R3 `FOUND`는 검색된 선례를 자격 판정 Agent에 전달하고, `EMPTY`·`FAILED`·`NOT_RUN`은 빈 리스트(`[]`)를 전달합니다. 기존 과거 사례 fallback은 적용하지 않으며, 선례 없이 현재 공고 원문과 기존 자격 판단·근거 검증 절차를 유지합니다. **즉 R3 미실행·실패 시 자격 판정은 선례 없이 한다**(`graph.py` `_eligibility`: R3 상태가 있으면 `r3_hits`(없으면 `[]`), 자격확인 시트 사례(`pick_cases`)는 R3 노드를 아예 거치지 않는 직접 호출에서만 쓰임). `NOT_RUN`은 검색을 호출하지 않고 `attempts=0`, `r3_hits=[]`로 기록합니다. 이때 선택적 `reason`은 R1 색인 `FAILED`이면 `r1_index_failed`, R1 자격 검색 `FALLBACK`이면 `r1_qualification_failed`, R1 자격 검색 `EMPTY`이면 `r1_qualification_empty`, 그 밖에 사용 가능한 Q2~Q6 질의를 만들 수 없으면 `no_usable_r3_query`입니다. `EMPTY`와 `FAILED`에는 같은 사유를 `reason`에 중복 기록하지 않고 정상 0건 상태와 기존 오류 정보로 구분합니다.
 
 R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에는 검색 `FOUND`와 비어 있는 `Matching.draft.similar`를 각각 보존해 후보 검색 0건과 구분합니다. 검색 `EMPTY`·`FAILED` 및 최종 매칭 없음 모두 기존 `match_candidates()`의 독립 개찰 조회를 유지합니다. 최종 선정 공고가 없으면 분야 참고 조회만 `NOT_RUN`으로 생략하고, 기존 `review_fitness()`가 개찰 결과로 통계를 집계해 적합도 분석을 계속합니다. 개찰 조회 결과가 실제 0건이어도 `bid_result_queried=True`입니다.
 
@@ -112,7 +112,7 @@ R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에�
 
 현재 분기 코드에서는 `INELIGIBLE`이면 `early_exit_reason`만, `NEEDS_CHECK`이면 `waiting_reason`만 내부 State의 `reason_summary`에 기록합니다. 값이 없으면 다른 분기의 사유를 대신 사용하지 않습니다. `to_review_state()`는 사유가 담긴 `Eligibility`를 기존 `ReviewState`로 변환하며, 기존 서비스의 실제 `AnalysisResult` 조립·저장 호출과 담당자 재개는 아직 연결되지 않았습니다.
 
-담당자 확인 결정값과 최종 결정 API의 의미는 기존 API·스키마 계약을 따릅니다. 관련 API와 `CrewBidReviewAgent.resume()`는 이 저장소에 있으나 현재 서비스는 LangGraph를 호출하지 않습니다. `waiting_human`은 `WAITING_HUMAN` 종료 State를 만들며, 기존 저장 결과를 이용해 **새 State로 다시 진입**하는 방식의 연결부가 준비됐습니다. interrupt·checkpointer는 도입하지 않았습니다. 담당자 판정 반영·메모 구성은 기존 `_apply_human_review()`·`_human_notes()`를 서비스에서 재사용합니다. `exclude`는 즉시 `EARLY_EXIT`, `hold`는 기존 API의 `WAITING_HUMAN` 유지를 따르므로 그래프 재실행이 없습니다. 기존 서비스의 HITL 2 최종 결정 처리는 이번 HITL 1 재개·단계별 재분석 진입 구조와 별개이며 변경하지 않습니다. 역할 분담은 수현님이 그래프 내부 HITL 분기·재개·단계별 재진입 구조, 유진님이 기존 Agent 서비스 실행 경로 전환·서버 API 연동을 맡습니다.
+담당자 확인 결정값과 최종 결정 API의 의미는 기존 API·스키마 계약을 따릅니다. 관련 API와 `GraphBidReviewAgent.resume()`는 이 저장소에 있으나 현재 서비스는 LangGraph를 호출하지 않습니다. `waiting_human`은 `WAITING_HUMAN` 종료 State를 만들며, 기존 저장 결과를 이용해 **새 State로 다시 진입**하는 방식의 연결부가 준비됐습니다. interrupt·checkpointer는 도입하지 않았습니다. 담당자 판정 반영·메모 구성은 기존 `_apply_human_review()`·`_human_notes()`를 서비스에서 재사용합니다. `exclude`는 즉시 `EARLY_EXIT`, `hold`는 기존 API의 `WAITING_HUMAN` 유지를 따르므로 그래프 재실행이 없습니다. 기존 서비스의 HITL 2 최종 결정 처리는 이번 HITL 1 재개·단계별 재분석 진입 구조와 별개이며 변경하지 않습니다. 역할 분담은 수현님이 그래프 내부 HITL 분기·재개·단계별 재진입 구조, 유진님이 기존 Agent 서비스 실행 경로 전환·서버 API 연동을 맡습니다.
 
 ### 단계별 진입 라우팅과 초기 State (`abf4803`, `8e5b624`)
 

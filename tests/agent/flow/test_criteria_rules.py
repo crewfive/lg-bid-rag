@@ -146,9 +146,9 @@ def test_amount_boundaries_include_vat(criterion, limit):
     assert all("(코드 판정)" in x.basis for x in (at, below, no_vat))  # 화면의 '근거 보기' 버튼 조건
 
 
-def test_runner_marks_vat_unknown_only_on_llm_judged_amount_criteria(monkeypatch):
-    from agent.agents import runner as runner_mod
+def test_marks_vat_unknown_only_on_llm_judged_amount_criteria():
     from agent.agents.fitness.output import DraftCriterion, FitnessDraft
+    from agent.flow.flow import mark_vat_unknown_criteria
 
     knowledge = get_knowledge()
     ids = {c.name: c.criterion_id for c in knowledge.criteria}
@@ -156,8 +156,7 @@ def test_runner_marks_vat_unknown_only_on_llm_judged_amount_criteria(monkeypatch
     def review(decided):
         draft = FitnessDraft(opinion_summary="요약", criteria=[
             DraftCriterion(criterion_id=i, result=R.NOT_MET, basis="금액을 찾지 못함") for i in ids.values()])
-        monkeypatch.setattr(runner_mod, "_kickoff", lambda build, output: draft)  # LLM을 부르지 않음
-        out = runner_mod.CrewAgentRunner().review_fitness(knowledge=knowledge, decided=decided)
+        out = mark_vat_unknown_criteria(draft, knowledge.criteria, decided)
         by_id = {d.criterion_id: d.basis for d in out.criteria}
         return {name for name, i in ids.items() if by_id[i] == "금액을 찾지 못함 (부가세 미확인)"}
 

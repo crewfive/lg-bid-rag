@@ -1,0 +1,132 @@
+{
+  "notice_id": "R26BK01463951:000",
+  "notice": {
+    "bid_no": "R26BK01463951",
+    "bid_ord": "000",
+    "name": "2026년 경기관광정보서비스 통합 운영",
+    "org": "경기관광공사",
+    "amount": 536363636,
+    "period": null,
+    "deadline_at": "2026-05-06T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01463951&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 대기업 참여제한: 본 사업은 30억원미만 사업으로 “대기업인 소프트웨어 사업자가 참여할 수 있는 사업 금액의 하한(과학기술정보통신부 고시)” 고시를 준수하며, 대기업 및 중견기업은 입찰에 참여할 수 없음 (공고서 구간 1)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "[상생결제제도 이용안내] 1차이하 협력기업(풀버전).pdf",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01463951&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "ETC",
+      "parse_status": "SUCCESS",
+      "page_count": 32,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "공고문_2026 경기관광 정보서비스 통합 운영.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01463951&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 3,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f4",
+      "file_name": "과업지시서_2026년 경기관광정보서비스 통합 운영 .hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01463951&bidPbancOrd=000&fileType=&fileSeq=4&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 11,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f5",
+      "file_name": "제안요청서_2026년 경기관광정보서비스 통합 운영.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01463951&bidPbancOrd=000&fileType=&fileSeq=5&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 8,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 대기업 참여제한: 본 사업은 30억원미만 사업으로 “대기업인 소프트웨어 사업자가 참여할 수 있는 사업 금액의 하한(과학기술정보통신부 고시)” 고시를 준수하며, 대기업 및 중견기업은 입찰에 참여할 수 없음 (공고서 구간 1)",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "본 사업은 30억원미만 사업으로 “대기업인 소프트웨어 사업자가 참여할 수 있는 사업 금액의 하한(과학기술정보통신부 고시)” 고시를 준수하며, 대기업 및 중견기업은 입찰에 참여할 수 없음",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "본 사업은 30억원미만 사업으로 “대기업인 소프트웨어 사업자가 참여할 수 있는 사업 금액의 하한(과학기술정보통신부 고시)” 고시를 준수하며, 대기업 및 중견기업은 입찰에 참여할 수 없음",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "값 없음",
+        "doc_text": "면허제한정보 API에 등록업종 조건이 없습니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제2조에 따라 중소기업 또는 소상공인 확인서를 소지한 사업자",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제2조에 따라 중소기업 또는 소상공인 확인서를 소지한 사업자",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "본 사업은 하도급 및 공동이행(공동도급)을 불허하는 사업임",
+          "label": "공고서 구간 1"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

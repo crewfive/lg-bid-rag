@@ -1,0 +1,123 @@
+{
+  "notice_id": "R25BK00741369:000",
+  "notice": {
+    "bid_no": "R25BK00741369",
+    "bid_ord": "000",
+    "name": "가평군 매장유산 유존지역 정보 고도화 사업",
+    "org": "경기도 가평군",
+    "amount": 545454545,
+    "period": null,
+    "deadline_at": null,
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00741369&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 중기간경쟁제품: 「중소기업기본법」 제2조에 따른 중소기업자로서 「중소기업범위 및 확인에 관한 규정」에 따라 발급된 중기업확인서·소기업확인서·소상공인확인서 중 하나를 소지한 업체 (제안요청서 구간 1)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "공고문(매장유산 고도화).hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00741369&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 5,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "[붙임] 제안요청서(가평군 유존지역 고도화).hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00741369&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 11,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f3",
+      "file_name": "[붙임] 과업지시서(가평군 유존지역 고도화).hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00741369&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 5,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 중기간경쟁제품: 「중소기업기본법」 제2조에 따른 중소기업자로서 「중소기업범위 및 확인에 관한 규정」에 따라 발급된 중기업확인서·소기업확인서·소상공인확인서 중 하나를 소지한 업체 (제안요청서 구간 1)",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "값 없음",
+        "doc_text": "공고서·제안요청서 전체에 '대기업'·'상호출자' 문구가 없음 → 대기업 참여 제한 없음 (코드 확인, 가능-6)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "공고서·제안요청서 전체 검색"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "값 없음",
+        "doc_text": "면허제한정보 API에 등록업종 조건이 없습니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "값 없음",
+        "doc_text": "「중소기업기본법」 제2조에 따른 중소기업자로서 「중소기업범위 및 확인에 관한 규정」에 따라 발급된 중기업확인서·소기업확인서·소상공인확인서 중 하나를 소지한 업체",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "「중소기업기본법」 제2조에 따른 중소기업자로서 「중소기업범위 및 확인에 관한 규정」에 따라 발급된 중기업확인서·소기업확인서·소상공인확인서 중 하나를 소지한 업체",
+          "label": "제안요청서 구간 1"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동계약(분담이행방식)을 구성하여 제안하는 경우에는 2개 업체 이내이어야 함.",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "공동계약(분담이행방식)을 구성하여 제안하는 경우에는 2개 업체 이내이어야 함.",
+          "label": "제안요청서 구간 1"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

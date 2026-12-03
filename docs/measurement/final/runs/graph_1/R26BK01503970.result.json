@@ -1,0 +1,123 @@
+{
+  "notice_id": "R26BK01503970:000",
+  "notice": {
+    "bid_no": "R26BK01503970",
+    "bid_ord": "000",
+    "name": "투자진흥지구 기업유치 및 글로벌 네트워크 운영",
+    "org": "재단법인 광주정보.문화산업진흥원",
+    "amount": 227272727,
+    "period": null,
+    "deadline_at": "2026-05-27T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01503970&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 중기간경쟁제품: 중소기업 또는 소상공인으로서 확인서를 소지하고 (공고서 구간 1 \"제2조에 따른 소상공인으로서「중소기업 범위 및 확인에 관한 규정(중소벤처기업부고시)」에 따라 발급된 중･소기업･소상공인 확인서를 소지하고\")",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "공고문.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01503970&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 3,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f3",
+      "file_name": "제안요청서.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01503970&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 11,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f4",
+      "file_name": "제8장 입찰유의서.hwpx",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01503970&bidPbancOrd=000&fileType=&fileSeq=4&prcmBsneSeCd=03",
+      "kind": "ETC",
+      "parse_status": "SUCCESS",
+      "page_count": 6,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 중기간경쟁제품: 중소기업 또는 소상공인으로서 확인서를 소지하고 (공고서 구간 1 \"제2조에 따른 소상공인으로서「중소기업 범위 및 확인에 관한 규정(중소벤처기업부고시)」에 따라 발급된 중･소기업･소상공인 확인서를 소지하고\")",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "값 없음",
+        "doc_text": "대기업 참여 제한으로 보이는 문장이 있음 (문장 번호 확인 불가) (AI 판단: 대기업 참여 제한 여부를 확인할 수 있는 문서가 필요합니다.)",
+        "match": "MISMATCH",
+        "verdict": "NEEDS_CHECK",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "기타자유업(행사대행업)/9901",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "값 없음",
+        "doc_text": "중소기업 또는 소상공인으로서 확인서를 소지하고",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "제2조에 따른 소상공인으로서「중소기업 범위 및 확인에 관한 규정(중소벤처기업부고시)」에 따라 발급된 중･소기업･소상공인 확인서를 소지하고",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

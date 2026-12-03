@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib
 import logging
 
-from rag.common.config import EMBEDDING_MODEL, chroma_path, make_embedding_client
+from rag.common.config import EMBEDDING_MODEL, chroma_client, chroma_path, make_embedding_client
 from rag.common.errors import RetrievalError, from_exception
 
 from .chunker import chunk_document
@@ -37,9 +37,7 @@ def _open_collection():
     """Chroma 컬렉션. 경로가 ASCII가 아니면 chroma_path가 config_error를 낸다."""
     path = chroma_path(SOURCE)
     try:
-        import chromadb
-
-        client = chromadb.PersistentClient(path=str(path))
+        client = chroma_client(path)
         return client.get_or_create_collection(COLLECTION, embedding_function=None, metadata={"hnsw:space": "cosine"})
     except RetrievalError:
         raise

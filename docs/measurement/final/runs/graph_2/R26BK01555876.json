@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01555876",
+  "condition": "graph",
+  "round": 2,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 69231,
+    "output": 1993
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": 25.0,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 낮음: 공고명에 '정보화 전략계획'이 포함되어 있으며, 사업금액이 15.0억으로 10억 이상이므로 ISP·ISMP 계획수립 기준은 충족합니다. 그러나 사법·수사, 사업금액 20억 이상, SW가 아닌 용역, AI·지능형 분야 기준은 충족하지 않습니다. (기준 충족 1/5)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

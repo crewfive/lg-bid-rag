@@ -1,4 +1,4 @@
-"""CrewBidReviewAgent: BidReviewAgent 구현. Flow 실행, resume/reanalyze 준비, 예외 → FAILED 변환."""
+"""GraphBidReviewAgent: BidReviewAgent 구현. LangGraph 실행, resume/reanalyze 준비, 예외 → FAILED 변환."""
 
 from __future__ import annotations
 
@@ -10,7 +10,10 @@ from agent.agents.runner import AgentRunner
 from agent.config import get_settings
 from agent.flow.assemble import build_fit_summary, build_notice_info, fitness_reason_summary, map_ai_opinion
 from agent.flow.score import MIN_SAMPLES, Score, compute_score, score_log_lines
-from agent.flow.flow import BidReviewFlow, FlowDeps, ReviewState
+from agent.flow.flow import FlowDeps, ReviewState
+from rag.workflow import WorkflowState, build_graph, build_initial_state
+from rag.workflow.graph import WorkflowNodeError
+from rag.workflow.result_adapter import to_review_state
 from contracts.interface import BidReviewAgent, ProgressListener
 from agent.knowledge.loader import get_knowledge
 from agent.knowledge.models import Knowledge
@@ -111,7 +114,17 @@ def _apply_human_review(prev: Eligibility, review: HumanReview) -> Eligibility:
     )
 
 
-class CrewBidReviewAgent(BidReviewAgent):
+def _log_run(notice_id: str, state: WorkflowState) -> None:
+    """그래프는 첨부 파싱·검색 결과를 로그에 남기지 않아 한 번에 남긴다(기존 Flow의 파싱 로그 + 검색 단계별 결과)."""
+    docs = state.get("documents", [])
+    log.info("[%s] 첨부 %d건 파싱%s", notice_id, len(docs), "".join(
+        f"\n  - {d.file_id} [{d.kind.value}] {d.file_name}: "
+        + (f"성공, {'쪽' if d.unit == 'page' else '구간'} {len(d.pages)}개" if d.ok else f"실패 ({d.fail_reason})")
+        for d in docs))
+    log.info("[%s] 검색 결과 %s", notice_id, {k: v.get("outcome") for k, v in state.get("retrieval_status", {}).items()})
+
+
+class GraphBidReviewAgent(BidReviewAgent):
     def __init__(
         self,
         runner: AgentRunner | None = None,
@@ -136,8 +149,7 @@ class CrewBidReviewAgent(BidReviewAgent):
     # ------------------------------------------------------------ public
 
     async def analyze(self, request: AnalyzeRequest, on_progress: ProgressListener | None = None) -> AnalysisResult:
-        state = ReviewState(request=request, entry_stage=Stage.ELIGIBILITY)
-        return await self._run(request.request_id, state, on_progress)
+        return await self._run(request.request_id, build_initial_state(request), on_progress)
 
     async def resume(self, request: ResumeRequest, on_progress: ProgressListener | None = None) -> AnalysisResult:
         prev = request.previous_result
@@ -155,10 +167,8 @@ class CrewBidReviewAgent(BidReviewAgent):
                 reason_summary=eligibility.early_exit_reason, attachments=prev.attachments,
                 eligibility=eligibility, meta=self._meta(_now(), False),
             )
-        state = ReviewState(
-            request=req, entry_stage=Stage.RFP_ANALYSIS, eligibility=eligibility, stage=Stage.RFP_ANALYSIS,
-            human_notes=_human_notes(review=review),
-        )
+        state = build_initial_state(req, entry_stage=Stage.RFP_ANALYSIS, eligibility=eligibility,
+                                    human_notes=_human_notes(review=review))
         return await self._run(request.request_id, state, on_progress)
 
     async def reanalyze(self, request: ReanalyzeRequest, on_progress: ProgressListener | None = None) -> AnalysisResult:
@@ -167,17 +177,14 @@ class CrewBidReviewAgent(BidReviewAgent):
         stage = request.from_stage
         notes = _human_notes(review=prev.eligibility.human_review if prev.eligibility else None, req=request)
         if stage is Stage.ELIGIBILITY:
-            state = ReviewState(request=req, entry_stage=stage, human_notes=notes)
+            state = build_initial_state(req, entry_stage=stage, human_notes=notes)
             return await self._run(request.request_id, state, on_progress)
         elig = prev.eligibility
         if elig is None or not (elig.overall is Overall.ELIGIBLE or elig.unconfirmed):
             return self._invalid(request.request_id, req, prev, f"{stage.value}부터 재분석하려면 자격 확인을 통과한 이전 결과가 필요합니다", stage)
         if stage is Stage.FITNESS and prev.rfp_summary is None:
             return self._invalid(request.request_id, req, prev, "FITNESS부터 재분석하려면 이전 rfp_summary가 필요합니다", stage)
-        state = ReviewState(
-            request=req, entry_stage=stage, stage=stage, eligibility=elig, human_notes=notes,
-            rfp_summary=prev.rfp_summary if stage is Stage.FITNESS else None,
-        )
+        state = build_initial_state(req, entry_stage=stage, previous_result=prev, human_notes=notes)
         return await self._run(request.request_id, state, on_progress)
 
     # ------------------------------------------------------------ internals
@@ -196,10 +203,10 @@ class CrewBidReviewAgent(BidReviewAgent):
             error=_error_for(InvalidRequest(message), stage), meta=self._meta(_now(), False),
         )
 
-    async def _run(self, request_id: str, state: ReviewState, on_progress: ProgressListener | None) -> AnalysisResult:
+    async def _run(self, request_id: str, state: WorkflowState, on_progress: ProgressListener | None) -> AnalysisResult:
         loop = asyncio.get_running_loop()
         started = _now()
-        req = state.request
+        req = state["request"]
 
         def progress(stage: Stage, message: str) -> None:
             if on_progress is None:
@@ -211,19 +218,31 @@ class CrewBidReviewAgent(BidReviewAgent):
                 log.exception("progress listener failed")
 
         log.info("[%s] 분석 시작 request_id=%s 진입 단계=%s 모드=%s 공고=%s (%s, %s/%s) 첨부 %d건",
-                 req.notice_id, request_id, state.entry_stage.value, req.mode.value, req.notice.name.strip(),
+                 req.notice_id, request_id, state["entry_stage"].value, req.mode.value, req.notice.name.strip(),
                  req.notice.org, req.notice.notice_kind.value, req.notice.notice_type.value, len(req.attachments))
-        flow = BidReviewFlow(initial_state=state, suppress_flow_events=True, tracing=False)
-        flow.bind(
-            FlowDeps(runner=self.runner, doc_source=self.doc_source, bid_source=self.bid_source,
-                     knowledge=self.knowledge, progress=progress, rework_limit=self.settings.rework_limit)
-        )
+        deps = FlowDeps(runner=self.runner, doc_source=self.doc_source, bid_source=self.bid_source,
+                        knowledge=self.knowledge, progress=progress, rework_limit=self.settings.rework_limit)
+        last: WorkflowState = state
+
+        def run_graph() -> None:
+            # invoke는 실패하면 중간 State를 버린다. 실패 결과에도 이미 끝난 단계(자격·RFP)를 담으려고 stream으로 돈다
+            nonlocal last
+            graph = build_graph(deps, reference_path=self.settings.r3_reference_path,
+                                r2_reference_path=self.settings.r2_reference_path)
+            for last in graph.stream(state, stream_mode="values"):
+                pass
+
         try:
-            await asyncio.to_thread(flow.kickoff)
-            result = self._result(request_id, flow.state, started, None)
+            await asyncio.to_thread(run_graph)
+            result = self._result(request_id, to_review_state(last), started, None)
         except Exception as exc:  # 예외는 던지지 않고 FAILED로 반환 (인터페이스 v1 2장)
-            log.exception("[%s] 분석 실패 (단계=%s)", req.notice_id, flow.state.stage.value)
-            result = self._result(request_id, flow.state, started, _error_for(exc, flow.state.stage))
+            stage = exc.stage if isinstance(exc, WorkflowNodeError) else Stage(last.get("stage", state["entry_stage"]))
+            cause = exc.cause if isinstance(exc, WorkflowNodeError) else exc  # 원인 예외로 기존 오류 분류
+            log.exception("[%s] 분석 실패 (단계=%s)", req.notice_id, stage.value)
+            error = _error_for(cause, stage)
+            failed = to_review_state({**last, "status": Status.FAILED, "stage": stage, "error": error})
+            result = self._result(request_id, failed, started, error)
+        _log_run(req.notice_id, last)
         log.info("[%s] 분석 종료 status=%s stage=%s ai_opinion=%s 소요 %.1f초 | %s", req.notice_id, result.status.value,
                  result.stage.value, result.ai_opinion.value if result.ai_opinion else None,
                  (_now() - started).total_seconds(), result.reason_summary or (result.error.message if result.error else ""))
@@ -259,9 +278,9 @@ class CrewBidReviewAgent(BidReviewAgent):
         )
 
     def _log_score(self, request_id: str, s: ReviewState) -> Score:
-        """종합 점수를 계산해 돌려준다. 항목별 집계(A/B/C)는 응답에 넣지 않고 로그로만 남긴다."""
+        """종합 점수를 계산해 돌려준다. 항목별 집계(A/B)는 응답에 넣지 않고 로그로만 남긴다."""
         elig = s.eligibility
-        score = compute_score(s.fitness.criteria, s.fitness.history, s.fitness.competition,
+        score = compute_score(s.fitness.criteria, s.fitness.history,
                               provisional=elig.unconfirmed or elig.overall is not Overall.ELIGIBLE)
         head = f"[score] request_id={request_id} notice_id={s.request.notice_id}"
         log.info("%s\n%s", head, "\n".join(score_log_lines(score)))

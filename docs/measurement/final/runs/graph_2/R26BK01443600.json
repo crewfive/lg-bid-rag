@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01443600",
+  "condition": "graph",
+  "round": 2,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 124048,
+    "output": 2500
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "score": 75.0,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 높음: 본 사업은 LG가 응찰한 사법·수사 분야와 AI·지능형 분야에 해당하며, 사업금액도 20억 이상으로 적합합니다. 그러나 SW 사업으로 분류되어 NOT_MET 판정을 받았습니다. (기준 충족 4/5)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

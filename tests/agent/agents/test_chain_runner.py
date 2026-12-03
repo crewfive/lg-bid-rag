@@ -67,7 +67,31 @@ def validation_error():
 VERIFIED = VerificationDraft.model_validate({"results": [{"key": "k1", "result": "PASS"}]})
 
 
-def test_verify_returns_structured_output_with_crewai_prompt(monkeypatch):
+# CrewAI 1.15 generate_model_description으로 만든 문구의 해시(12-03, CrewAI 삭제 직전). 바뀌면 프롬프트가 바뀐 것
+FORMAT_SHA = {
+    "EligibilityDraft": "89c8025e2bae8594",
+    "RequirementsDraft": "361619098c70ca26",
+    "MatchDraft": "957974c203869ede",
+    "FitnessDraft": "40805cb0cce51d7d",
+    "VerificationDraft": "bd0ef1f33912b3d0",
+    "RestrictionCheckDraft": "307a0936a0fb93a2",
+}
+
+
+def test_schema_text_is_unchanged_from_crewai():
+    import hashlib
+
+    from agent.agents import chain_runner as CR
+    from agent.agents.fitness.output import FitnessDraft
+    from agent.agents.matcher.output import MatchDraft
+    from agent.agents.requirements.output import RequirementsDraft
+    from agent.agents.verifier.output import RestrictionCheckDraft
+    models = (EligibilityDraft, RequirementsDraft, MatchDraft, FitnessDraft, VerificationDraft, RestrictionCheckDraft)
+    got = {m.__name__: hashlib.sha256(CR._format(m).encode()).hexdigest()[:16] for m in models}
+    assert got == FORMAT_SHA
+
+
+def test_verify_returns_structured_output(monkeypatch):
     fake = use(monkeypatch, answer(VERIFIED))
     item = VerifyItem(key="k1", claim="대기업 참여 가능", file_id="f1", page=2, quote="q", page_text="q")
     draft = ChainAgentRunner().verify(items=[item], context="eligibility")

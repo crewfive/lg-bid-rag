@@ -1,0 +1,35 @@
+{
+  "bid_no": "R25BK00675278",
+  "condition": "graph",
+  "round": 1,
+  "overall": "NEEDS_CHECK",
+  "usage": {
+    "input": 11732,
+    "output": 446
+  },
+  "status": "WAITING_HUMAN",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "HOLD",
+  "score": null,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "NEEDS_CHECK"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "대기업 참여제한: 근거가 부족하므로 확인이 필요합니다",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

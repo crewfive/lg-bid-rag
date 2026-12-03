@@ -1,13 +1,16 @@
-"""LangChain 체인 runner. CrewAgentRunner와 메서드 이름·입출력이 같다(AgentRunner).
+"""LangChain 체인 runner (AgentRunner 구현).
 
 LLM 노드 = 프롬프트 | ChatOpenAI (+ 도구가 있으면 bind_tools). 출력은 기존 Draft 모델.
-회귀 비교(CrewAI와 판정이 같아야 함) 단계라 CrewAI 1.15가 OpenAI에 보내는 요청 모양을 그대로 따른다
-(2026-11-27 실제 요청을 잡아 확인):
+CrewAI 1.15가 OpenAI에 보내던 요청 모양을 그대로 따른다(2026-11-27 실제 요청을 잡아 확인, 회귀 비교 기준.
+CrewAI는 2026-12-03에 삭제했고 문구는 tests/agent/agents/test_chain_runner.py가 해시로 고정한다):
 - 프롬프트: 각 agents/*/agent.py의 ROLE·GOAL·BACKSTORY·task_description 원문 + CrewAI가 덧붙이는 안내문·스키마.
 - 도구 없는 Agent: response_format=Draft (OpenAI strict 구조화 출력).
 - 도구 있는 Agent(자격 판정·RFP 분석): 도구는 선택(auto)이고 response_format 없이 돈다. 도구 없이 낸 최종 텍스트를
   Draft로 검증하고, 안 되면 구조화 출력으로 한 번 변환한다. max_iter를 넘기면 최종 답을 요구하는 메시지로 한 번 더 부른다.
 - 매칭 Agent의 개찰결과 도구는 옮기지 않는다(후보는 그래프·코드가 넘긴다).
+본문 스키마·최종 답 안내를 빼고 response_format에만 맡기는 정리는 12-03에 시험하고 접었다(R26BK01547046):
+루프에 response_format을 걸면 같은 검색을 max_iter까지 되풀이해 RFP 분석이 128k 토큰을 넘고 자격이 가능→불가로 바뀌었다.
+루프를 분리하면 판정은 돌아오지만 모델이 출력 형식을 몰라 매번 검색부터 해 입력 토큰이 9.5만 → 44만이 됐다.
 """
 
 from __future__ import annotations
@@ -42,7 +45,7 @@ PROMPT = ChatPromptTemplate.from_messages([
     ("human", "{task}"),
 ])
 
-# shortcut: CrewAI 1.15 translations/en.json 원문을 그대로 붙인다. 6단계 전후 비교 때 줄일지 정한다.
+# CrewAI 1.15 translations/en.json 원문 그대로. 줄이면 프롬프트가 바뀌어 다시 재야 한다.
 EXPECTED = ("\nThis is the expected criteria for your final answer: {name} 스키마를 따르는 JSON\n"
             "you MUST return the actual complete content as the final answer, not a summary.")
 FORMAT = ("Format your final answer according to the following OpenAPI schema: {schema}\n\n"
@@ -56,18 +59,34 @@ FORCE_FINAL = ("Now it's time you MUST give your absolute best final answer. You
 
 
 def build_chat(role: str) -> ChatOpenAI:
-    """MODEL_<ROLE> 환경변수가 있으면 그 모델, 없으면 MODEL (CrewAI build_llm과 같은 규칙)."""
+    """MODEL_<ROLE> 환경변수가 있으면 그 모델, 없으면 MODEL."""
     s = get_settings()
     return ChatOpenAI(model=os.getenv(f"MODEL_{role.upper()}", s.model), temperature=0, timeout=s.llm_timeout)
 
 
-def _format(output: type[BaseModel]) -> str:
-    # shortcut: 회귀 비교 동안 스키마 문구까지 CrewAI와 같게 하려고 CrewAI 함수를 쓴다.
-    # CrewAI를 지울 때 openai.lib._pydantic.to_strict_json_schema(output)로 바꾼다.
-    from crewai.utilities.pydantic_schema_utils import generate_model_description
+def _schema(output: type[BaseModel]) -> dict:
+    """CrewAI generate_model_description(strip_null_types=False)와 같은 스키마: $ref를 정의로 바꿔 넣고(옆 키는 버림),
+    객체마다 additionalProperties=false·모든 속성 required. Draft 6종에서 글자까지 같음을 12-03에 확인했다."""
+    schema = output.model_json_schema(ref_template="#/$defs/{model}")
+    defs = schema.pop("$defs", {})
 
-    schema = generate_model_description(output, strip_null_types=False)["json_schema"]["schema"]
-    return FORMAT.format(schema=json.dumps(schema, indent=2))
+    def walk(node):
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            return walk(defs[node["$ref"].split("/")[-1]])
+        out = {k: walk(v) for k, v in node.items()}
+        if out.get("type") == "object" and "properties" in out:
+            out["additionalProperties"] = False
+            out["required"] = list(out["properties"])
+        return out
+    return walk(schema)
+
+
+def _format(output: type[BaseModel]) -> str:
+    return FORMAT.format(schema=json.dumps(_schema(output), indent=2))
 
 
 def task_message(task: str, output: type[BaseModel], has_tools: bool) -> str:

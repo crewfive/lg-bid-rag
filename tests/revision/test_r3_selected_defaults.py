@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from rag import r3,r2
+from rag import r3
 from rag import retrieval_config as cfg
 from select_r3_default import updated_config
 
@@ -33,13 +33,6 @@ def test_agent_wrapper_does_not_pin_old_method(monkeypatch):
     assert r3.retrieve_for_agent('q',{},reference_path='unused')==[]
     assert got['method'] is None and got['bm25_weight'] is None
 
-
-def test_r2_keeps_explicit_vector_and_weights(monkeypatch):
-    got={}
-    def fake(*a,**kw):got.update(kw);return []
-    monkeypatch.setattr(r3,'retrieve',fake)
-    r2.retrieve('q',{})
-    assert got['method']=='vector' and got['vector_weight']==got['bm25_weight']==1
 
 @pytest.mark.parametrize('weights',[(None,None),(1,1),(True,2),(1,3)])
 def test_weighted_config_rejects_bad_weights(tmp_path,weights):

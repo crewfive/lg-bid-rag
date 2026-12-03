@@ -1,4 +1,4 @@
-"""BidReviewFlow: 내부 단계(설계 3-1)를 CrewAI Flow로 연결한다. 밖에는 3단계로만 보인다."""
+"""단계 함수(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). LangGraph 노드(rag/workflow/graph.py)가 부른다."""
 
 from __future__ import annotations
 
@@ -7,8 +7,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from crewai.flow.flow import Flow, FlowState, listen, or_, router, start
-from pydantic import Field, PrivateAttr
+from pydantic import BaseModel, Field
 
 from agent.agents.eligibility.output import EligibilityDraft
 from agent.agents.evidence import DraftEvidence
@@ -17,8 +16,9 @@ from agent.agents.requirements.output import REQUIREMENT_FIELDS, RequirementsDra
 from agent.agents.runner import AgentRunner
 from agent.agents.verifier.output import VerifyItem, VerifyResult
 from agent.flow.aggregate import aggregate_cases
-from agent.flow.assemble import api_budget, build_fitness, build_rfp_summary, doc_period
-from agent.flow.criteria_rules import judge_by_rules, sw_project
+from agent.flow.assemble import FIELD_LABELS, api_budget, build_fitness, build_rfp_summary, doc_period
+from agent.flow.criteria_rules import judge_by_rules, mark_vat_unknown, sw_project
+from agent.agents.fitness.output import FitnessDraft
 from agent.flow.rag_inputs import candidate_rows, precedent_cases, reference_notes
 from agent.flow.guards import (
     DOC_SOURCES,
@@ -48,7 +48,6 @@ from contracts.schemas import (
     EvidenceSource,
     Eligibility,
     Fitness,
-    Overall,
     Question,
     RfpSummary,
     Stage,
@@ -60,6 +59,8 @@ from agent.tools.quote_check import check_quote, snap_quote
 
 log = logging.getLogger(__name__)
 MAX_CANDIDATES = 20
+QUOTE_MISSING = "인용 문장이 해당 쪽에 없음"
+QUOTE_HINT = " (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)"  # LLM 재작업 지시. 담당자 질문에는 넣지 않는다
 STAGE_MESSAGES = {
     Stage.ELIGIBILITY: "자격 확인 중",
     Stage.RFP_ANALYSIS: "제안요청서 분석 중",
@@ -67,9 +68,9 @@ STAGE_MESSAGES = {
 }
 
 
-class ReviewState(FlowState):
+class ReviewState(BaseModel):
+    """그래프 종료 State를 결과 조립(AgentService._result)에 넘기는 모양. rag/workflow/result_adapter.py가 만든다."""
     request: AnalyzeRequest | None = None
-    entry_stage: Stage = Stage.ELIGIBILITY
     human_notes: list[str] = Field(default_factory=list)
     stage: Stage = Stage.ELIGIBILITY  # 지금 수행 중인 외부 단계 (실패 시 error.stage)
     documents: list[ParsedDocument] = Field(default_factory=list)
@@ -109,7 +110,7 @@ def _verify(
         if ev is None or ev.source not in DOC_SOURCES:
             continue
         if not check_quote(docs, ev.file_id, ev.page, ev.quote):
-            failed.append(VerifyResult(key=key, result="MISMATCH", reason="인용 문장이 해당 쪽에 없음 (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)"))
+            failed.append(VerifyResult(key=key, result="MISMATCH", reason=QUOTE_MISSING + QUOTE_HINT))
             continue
         to_llm.append(
             VerifyItem(key=key, claim=claim, file_id=ev.file_id, page=ev.page, quote=ev.quote,
@@ -223,7 +224,7 @@ def judge_eligibility(
     deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
     qualification_pages: list[dict] | None = None, precedents: list[dict] | None = None,
 ) -> tuple[Eligibility, bool | None, str]:
-    """자격 확인 단계 (Flow와 LangGraph 노드가 같이 쓴다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다.
+    """자격 확인 단계 (LangGraph 노드가 부른다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다.
     qualification_pages: 노드가 미리 구한 참가자격 근거(R1). 주어질 때만 runner에 넘긴다(없으면 원본 find_qualification_pages).
     precedents: 노드가 구한 R3 retrieve_for_agent 결과. None이면 기존 사례 선택(knowledge + 누출 방지), []이면 선례 없음.
     누출 방지는 R3 검색이 filters로 이미 걸었다."""
@@ -326,7 +327,7 @@ def analyze_requirements(
     deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
     is_sw_project: bool | None, sw_basis: str, rfp_text: str | None = None,
 ) -> tuple[RfpSummary, list[Question]]:
-    """제안요청서 분석 단계 (Flow와 LangGraph 노드가 같이 쓴다). (요약, 근거 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
+    """제안요청서 분석 단계 (LangGraph 노드가 부른다). (요약, 근거 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
     rfp_text: 노드가 미리 구한 문서 입력(R1 rfp_context). 주어질 때만 runner에 넘긴다(없으면 원본 documents_text)."""
     d, nid = deps, request.notice_id
     kwargs = dict(request=request, docs=docs, knowledge=d.knowledge, human_notes=human_notes)
@@ -363,10 +364,19 @@ def analyze_requirements(
                 update={f.key: item.model_copy(update={"evidence": item.evidence.model_copy(update={"verified": False})})}
             )
         questions.append(
-            Question(question_id="", question=f"제안요청서 '{f.key}' 항목의 근거 확인 필요: {f.reason}",
+            Question(question_id="", question=f"제안요청서 '{FIELD_LABELS.get(f.key, f.key).removeprefix('② ')}' 근거를 원문에서 "
+                                                  f"확인해 주세요: {f.reason.removesuffix(QUOTE_HINT)}",
                      source_item=f.key)
         )
     return summary, questions
+
+
+def mark_vat_unknown_criteria(draft: FitnessDraft, criteria, decided: dict) -> FitnessDraft:
+    """코드가 판정하지 못해 LLM이 판정한 금액 기준의 근거에 '부가세 미확인'을 붙인다(runner와 무관)."""
+    names = {c.criterion_id: c.name for c in criteria if c.name not in decided}
+    return draft.model_copy(update={"criteria": [
+        d.model_copy(update={"basis": mark_vat_unknown(names.get(d.criterion_id, ""), d.basis)}) for d in draft.criteria
+    ]})
 
 
 @dataclass
@@ -392,7 +402,7 @@ class Matching:
 def match_candidates(
     deps: FlowDeps, request: AnalyzeRequest, rfp_summary: RfpSummary, candidates: list[dict] | None = None,
 ) -> Matching:
-    """유사 공고 매칭 단계 (Flow와 LangGraph 노드가 같이 쓴다).
+    """유사 공고 매칭 단계 (LangGraph 노드가 부른다).
     candidates: 노드가 구한 R2 retrieve_candidates 결과. None이면 기존 후보 방식(select_candidates), []이면 후보 없음."""
     d, nid = deps, request.notice_id
     n = request.notice
@@ -417,7 +427,7 @@ def review_fitness(
     rfp_summary: RfpSummary, is_sw_project: bool | None, sw_basis: str, human_notes: list[str], matching: Matching,
     suitability_refs: list[dict] | None = None,
 ) -> tuple[Fitness, list[Question]]:
-    """적합도 검토 단계 (Flow와 LangGraph 노드가 같이 쓴다). (적합도, 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
+    """적합도 검토 단계 (LangGraph 노드가 부른다). (적합도, 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
     suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
     d, nid = deps, request.notice_id
     req, results = request, matching.results
@@ -447,82 +457,7 @@ def review_fitness(
         cases=cases, history=history, competition=competition, human_notes=human_notes, decided=rules,
         similar=similar, **kw,
     )
+    draft = mark_vat_unknown_criteria(draft, d.knowledge.criteria, rules)
+    _nlog(nid, "적합도 Agent 요약(화면에는 점수 근거를 씀): %s", draft.opinion_summary)
     return build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
                          allowed={r.bid_no for r, _ in similar})
-
-
-class BidReviewFlow(Flow[ReviewState]):
-    _deps: FlowDeps = PrivateAttr()
-
-    def bind(self, deps: FlowDeps) -> "BidReviewFlow":
-        self._deps = deps
-        return self
-
-    def _enter(self, stage: Stage) -> None:
-        self.state.stage = stage
-        self._log("===== %s 시작 =====", STAGE_MESSAGES[stage].removesuffix(" 중"))
-        self._deps.progress(stage, STAGE_MESSAGES[stage])
-
-    def _log(self, msg: str, *args, level: int = logging.INFO) -> None:
-        log.log(level, "[%s] " + msg, self.state.request.notice_id, *args)
-
-    @start()
-    def parse_documents(self):
-        if self.state.entry_stage is Stage.ELIGIBILITY:
-            self._enter(Stage.ELIGIBILITY)
-        self.state.documents = [self._deps.doc_source.fetch(a) for a in self.state.request.attachments]
-        self._log("첨부 %d건 파싱 (진입 단계: %s)%s", len(self.state.documents), self.state.entry_stage.value, "".join(
-            f"\n  - {d.file_id} [{d.kind.value}] {d.file_name}: "
-            + (f"성공, {'쪽' if d.unit == 'page' else '구간'} {len(d.pages)}개" if d.ok else f"실패 ({d.fail_reason})")
-            for d in self.state.documents
-        ))
-
-    @router(parse_documents)
-    def route_entry(self):
-        return {
-            Stage.ELIGIBILITY: "eligibility",
-            Stage.RFP_ANALYSIS: "requirements",
-            Stage.FITNESS: "fitness",
-        }[self.state.entry_stage]
-
-    @listen("eligibility")
-    def judge_eligibility(self):
-        s = self.state
-        s.eligibility, s.is_sw_project, s.sw_basis = judge_eligibility(self._deps, s.request, s.documents, s.human_notes)
-
-    @router(judge_eligibility)
-    def route_eligibility(self):
-        overall = self.state.eligibility.overall
-        if overall is Overall.ELIGIBLE:
-            self._log("→ 자격 확인 통과, 제안요청서 분석으로 진행")
-            return "eligible"
-        if overall is Overall.INELIGIBLE:
-            self._log("→ 참여 불가, 조기 종료 (EARLY_EXIT)")
-            self.state.outcome = Status.EARLY_EXIT
-            return "ineligible"
-        self._log("→ 확인 필요, 사람 확인 대기 (WAITING_HUMAN)")
-        self.state.outcome = Status.WAITING_HUMAN
-        return "needs_human"
-
-    @listen(or_("eligible", "requirements"))
-    def analyze_requirements(self):
-        self._enter(Stage.RFP_ANALYSIS)
-        s = self.state
-        s.rfp_summary, s.questions = analyze_requirements(
-            self._deps, s.request, s.documents, s.human_notes, s.is_sw_project, s.sw_basis)
-
-    @listen(or_(analyze_requirements, "fitness"))
-    def review_fitness(self):
-        self._enter(Stage.FITNESS)
-        s, d = self.state, self._deps
-        matching = match_candidates(d, s.request, s.rfp_summary)
-        s.bid_result_queried = True
-        fitness, questions = review_fitness(d, s.request, s.documents, s.eligibility, s.rfp_summary, s.is_sw_project,
-                                            s.sw_basis, s.human_notes, matching)
-        merged = s.questions + questions
-        s.questions = [q.model_copy(update={"question_id": f"q{i}"}) for i, q in enumerate(merged, start=1)]
-        s.fitness = fitness
-        s.outcome = Status.DONE
-        self._log("적합도 검토: 의견=%s, 확인 질문 %d건%s", fitness.opinion.value, len(s.questions), "".join(
-            f"\n  - {c.criterion_id} {c.criterion}: {c.result.value} | {c.basis}" for c in fitness.criteria
-        ))

@@ -1,0 +1,114 @@
+{
+  "notice_id": "R25BK00694790:000",
+  "notice": {
+    "bid_no": "R25BK00694790",
+    "bid_ord": "000",
+    "name": "바이오코리아 홈페이지 및 파트너링 시스템 재구축",
+    "org": "BIO KOREA",
+    "amount": 272727273,
+    "period": null,
+    "deadline_at": null,
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00694790&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 대기업 참여제한: 2) 「소프트웨어 진흥법」제48조 및「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함 (공고서 구간 1)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "공고문_바이오코리아 홈페이지 및 파트너링 시스템 재구축F.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00694790&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 2,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "제안요청서_바이오코리아 홈페이지 및 파트너링 시스템 재구축FFFFF.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00694790&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 34,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 대기업 참여제한: 2) 「소프트웨어 진흥법」제48조 및「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함 (공고서 구간 1)",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "2) 「소프트웨어 진흥법」제48조 및「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "2) 「소프트웨어 진흥법」제48조 및「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조에 따라 입찰참가자격을 중소기업으로 제한함",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "3) 「중소기업기본법」제2조에 따른 중 · 소기업 자 또는「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중소기업 범위 및 확인에 관한 규정」에 따라 발급된 <중소기업·소상공인 확인서>를 소지한 자",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "3) 「중소기업기본법」제2조에 따른 중 · 소기업 자 또는「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중소기업 범위 및 확인에 관한 규정」에 따라 발급된 <중소기업·소상공인 확인서>를 소지한 자",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

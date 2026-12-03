@@ -1,0 +1,71 @@
+{
+  "notice_id": "R26BK01293881:000",
+  "notice": {
+    "bid_no": "R26BK01293881",
+    "bid_ord": "000",
+    "name": "2026년 사법업무전산화시스템 운영 및 유지관리 사업",
+    "org": "대법원",
+    "amount": 19109090909,
+    "period": null,
+    "deadline_at": "2026-01-27T16:10:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01293881&bidPbancOrd=000"
+  },
+  "status": "WAITING_HUMAN",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "HOLD",
+  "reason_summary": "공고서·제안요청서를 받지 못해 입찰 참가자격을 확인할 수 없음 (보류-3)",
+  "attachments": [],
+  "eligibility": {
+    "overall": "NEEDS_CHECK",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": "공고서·제안요청서를 받지 못해 입찰 참가자격을 확인할 수 없음 (보류-3)",
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "예",
+        "doc_text": "공고서·제안요청서를 받지 못해 본문을 확인할 수 없음",
+        "match": "UNVERIFIABLE",
+        "verdict": "NEEDS_CHECK",
+        "evidence": null
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": null,
+        "match": null,
+        "verdict": "PENDING",
+        "evidence": null
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "아니오",
+        "doc_text": null,
+        "match": null,
+        "verdict": "PENDING",
+        "evidence": null
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": null,
+        "match": null,
+        "verdict": "PENDING",
+        "evidence": null
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

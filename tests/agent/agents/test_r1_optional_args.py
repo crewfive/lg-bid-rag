@@ -1,5 +1,5 @@
 """R1 결과를 받는 선택 인자 (5단계, 지시문 (a) 방식). LLM·OpenAI 호출 없음.
-- 인자가 없으면 두 runner의 프롬프트가 원본과 글자까지 같다
+- 인자가 없으면 runner 프롬프트가 원본과 글자까지 같다
 - qualification_pages / rfp_text를 주면 그 글이 프롬프트에 들어간다
 - 문서 검색 도구: r1_scope 있음 → R1 결과, R1 실패 → 원본 대체 + WARNING, 설정 꺼짐 → 원본
 """
@@ -11,14 +11,12 @@ from types import SimpleNamespace
 import pytest
 
 from agent.agents import chain_runner as CR
-from agent.agents import runner as RR
 from agent.agents.base import documents_text, pages_text
 from agent.agents.eligibility import agent as EA
 from agent.agents.requirements import agent as RA
 from agent.flow import flow as FL
 from agent.knowledge.loader import get_knowledge
 from agent.tools import search_tool
-from agent.tools.crew_tools import DocumentSearchTool
 from agent.tools.document_search import find_qualification_pages, search_documents
 from contracts.schemas import AttachmentKind
 from rag.common.errors import RetrievalError
@@ -32,7 +30,6 @@ R1_RFP = "### R1입력.hwp (file_id=f9, RFP) 구간 3\nR1이 채운 제안요청
 @pytest.fixture
 def ctx(monkeypatch):
     monkeypatch.delenv("R1_TOOL_SEARCH", raising=False)
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")  # build_llm이 키를 찾음. 호출은 하지 않는다
     req = load_fixture_request("fx_kosaf_ismp")
     src = FixtureDocumentSource()
     docs = [src.fetch(a) for a in req.attachments]
@@ -54,26 +51,12 @@ def chain_prompt(monkeypatch, method, kw):
     return seen
 
 
-def crew_prompt(monkeypatch, method, kw):
-    seen = {}
-
-    def fake_kickoff(build, output, retries=1):
-        crew = build()
-        seen.update(task=crew.tasks[0].description, tools=list(crew.agents[0].tools))
-        raise StopIteration
-    monkeypatch.setattr(RR, "_kickoff", fake_kickoff)
-    with pytest.raises(StopIteration):
-        getattr(RR.CrewAgentRunner(), method)(**kw)
-    return seen
-
-
 # ---------------------------------------------------------------- 인자 없음 = 원본
 
 def test_eligibility_prompt_without_arg_is_original(ctx, monkeypatch):
     original = EA.task_description(**ctx.elig, qualification_pages=find_qualification_pages(ctx.docs))
     assert EA.task_description(**ctx.elig) == original
     assert chain_prompt(monkeypatch, "judge_eligibility", ctx.elig)["task"] == original
-    assert crew_prompt(monkeypatch, "judge_eligibility", ctx.elig)["task"] == original
 
 
 def test_empty_pages_and_fallback_use_distinct_evidence(ctx, monkeypatch):
@@ -93,7 +76,6 @@ def test_rfp_prompt_without_arg_is_original(ctx, monkeypatch):
     original = RA.task_description(**ctx.rfp, rfp_text=documents_text(ordered))
     assert RA.task_description(**ctx.rfp) == original
     assert chain_prompt(monkeypatch, "analyze_requirements", ctx.rfp)["task"] == original
-    assert crew_prompt(monkeypatch, "analyze_requirements", ctx.rfp)["task"] == original
 
 
 def test_flow_passes_args_only_when_given(ctx):
@@ -126,17 +108,15 @@ def test_flow_passes_args_only_when_given(ctx):
 
 # ---------------------------------------------------------------- 인자를 주면 그 글을 쓴다
 
-def test_qualification_pages_go_into_both_runner_prompts(ctx, monkeypatch):
-    kw = {**ctx.elig, "qualification_pages": R1_PAGES}
-    for prompt in (chain_prompt(monkeypatch, "judge_eligibility", kw), crew_prompt(monkeypatch, "judge_eligibility", kw)):
-        assert pages_text(R1_PAGES) in prompt["task"]
-        assert pages_text(find_qualification_pages(ctx.docs)) not in prompt["task"]
+def test_qualification_pages_go_into_runner_prompt(ctx, monkeypatch):
+    prompt = chain_prompt(monkeypatch, "judge_eligibility", {**ctx.elig, "qualification_pages": R1_PAGES})
+    assert pages_text(R1_PAGES) in prompt["task"]
+    assert pages_text(find_qualification_pages(ctx.docs)) not in prompt["task"]
 
 
-def test_rfp_text_goes_into_both_runner_prompts(ctx, monkeypatch):
-    kw = {**ctx.rfp, "rfp_text": R1_RFP}
-    for prompt in (chain_prompt(monkeypatch, "analyze_requirements", kw), crew_prompt(monkeypatch, "analyze_requirements", kw)):
-        assert R1_RFP in prompt["task"] and documents_text(ctx.docs) not in prompt["task"]
+def test_rfp_text_goes_into_runner_prompt(ctx, monkeypatch):
+    prompt = chain_prompt(monkeypatch, "analyze_requirements", {**ctx.rfp, "rfp_text": R1_RFP})
+    assert R1_RFP in prompt["task"] and documents_text(ctx.docs) not in prompt["task"]
 
 
 # ---------------------------------------------------------------- 문서 검색 도구
@@ -164,8 +144,7 @@ def test_tool_uses_r1_when_scope_is_given(ctx, monkeypatch):
     scope = search_tool.R1Scope("B1", "000", {"mode": "OPERATION", "target_posted_at": 20261101})
     assert json.loads(search_tool.run_search(ctx.docs, "입찰참가자격", "RFP", scope)) == R1_HITS
     assert seen == {"query": "입찰참가자격", "bid": ("B1", "000"), "filters": scope.filters, "top_k": 3, "kind": "RFP"}
-    assert json.loads(DocumentSearchTool(ctx.docs, r1_scope=scope)._run("입찰참가자격")) == R1_HITS  # Crew 도구도 같음
-    assert ids == [[d.file_id for d in ctx.docs if d.ok]] * 2  # 범위는 도구가 받은 docs
+    assert ids == [[d.file_id for d in ctx.docs if d.ok]]  # 범위는 도구가 받은 docs
 
 
 def test_tool_falls_back_to_original_on_r1_failure(ctx, monkeypatch, caplog):
@@ -199,13 +178,11 @@ def test_tool_without_scope_or_with_setting_off_is_original(ctx, monkeypatch):
     assert json.loads(prompt["tools"][0].invoke({"query": "입찰참가자격", "file_kind": None})) == expected
 
 
-def test_runners_pass_scope_to_tools_when_setting_is_on(ctx, monkeypatch):
+def test_runner_passes_scope_to_tools_when_setting_is_on(ctx, monkeypatch):
     monkeypatch.setenv("R1_TOOL_SEARCH", "1")
     monkeypatch.setattr("rag.r1.search_documents", lambda *a, **k: R1_HITS)
     chain_tool = chain_prompt(monkeypatch, "analyze_requirements", ctx.rfp)["tools"][0]
     assert json.loads(chain_tool.invoke({"query": "과업", "file_kind": None})) == R1_HITS
-    crew_tool = crew_prompt(monkeypatch, "judge_eligibility", ctx.elig)["tools"][0]
-    assert json.loads(crew_tool._run("과업")) == R1_HITS
 
 
 # ---------------------------------------------------------------- R1 filters 예외

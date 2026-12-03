@@ -26,6 +26,23 @@ def _default_chroma_path() -> Path:
     return Path.home() / ".lg-bid-rag" / "chroma"
 
 
+_CLIENTS: dict[str, object] = {}
+
+
+def chroma_client(path: Path):
+    """같은 경로의 Chroma 클라이언트를 하나만 만들어 재사용한다.
+
+    chromadb는 같은 경로의 첫 초기화가 여러 스레드에서 겹치면 실패한다("Could not connect to tenant" 등).
+    서버는 요청을 받기 전에 한 번 연다(app/main.py lifespan). 서버 밖에서 여러 스레드로 쓸 때도 먼저 한 번 부른다.
+    """
+    key = str(Path(path).absolute())
+    if key not in _CLIENTS:
+        import chromadb
+
+        _CLIENTS[key] = chromadb.PersistentClient(path=key)
+    return _CLIENTS[key]
+
+
 def chroma_path(source: str) -> Path:
     """Chroma 저장 위치.
 

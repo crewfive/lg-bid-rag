@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01302656",
+  "condition": "graph",
+  "round": 2,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 155319,
+    "output": 3524
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": 2.2,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 낮음: 공고는 LG CNS의 ISP 사업 경험과 유사한 과거 사례가 있으며, 지능형 공급망 관리 시스템 구축이라는 점에서 적합성이 높습니다. (기준 충족 1/5)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

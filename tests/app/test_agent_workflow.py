@@ -5,7 +5,7 @@ from fastapi import BackgroundTasks
 from fastapi.testclient import TestClient
 
 from agent.mock import MockBidReviewAgent
-from agent.service import CrewBidReviewAgent
+from agent.service import GraphBidReviewAgent
 from app.api_tags import OPENAPI_TAGS, TAG_BATCH, TAG_DECISION, TAG_DEV, TAG_MVP, TAG_SYSTEM, TAG_TEST
 from app.main import app
 from app.routers import agent_workflow
@@ -24,7 +24,7 @@ def client():
 
 
 def use_fake(fixture_id):
-    app.dependency_overrides[get_agent] = lambda: CrewBidReviewAgent(
+    app.dependency_overrides[get_agent] = lambda: GraphBidReviewAgent(
         runner=fake_for(fixture_id), doc_source=FixtureDocumentSource(), bid_source=FixtureBidResultSource(BID_RESULTS))
 
 

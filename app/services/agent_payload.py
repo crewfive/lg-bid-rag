@@ -262,7 +262,7 @@ def _count_exclusion_reasons(
 
 
 # =========================================================
-# 자격 사례 CrewAI용 축약
+# 자격 사례 Agent용 축약
 # =========================================================
 
 def _compact_qualification_case(
@@ -363,7 +363,7 @@ def _compact_qualification_case(
 
 
 # =========================================================
-# 적합도 사례 CrewAI용 축약
+# 적합도 사례 Agent용 축약
 # =========================================================
 
 def _compact_suitability_case(
@@ -485,7 +485,7 @@ def _get_reference_data(
     1. 동일 business_id 제외
     2. 현재 공고와 같거나 이후 데이터 제외
 
-    를 적용한 뒤 CrewAI용 참고자료를 만든다.
+    를 적용한 뒤 Agent용 참고자료를 만든다.
     """
 
     # --------------------------------
@@ -557,7 +557,7 @@ def _get_reference_data(
     ]
 
     # --------------------------------
-    # 최종 CrewAI 참고자료
+    # 최종 Agent 참고자료
     # --------------------------------
 
     return {
@@ -650,7 +650,7 @@ def build_agent_payload(
 ) -> dict:
     """
     FastAPI Pipeline 결과를
-    CrewAI가 사용하기 쉬운 JSON 형태로 변환한다.
+    Agent가 사용하기 쉬운 JSON 형태로 변환한다.
     """
 
     notice = prepared.notice
@@ -717,7 +717,7 @@ def build_agent_payload(
 )
 
     # -------------------------
-    # CrewAI 입력 JSON
+    # Agent 입력 JSON
     # -------------------------
 
     return {

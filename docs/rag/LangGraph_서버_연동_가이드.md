@@ -31,7 +31,7 @@
 
 ## 3. 실행 목적별 호출 형태
 
-아래 코드는 `CrewBidReviewAgent` 안에서 현재 `self._run()`의 의존성·진행 callback·`_result()` 조립을 재사용한다는 전제다. 공통 실행부는 별도 함수가 필수는 아니며, 개념상 다음 호출로 충분하다.
+아래 코드는 `GraphBidReviewAgent` 안에서 현재 `self._run()`의 의존성·진행 callback·`_result()` 조립을 재사용한다는 전제다. 공통 실행부는 별도 함수가 필수는 아니며, 개념상 다음 호출로 충분하다.
 
 ```python
 from rag.workflow import build_graph, build_initial_state
@@ -140,12 +140,18 @@ initial_state = build_initial_state(
 
 - 기존 `analyze()`·`resume()`·`reanalyze()`의 입력 검증, 담당자 판단 및 메모, 진행 callback, `_result()` 및 서버 저장 구조를 유지하면서 LangGraph 실행 경로로 전환한다. 기존 HITL의 `hold`·`exclude` 처리 정책은 유지한다.
 - 기존 역할 분담에 따라 LangGraph 내부 분기·재개 및 단계별 진입 구조는 수현, 서버 실행 경로 전환 및 API 연결은 유진님이 담당한다.
+- **2026-12-03 전환 완료**: `AgentService._run`이 `BidReviewFlow.kickoff` 대신 `build_graph(deps)`를 `stream`으로 실행한다(실패해도 마지막 State로 FAILED 결과에 끝난 단계를 담음). 노드 오류는 `WorkflowNodeError.cause`로 기존 오류 분류. 참고 JSON 경로는 환경변수 `R3_REFERENCE_PATH`(필수, 없으면 FAILED)·`R2_REFERENCE_PATH`로 넣는다. CrewAI Flow는 삭제했다.
+  - `R3_REFERENCE_PATH`: 활성 R3 문서 판(`documents_sha256`)에 묶인 검토 완료 참고 JSON(12-03 기준 데이터 담당 `R3_판단선례_검토완료_20261203.xlsx` 반영본, 72건 approved). `R2_REFERENCE_PATH`: R2·R3 담당 공식본 `r2_field_references_v4_106_rebound_20261201.json`(17건 approved, `known_at` 미확인 → 평가 모드에서는 누출 방지로 빠지고 운영 모드에서는 날짜 미확인 표시). 측정용 사본(`*_measure_*`, `known_at` 가정)은 서버에 쓰지 않는다.
+  - 두 확정본은 저장소 `data/rag_references/`에 고정한다(12-03). `.env`에는 저장소 루트 기준 상대경로를 넣고, `agent/config.py`가 루트 기준으로 풀어 실행 위치와 무관하다. RAG 문서 판이 바뀌면 다시 만들어 교체한다.
+  - 12-03 실제 실행 확인(OpenAI·로컬 RAG, 평가 모드 5건): DONE·EARLY_EXIT·WAITING_HUMAN 각 경로, 담당자 재개(ELIGIBLE → RFP 색인 → R2 → 적합도), 적합도 재분석(R2 경로만)이 모두 끝까지 돌았고 검색 단계는 전부 FOUND.
 
 ### 6-2. 연동 시 확인 및 협의 사항
 
 - **검색 상태 전달:** 기존 검색 실패 표시 정책을 유지하기 위해 `WorkflowState.retrieval_status`를 최종 분석 결과에 전달하고 저장·표시하는 방식을 협의한다.
 - **오류 반환 계약:** `WorkflowNodeError`의 실패 단계와 원인 예외를 기존 서비스의 오류 처리 및 `FAILED` 결과 반환 방식과 연결할 수 있는지 확인한다.
 - **데이터 및 검색 환경:** 기존 RAG·Agent 구현을 기준으로 R2·R3 참고 파일 경로, 활성 검색 설정 및 개찰 데이터 공급자가 정상적으로 연결되는지 확인한다. 기준 커밋 `8e5b624`는 `BID_RESULTS_XLSX`, `BID_RESULTS_CSV`를 참조하지 않으므로 관련 Agent 변경사항의 병합 여부와 서버 연동 시 공급 방식을 확인한다.
+
+- **동시 요청 위험 (12-03 최종 측정 중 발견, 12-03 처리: `rag.common.chroma_client`로 같은 경로 클라이언트 하나를 재사용하고 서버 `lifespan`에서 요청 전에 한 번 연다)**: 서버는 분석을 스레드(`asyncio.to_thread`)에서 돌린다. R1 색인·검색(`rag/r1/index.py`, `rag/r1/search.py`)과 R3(`rag/r3.py`)는 호출마다 `chromadb.PersistentClient(path)`를 새로 만드는데, 같은 경로의 **첫 초기화가 여러 스레드에서 겹치면** "Could not connect to tenant default_tenant", `RustBindingsAPI ... bindings`, `KeyError: <chroma 경로>`로 실패한다. 그러면 R1은 `FALLBACK`(원본 방식), R3는 `FAILED`(선례 없음)로 진행해 분석은 끝나지만 RAG 없이 판정된다. 서버를 띄운 뒤 첫 분석 요청 둘 이상이 동시에 들어오면 생길 수 있다. 측정 도구는 스레드 전에 `chromadb.PersistentClient(path=RAG_CHROMA_PATH)`를 한 번 열어 피했다(이후 6스레드 동시 열기 정상). 처리 후보: 서버 시작(`lifespan`)에서 한 번 열기, 또는 R1·R3 쪽에서 클라이언트를 한 번만 만들어 재사용(R1·R2R3 담당).
 
 ### 6-3. 통합 검증
 

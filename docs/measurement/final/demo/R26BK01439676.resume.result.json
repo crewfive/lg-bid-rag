@@ -1,0 +1,438 @@
+{
+  "notice_id": "R26BK01439676:000",
+  "notice": {
+    "bid_no": "R26BK01439676",
+    "bid_ord": "000",
+    "name": "KAC AI 중장기 마스터플랜(ISMP) 수립",
+    "org": "한국공항공사",
+    "amount": 2700000000,
+    "period": "착수일로부터 12개월 (장기계속사업)",
+    "deadline_at": "2026-05-13T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01439676&bidPbancOrd=000"
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "reason_summary": "적합도 보통: 본 사업은 AI 중장기 마스터플랜 수립으로, LG CNS의 AI 및 ISP·ISMP 관련 경험과 유사 사업 실적을 고려할 때 응찰 가능성이 높습니다. (기준 충족 4/5)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "입찰공고문(KAC AI 중장기 마스터플랜(ISMP) 수립 용역.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01439676&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 6,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f3",
+      "file_name": "상생결제시스템 안내문.zip",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01439676&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03",
+      "kind": "ETC",
+      "parse_status": "FAILED",
+      "page_count": null,
+      "fail_reason": "hwpx 구성이 없는 일반 zip"
+    },
+    {
+      "file_id": "f4",
+      "file_name": "★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01439676&bidPbancOrd=000&fileType=&fileSeq=4&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 24,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "ELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": null,
+    "human_review": {
+      "verdict": "ELIGIBLE",
+      "reason": "첨부 파싱 실패분 원문 확인: 업종·중기간 제한 없음",
+      "reviewer": "시연",
+      "reviewed_at": "2026-12-03T21:01:50.868874",
+      "supplement": null
+    },
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "본 사업은「소프트웨어 진흥법」 제48조에 의한 대기업인 소프트웨어사업자의 참여가 불가피하다고 과학기술정보통신부장관이 인정하여 고시한 사업으로 대기업인 소프트웨어사업자 및 상호출자제한를 포함한 모든 소프트웨어사업자가 참여 가능합니다.",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "본 사업은「소프트웨어 진흥법」 제48조에 의한 대기업인 소프트웨어사업자의 참여가 불가피하다고 과학기술정보통신부장관이 인정하여 고시한 사업으로 대기업인 소프트웨어사업자 및 상호출자제한를 포함한 모든 소프트웨어사업자가 참여 가능합니다.",
+          "label": "공고서 구간 2"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(패키지소프트웨어개발.공급사업)/1426, 소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "복수 제한그룹 또는 복수 허용업종이 있어 조건 관계 확인이 필요합니다.",
+        "match": "MISMATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "HUMAN",
+          "file_id": null,
+          "page": null,
+          "quote": "첨부 파싱 실패분 원문 확인: 업종·중기간 제한 없음",
+          "label": "담당자 판정"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "중소기업 참여 제한으로 보이는 문장이 있음 (문장 번호 확인 불가) (AI 판단: 중소기업 참여 제한 여부는 확인 필요.)",
+        "match": "MISMATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "HUMAN",
+          "file_id": null,
+          "page": null,
+          "quote": "첨부 파싱 실패분 원문 확인: 업종·중기간 제한 없음",
+          "label": "담당자 판정"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "공동이행방식으로만 입찰 참여가 가능하며 공동수급체 구성원은 각각 이 입찰에서 요구하는 입찰참가자격을 모두 갖추어야 합니다.",
+          "label": "공고서 구간 2"
+        }
+      }
+    ]
+  },
+  "rfp_summary": {
+    "scope": {
+      "text": "KAC AI 중장기 마스터플랜(ISMP) 수립",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f4",
+        "page": 1,
+        "quote": "사업명 : KAC AI 중장기 마스터플랜(ISMP) 수립",
+        "label": "제안요청서 구간 1"
+      }
+    },
+    "period": {
+      "text": "착수일로부터 12개월 (장기계속사업)",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f4",
+        "page": 1,
+        "quote": "사업기간 : 착수일로부터 12개월 (장기계속사업)",
+        "label": "제안요청서 구간 1"
+      }
+    },
+    "budget": {
+      "amount": 2970000000,
+      "vat_included": true,
+      "evidence": {
+        "source": "HEADER",
+        "file_id": null,
+        "page": null,
+        "quote": "2,970,000,000원",
+        "label": "나라장터 공고 정보 (추정가격 + 부가세)"
+      }
+    },
+    "staffing": {
+      "text": "사업수행책임자(PM)은 반드시 주사업자의 직원으로 본 사업을 총괄할 수 있는 전문인력이어야 하며, 사업 전 기간 동안 상주하여야 함.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f4",
+        "page": 12,
+        "quote": "사업수행책임자(PM)은 반드시 주사업자의 직원으로 본 사업을 총괄할 수 있는 전문인력이어야 하며, 사업 전 기간 동안 상주하여야 함",
+        "label": "제안요청서 구간 12"
+      }
+    },
+    "track_record": {
+      "text": "제안사의 본 사업과 유관한 사업실적을 제시하여야 한다.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f4",
+        "page": 16,
+        "quote": "제안사의 본 사업과 유관한 사업실적을 제시하여야 한다.",
+        "label": "제안요청서 구간 16"
+      }
+    },
+    "evaluation": {
+      "text": "기술능력 평가분야 배점한도 85% 이상 획득한 협상적격자 중 기술능력평가 점수(90%)와 입찰가격평가 점수(10%)를 합산하여 고득점 순으로 우선 협상 대상자 선정.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f4",
+        "page": 14,
+        "quote": "기술능력 평가분야 배점한도 85% 이상 획득한 협상적격자 중 기술능력평가 점수(90%)와 입찰가격평가 점수(10%)를 합산하여 고득점 순으로 우선 협상 대상자 선정.",
+        "label": "제안요청서 구간 14",
+        "verified": false
+      }
+    },
+    "cautions": {
+      "text": "본 사업은 SW사업의 품질저하 방지 및 보안의 강화를 위해 하도급을 불허한다.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f4",
+        "page": 14,
+        "quote": "본 사업은 SW사업의 품질저하 방지 및 보안의 강화를 위해 하도급을 불허한다.",
+        "label": "제안요청서 구간 14"
+      }
+    },
+    "domains": [
+      "ISP_ISMP"
+    ]
+  },
+  "fitness": {
+    "opinion": "MEDIUM",
+    "opinion_summary": "본 사업은 AI 중장기 마스터플랜 수립으로, LG CNS의 AI 및 ISP·ISMP 관련 경험과 유사 사업 실적을 고려할 때 응찰 가능성이 높습니다.",
+    "criteria": [
+      {
+        "criterion_id": "C1",
+        "criterion": "사법·수사 분야",
+        "result": "NOT_MET",
+        "basis": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "criterion_id": "C2",
+        "criterion": "사업금액 20억 이상",
+        "result": "MET",
+        "basis": "공고 사업금액(추정가격+부가세) 29.7억 ≥ 20억 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C3",
+        "criterion": "SW가 아닌 용역",
+        "result": "MET",
+        "basis": "사업명에 SW가 아닌 용역으로 명시되어 있음.",
+        "evidence": {
+          "source": "RFP",
+          "file_id": null,
+          "page": null,
+          "quote": "KAC AI 중장기 마스터플랜(ISMP) 수립",
+          "label": "제안요청서",
+          "verified": false
+        },
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C4",
+        "criterion": "AI·지능형 분야",
+        "result": "MET",
+        "basis": "공고명에 'AI' 포함 → AI·지능형 분야 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C5",
+        "criterion": "ISP·ISMP 계획수립",
+        "result": "MET",
+        "basis": "공고명에 '마스터플랜' 포함, 공고 사업금액(추정가격+부가세) 29.7억 ≥ 10억 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": {
+      "sample_size": 4,
+      "same_org": null,
+      "similar_projects": {
+        "bid_count": 2,
+        "win_count": 1,
+        "notice_count": 4,
+        "label": "차세대 119통합시스템 구축 ISMP 수립 외 3건"
+      },
+      "basis": "개찰결과 4건 (동일 기관 0건, 유사 공고 4건)"
+    },
+    "competition": {
+      "sample_size": 3,
+      "avg_bidders": 2.3,
+      "incumbent": null,
+      "top_competitors": [
+        "주식회사 케이티",
+        "삼성에스디에스 주식회사",
+        "오케스트로 주식회사"
+      ],
+      "basis": "유사 공고 3건"
+    },
+    "similar_cases": [
+      {
+        "bid_no": "R26BK01262966",
+        "name": "차세대 119통합시스템 구축 ISMP 수립",
+        "result": "LG CNS 참여, 주식회사 케이티 낙찰",
+        "why_similar": "두 사업 모두 AI 기반 시스템 구축을 위한 중장기 계획 수립 사업이다.",
+        "why_not_followed": null
+      },
+      {
+        "bid_no": "R25BK00589180",
+        "name": "차세대 지방행정공통시스템 구축 ISMP 수립",
+        "result": "삼성에스디에스 주식회사 낙찰 (LG CNS 미참여)",
+        "why_similar": "두 사업 모두 ISMP 수립을 통해 공공 시스템의 통합 및 고도화를 목표로 하고 있다.",
+        "why_not_followed": null
+      },
+      {
+        "bid_no": "R26BK01308694",
+        "name": "한국무역보험공사 K-SURE AI 대전환 전략 수립 컨설팅",
+        "result": "LG CNS 낙찰",
+        "why_similar": "AI 관련 전략 수립 사업으로, 공공기관의 AI 활용 방안을 제시하는 점에서 유사하다.",
+        "why_not_followed": null
+      }
+    ]
+  },
+  "fit_summary": {
+    "criteria": [
+      {
+        "key": "C1",
+        "label": "사법·수사 분야",
+        "fact": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "key": "C2",
+        "label": "사업금액 20억 이상",
+        "fact": "공고 사업금액(추정가격+부가세) 29.7억 ≥ 20억 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 10 / 13, 응찰 안 한 사업 중 2 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C3",
+        "label": "SW가 아닌 용역",
+        "fact": "사업명에 SW가 아닌 용역으로 명시되어 있음.",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "MET",
+        "evidence": {
+          "source": "RFP",
+          "file_id": null,
+          "page": null,
+          "quote": "KAC AI 중장기 마스터플랜(ISMP) 수립",
+          "label": "제안요청서",
+          "verified": false
+        },
+        "few_samples": false
+      },
+      {
+        "key": "C4",
+        "label": "AI·지능형 분야",
+        "fact": "공고명에 'AI' 포함 → AI·지능형 분야 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 7 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C5",
+        "label": "ISP·ISMP 계획수립",
+        "fact": "공고명에 '마스터플랜' 포함, 공고 사업금액(추정가격+부가세) 29.7억 ≥ 10억 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 3 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": [
+      {
+        "key": "same_org",
+        "label": "동일 수요기관 이력",
+        "fact": "개찰결과에 같은 수요기관의 과거 공고 없음",
+        "reference": "개찰결과 4건 (동일 기관 0건, 유사 공고 4건)",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "similar_projects",
+        "label": "유사 사업 이력",
+        "fact": "유사 공고 4건(차세대 119통합시스템 구축 ISMP 수립 외 3건) 중 LG CNS 응찰 2건, 낙찰 1건",
+        "reference": "유사 공고 선정은 유사 공고 매칭 Agent, 건수는 개찰결과에서 계산",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "competition": [
+      {
+        "key": "avg_bidders",
+        "label": "평균 응찰 업체 수",
+        "fact": "응찰 명단이 있는 유사 공고 3건 평균 2.3곳",
+        "reference": "유사 공고 3건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "incumbent",
+        "label": "직전 사업 낙찰자",
+        "fact": "직전 사업을 찾지 못함",
+        "reference": null,
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "top_competitors",
+        "label": "유사 공고 응찰 상위 업체",
+        "fact": "주식회사 케이티, 삼성에스디에스 주식회사, 오케스트로 주식회사",
+        "reference": "유사 공고 3건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "limits": [
+      "기준표_2026 사업 사례 18건(LG 탈락 2건)에서 센 비율이라 참고값입니다",
+      "기준표에 '사례 적음'으로 표시된 기준: 사법·수사 분야, ISP·ISMP 계획수립",
+      "표본 3건 미만: 동일 수요기관 이력"
+    ],
+    "score": 72.2,
+    "score_provisional": false
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "question": "제안요청서 'evaluation' 항목의 근거 확인 필요: 인용 문장이 해당 쪽에 없음 (원문 한 문장을 그대로 인용할 것. '…'로 줄이지 말 것)",
+      "source_item": "evaluation",
+      "source_label": null
+    },
+    {
+      "question_id": "q2",
+      "question": "본 사업을 수행하기 위한 인력 여유는 충분한가요?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q3",
+      "question": "이 사업의 수익성은 어떻게 평가되나요?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q4",
+      "question": "경쟁사 대비 LG CNS의 전략은 무엇인가요?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    }
+  ],
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": "2026-12-03T21:02:50.230896+09:00"
+  }
+}

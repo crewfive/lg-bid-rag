@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01277333",
+  "condition": "graph",
+  "round": 2,
+  "overall": "INELIGIBLE",
+  "usage": {
+    "input": 19179,
+    "output": 1040
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": null,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "NEEDS_CHECK"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "참여 불가. 중기간경쟁제품: 3)「중소기업기본법」제2조에 따른 중소기업자 또는 「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중·소기업 범위 및 확인에 관한 규정」에 따라 발급된 중소기업 또는 소상공인 확인서 및 「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제9조 및 같은 법 시행령 제10조에 의한 직접생산확인증명서[정보시스템유지관리서비스(8111189901) 및 소프트웨어유지 및 지원서비스(8111229901)]를 소지한 업체 (공고서 구간 1)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

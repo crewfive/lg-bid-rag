@@ -1,7 +1,6 @@
 """runner 교체 회귀 비교: fixture 5건을 runner별로 N회 돌려 결과를 저장하고 핵심 필드를 비교한다.
 
 실행(OPENAI_API_KEY 필요):
-    python -m tests.agent.agents.measure_runner run crew 3
     python -m tests.agent.agents.measure_runner run chain 3
     python -m tests.agent.agents.measure_runner compare
 """
@@ -12,7 +11,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from agent.service import CrewBidReviewAgent
+from agent.service import GraphBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
 from tests.fixtures import BID_RESULTS, FixtureDocumentSource, list_fixtures, load_fixture_request
 
@@ -20,10 +19,8 @@ OUT = Path(__file__).resolve().parents[3] / "log/runner_regression"  # gitignore
 
 
 def make_runner(name: str):
-    if name == "crew":
-        from agent.agents.runner import CrewAgentRunner
-
-        return CrewAgentRunner()
+    if name == "crew":  # 11-29 회귀 비교 때 잼(log/runner_regression/crew). CrewAI는 12-03에 삭제
+        raise SystemExit("crew runner는 CrewAI 삭제로 다시 돌릴 수 없다. 저장된 결과로 compare만 가능")
     if name == "chain":
         from agent.agents.chain_runner import ChainAgentRunner
 
@@ -54,7 +51,7 @@ def key_fields(r: dict) -> dict:
 async def run(name: str, rounds: int) -> None:
     for i in range(1, rounds + 1):
         for fid in list_fixtures():
-            agent = CrewBidReviewAgent(runner=make_runner(name), doc_source=FixtureDocumentSource(),
+            agent = GraphBidReviewAgent(runner=make_runner(name), doc_source=FixtureDocumentSource(),
                                        bid_source=FixtureBidResultSource(BID_RESULTS))
             res = await agent.analyze(load_fixture_request(fid))
             path = OUT / name / f"{fid}_{i}.json"

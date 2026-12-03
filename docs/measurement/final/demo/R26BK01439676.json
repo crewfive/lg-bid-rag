@@ -1,0 +1,48 @@
+{
+  "bid_no": "R26BK01439676",
+  "condition": "graph",
+  "round": 1,
+  "overall": "NEEDS_CHECK",
+  "usage": {
+    "input": 22652,
+    "output": 894
+  },
+  "status": "WAITING_HUMAN",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "HOLD",
+  "score": null,
+  "error": null,
+  "retrieval": {
+    "r1_index": "FOUND",
+    "r1_qualification": "FOUND",
+    "r3": "FOUND"
+  },
+  "r3_ids": [
+    "R3:새 후보 선례(추가):3:R25BK00741336",
+    "R3:새 후보 선례(추가):4:R25BK00734441",
+    "R3:새 후보 선례(추가):16:R25BK00694790",
+    "R3:새 후보 선례(추가):8:R25BK00814126",
+    "R3:새 후보 선례(추가):29:R26BK01325836"
+  ],
+  "r2_ids": [],
+  "r2_query": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "NEEDS_CHECK"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "NEEDS_CHECK"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "업종제한: 근거가 부족하므로 확인이 필요합니다 / 중기간경쟁제품: 근거가 부족하므로 확인이 필요합니다"
+}
