@@ -24,8 +24,11 @@ class DraftCriterion(BaseModel):
 
 class DraftSimilarCase(BaseModel):
     bid_no: str
-    why_similar: str
-    why_not_followed: str | None = Field(default=None, description="사례 결과와 다른 의견을 낸 이유")
+    why_similar: str = Field(description="이번 공고와 겹치는 과업·대상과 다른 점(규모·기관·범위)을 구체적으로 한 문장")
+    why_not_followed: str | None = Field(
+        default=None,
+        description="이번 공고에 주는 시사점 한 문장: 이 사례의 결과(낙찰사·응찰 수·LG 참여 여부)가 이번 응찰 판단에 어떤 의미인지. "
+                    "기록에 없는 사정(LG가 왜 응찰하지 않았는지 등)은 추측하지 않는다")
 
 
 class DraftQuestion(BaseModel):
@@ -40,3 +43,9 @@ class FitnessDraft(BaseModel):
     criteria: list[DraftCriterion]
     similar_cases: list[DraftSimilarCase] = Field(default_factory=list)
     questions: list[DraftQuestion] = Field(default_factory=list)
+
+
+class FitnessSummaryDraft(BaseModel):
+    """점수·등급이 정해진 뒤 담당자에게 보이는 해석 요약. 등급은 바꾸지 않는다."""
+
+    summary: str = Field(description="2~3문장. 등급이 나온 핵심 이유 → 과거 유사 사업·경쟁이 주는 의미 → 담당자가 먼저 확인할 것")

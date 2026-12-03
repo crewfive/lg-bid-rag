@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from agent.agents.eligibility.output import DraftCondition, EligibilityDraft
 from agent.agents.evidence import DraftEvidence
-from agent.agents.fitness.output import DraftCriterion, DraftQuestion, FitnessDraft
+from agent.agents.fitness.output import DraftCriterion, DraftQuestion, FitnessDraft, FitnessSummaryDraft
 from agent.agents.matcher.output import MatchDraft, MatchItem
 from agent.agents.requirements.output import DraftBudget, DraftText, RequirementsDraft
 from agent.agents.verifier.output import RestrictionCheckDraft, RestrictionResult, VerificationDraft, VerifyResult
@@ -141,6 +141,10 @@ class FakeRunner:
                       for i in range(1, 6)],
             questions=[DraftQuestion(question="가용 PM이 있는지", source_item="staffing")],
         )
+
+    def summarize_fitness(self, **kw):
+        self._call("summarize_fitness", kw)
+        return FitnessSummaryDraft(summary=f"가짜 해석: 등급 {kw['grade']}")
 
 
 def fake_for(fixture_id, **kw) -> FakeRunner:

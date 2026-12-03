@@ -132,7 +132,7 @@ async def test_reanalyze_from_fitness_reuses_previous_sections():
     req = ReanalyzeRequest(request_id="r5", analyze_request=load_request(DONE_FID, DONE_SCREEN),
                            previous_result=first, from_stage=Stage.FITNESS, reason="경쟁사 확인", requested_by="김팀장")
     res = await make_agent(runner).reanalyze(req)
-    assert set(runner.calls) <= {"match_similar", "review_fitness"}
+    assert set(runner.calls) <= {"match_similar", "review_fitness", "summarize_fitness"}  # 적합도 단계 Agent만
     assert res.eligibility.model_dump() == first.eligibility.model_dump()
     assert res.rfp_summary.model_dump() == first.rfp_summary.model_dump()
     assert res.status is Status.DONE
