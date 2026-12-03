@@ -4,13 +4,10 @@ from __future__ import annotations
 
 from string import Template
 
-from crewai import Agent, Crew, Process, Task
 
-from agent.agents.base import build_llm, notice_values, won
-from agent.agents.matcher.output import MatchDraft
+from agent.agents.base import notice_values, won
 from contracts.schemas import AnalyzeRequest, RfpSummary
-from agent.sources.bid_results import BidResult, BidResultSource
-from agent.tools.crew_tools import BidResultSearchTool
+from agent.sources.bid_results import BidResult
 
 
 def _candidates(rows: list[BidResult], summaries: dict[str, str] | None = None) -> str:
@@ -36,25 +33,6 @@ def task_description(
         domains=", ".join(d.value for d in requirements.domains) or "없음",
         candidates=_candidates(candidates, summaries),
     )
-
-
-def build_crew(
-    *, request: AnalyzeRequest, requirements: RfpSummary, candidates: list[BidResult], bid_source: BidResultSource,
-    summaries: dict[str, str] | None = None,
-) -> Crew:
-    agent = Agent(
-        role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[BidResultSearchTool(bid_source, before=request.notice.posted_at.date())],
-        llm=build_llm("matcher"), allow_delegation=False, max_iter=5, verbose=False,
-    )
-    task = Task(
-        description=task_description(request=request, requirements=requirements, candidates=candidates,
-                                     summaries=summaries),
-        expected_output="MatchDraft 스키마를 따르는 JSON",
-        agent=agent,
-        output_pydantic=MatchDraft,
-    )
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
 
 
 # ---------------------------------------------------------------- 프롬프트 원문

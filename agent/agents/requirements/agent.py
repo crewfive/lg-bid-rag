@@ -4,20 +4,16 @@ from __future__ import annotations
 
 from string import Template
 
-from crewai import Agent, Crew, Process, Task
 
 from agent.agents.base import (
-    build_llm,
     documents_text,
     feedback_text,
     human_notes_text,
     notice_values,
 )
-from agent.agents.requirements.output import RequirementsDraft
 from agent.agents.verifier.output import VerifyResult
 from contracts.schemas import AnalyzeRequest, AttachmentKind
 from agent.sources.documents import ParsedDocument
-from agent.tools.crew_tools import DocumentSearchTool
 
 
 ROLE = "제안요청서(RFP) 분석가"
@@ -37,25 +33,6 @@ def task_description(
         **notice_values(request), documents=rfp_text,
         human_notes=human_notes_text(human_notes), feedback=feedback_text(feedback),
     )
-
-
-def build_crew(
-    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str],
-    rfp_text: str | None = None, r1_scope=None, **_
-) -> Crew:
-    agent = Agent(
-        role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[DocumentSearchTool(docs, r1_scope=r1_scope)],
-        llm=build_llm("requirements"), allow_delegation=False, max_iter=MAX_ITER, verbose=False,
-    )
-    task = Task(
-        description=task_description(request=request, docs=docs, feedback=feedback, human_notes=human_notes,
-                                     rfp_text=rfp_text),
-        expected_output="RequirementsDraft 스키마를 따르는 JSON",
-        agent=agent,
-        output_pydantic=RequirementsDraft,
-    )
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
 
 
 # ---------------------------------------------------------------- 프롬프트 원문

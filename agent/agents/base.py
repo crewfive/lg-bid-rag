@@ -1,25 +1,13 @@
-"""Agent 5개가 공유하는 프롬프트 서식·LLM 생성."""
+"""Agent 5개가 공유하는 프롬프트 서식."""
 
 from __future__ import annotations
 
-import os
-
-from crewai import LLM
-
 from agent.agents.verifier.output import VerifyResult
-from agent.config import get_settings
 from agent.knowledge.models import EligibilityCase
 from contracts.schemas import AnalyzeRequest
 from agent.sources.documents import ParsedDocument
 
 MAX_DOC_CHARS = 40_000
-
-
-def build_llm(role: str) -> LLM:
-    """MODEL_<ROLE> 환경변수가 있으면 그 모델, 없으면 MODEL."""
-    s = get_settings()
-    model = os.getenv(f"MODEL_{role.upper()}", s.model)
-    return LLM(model=model, temperature=0, timeout=s.llm_timeout)
 
 
 # ---------------------------------------------------------------- 서식

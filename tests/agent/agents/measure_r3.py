@@ -293,7 +293,6 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     from langchain_core.callbacks import get_usage_metadata_callback
 
     from agent.agents.chain_runner import ChainAgentRunner
-    from agent.agents.runner import CrewAgentRunner
     from agent.flow.flow import FlowDeps, judge_eligibility
     from agent.knowledge.loader import get_knowledge
     from agent.sources.bid_results import FixtureBidResultSource
@@ -302,7 +301,9 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
     if out.exists():
         return
     item = pickle.loads((OUT / "prep" / f"{bid}.pkl").read_bytes())
-    runner = RecordingRunner(CrewAgentRunner() if cond == "crew" else ChainAgentRunner())
+    if cond == "crew":  # 기준선은 12-01에 잼(runs/crew_*). CrewAI는 12-03에 삭제
+        raise SystemExit("crew 조건은 CrewAI 삭제로 다시 잴 수 없다. 저장된 runs/crew_*로 report만 가능")
+    runner = RecordingRunner(ChainAgentRunner())
     deps = FlowDeps(runner=runner, doc_source=None, bid_source=FixtureBidResultSource(),  # 자격 판정만 재므로 개찰결과 불필요
                     knowledge=get_knowledge(), progress=lambda *_: None)
     precedents = {"crew": None, "nor1": None, "base": None, "pool": item["pool"], "r3": item["r3"]}[cond]

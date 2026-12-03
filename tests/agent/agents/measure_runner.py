@@ -1,7 +1,6 @@
 """runner 교체 회귀 비교: fixture 5건을 runner별로 N회 돌려 결과를 저장하고 핵심 필드를 비교한다.
 
 실행(OPENAI_API_KEY 필요):
-    python -m tests.agent.agents.measure_runner run crew 3
     python -m tests.agent.agents.measure_runner run chain 3
     python -m tests.agent.agents.measure_runner compare
 """
@@ -20,10 +19,8 @@ OUT = Path(__file__).resolve().parents[3] / "log/runner_regression"  # gitignore
 
 
 def make_runner(name: str):
-    if name == "crew":
-        from agent.agents.runner import CrewAgentRunner
-
-        return CrewAgentRunner()
+    if name == "crew":  # 11-29 회귀 비교 때 잼(log/runner_regression/crew). CrewAI는 12-03에 삭제
+        raise SystemExit("crew runner는 CrewAI 삭제로 다시 돌릴 수 없다. 저장된 결과로 compare만 가능")
     if name == "chain":
         from agent.agents.chain_runner import ChainAgentRunner
 

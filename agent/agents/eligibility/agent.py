@@ -4,11 +4,9 @@ from __future__ import annotations
 
 from string import Template
 
-from crewai import Agent, Crew, Process, Task
 
 from agent.agents.base import (
     attachments_text,
-    build_llm,
     feedback_text,
     human_notes_text,
     notice_values,
@@ -16,13 +14,11 @@ from agent.agents.base import (
     pick_cases,
     screen_values_text,
 )
-from agent.agents.eligibility.output import EligibilityDraft
 from agent.agents.verifier.output import VerifyResult
 from agent.knowledge.company import company_profile
 from agent.knowledge.models import EligibilityCase, Knowledge
 from contracts.schemas import AnalyzeRequest, Mode
 from agent.sources.documents import ParsedDocument
-from agent.tools.crew_tools import DocumentSearchTool
 from agent.tools.document_search import find_qualification_pages
 
 
@@ -104,27 +100,6 @@ def task_description(
         human_notes=human_notes_text(human_notes),
         feedback=feedback_text(feedback),
     )
-
-
-def build_crew(
-    *, request: AnalyzeRequest, docs: list[ParsedDocument], knowledge: Knowledge, cases: list[EligibilityCase],
-    feedback: list[VerifyResult], human_notes: list[str], qualification_pages: list[dict] | None = None,
-    r1_scope=None,
-) -> Crew:
-    agent = Agent(
-        role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[DocumentSearchTool(docs, r1_scope=r1_scope)],
-        llm=build_llm("eligibility"), allow_delegation=False, max_iter=MAX_ITER, verbose=False,
-    )
-    task = Task(
-        description=task_description(request=request, docs=docs, knowledge=knowledge, cases=cases,
-                                     feedback=feedback, human_notes=human_notes,
-                                     qualification_pages=qualification_pages),
-        expected_output="EligibilityDraft 스키마를 따르는 JSON",
-        agent=agent,
-        output_pydantic=EligibilityDraft,
-    )
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
 
 
 # ---------------------------------------------------------------- 프롬프트 원문

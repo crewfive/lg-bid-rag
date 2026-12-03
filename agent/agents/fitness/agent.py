@@ -4,10 +4,8 @@ from __future__ import annotations
 
 from string import Template
 
-from crewai import Agent, Crew, Process, Task
 
-from agent.agents.base import build_llm, human_notes_text, notice_values
-from agent.agents.fitness.output import FitnessDraft
+from agent.agents.base import human_notes_text, notice_values
 from agent.flow.criteria_rules import RuleJudgement
 from agent.flow.score import met_rule
 from agent.knowledge.models import FitnessCriterion, Knowledge, ProjectCase
@@ -102,29 +100,6 @@ def task_description(
         cases=_cases(cases), aggregates=_aggregates(history, competition), similar=_similar(similar or [], references),
         human_notes=human_notes_text(human_notes),
     )
-
-
-def build_crew(
-    *, request: AnalyzeRequest, requirements: RfpSummary, eligibility: Eligibility, knowledge: Knowledge,
-    cases: list[ProjectCase], history: History, competition: Competition, human_notes: list[str],
-    decided: dict[str, RuleJudgement] | None = None, similar: list[tuple[BidResult, str]] | None = None,
-    references: dict[str, str] | None = None,
-) -> Crew:
-    agent = Agent(
-        role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[],
-        llm=build_llm("fitness"), allow_delegation=False, max_iter=3, verbose=False,
-    )
-    task = Task(
-        description=task_description(request=request, requirements=requirements, eligibility=eligibility,
-                                     knowledge=knowledge, cases=cases, history=history, competition=competition,
-                                     human_notes=human_notes, decided=decided, similar=similar,
-                                     references=references),
-        expected_output="FitnessDraft 스키마를 따르는 JSON",
-        agent=agent,
-        output_pydantic=FitnessDraft,
-    )
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
 
 
 # ---------------------------------------------------------------- 프롬프트 원문

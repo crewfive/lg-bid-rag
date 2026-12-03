@@ -4,10 +4,8 @@ from __future__ import annotations
 
 from string import Template
 
-from crewai import Agent, Crew, Process, Task
 
-from agent.agents.base import build_llm
-from agent.agents.verifier.output import RestrictionCheckDraft, VerificationDraft, VerifyItem
+from agent.agents.verifier.output import VerifyItem
 
 CONTEXT = {"eligibility": "입찰 참가자격 판정", "requirements": "제안요청서 요구사항 요약"}
 
@@ -23,27 +21,8 @@ ROLE = "독립 검증자"
 GOAL = "인용이 주장을 의미상 실제로 뒷받침하는지 확인한다"
 
 
-def _agent() -> Agent:
-    return Agent(
-        role=ROLE, goal=GOAL, backstory=BACKSTORY,
-        tools=[],
-        llm=build_llm("verifier"), allow_delegation=False, max_iter=3, verbose=False,
-    )
-
-
 def task_description(*, items: list[VerifyItem], context: str) -> str:
     return TASK_DESCRIPTION.safe_substitute(context=CONTEXT.get(context, context), items=_items(items))
-
-
-def build_crew(*, items: list[VerifyItem], context: str) -> Crew:
-    agent = _agent()
-    task = Task(
-        description=task_description(items=items, context=context),
-        expected_output="VerificationDraft 스키마를 따르는 JSON",
-        agent=agent,
-        output_pydantic=VerificationDraft,
-    )
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
 
 
 ITEM_TITLE = {
@@ -59,17 +38,6 @@ def restriction_description(*, groups: dict[str, list[tuple[str, str]]], clause:
         for item, rows in groups.items()
     )
     return RESTRICTION_TASK.safe_substitute(sentences=sentences, clause=clause or "(참가자격 조항을 찾지 못함)")
-
-
-def build_restriction_crew(*, groups: dict[str, list[tuple[str, str]]], clause: str = "") -> Crew:
-    agent = _agent()
-    task = Task(
-        description=restriction_description(groups=groups, clause=clause),
-        expected_output="RestrictionCheckDraft 스키마를 따르는 JSON",
-        agent=agent,
-        output_pydantic=RestrictionCheckDraft,
-    )
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
 
 
 # ---------------------------------------------------------------- 프롬프트 원문
