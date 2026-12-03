@@ -258,7 +258,7 @@ def test_r2_retrieve_wrapper_keeps_original_contract(monkeypatch):
         return [{"id": "kept", "text": "kept", "score": 1.0, "metadata": {}}]
     monkeypatch.setattr(r3, "retrieve", fake)
     result = r2.retrieve("query", F, top_k=20)
-    assert captured["_source"] == "R2" and captured["method"] == "vector"
+    assert captured["_source"] == "R2" and captured["method"] is None
     assert captured["top_k"] == 20 and set(result[0]) == {"id", "text", "score", "metadata"}
 
 

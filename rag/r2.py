@@ -9,7 +9,7 @@ from rag.retrieval_config import (
     has_source_location, integration_errors,
 )
 
-def retrieve(query, filters, top_k=5, *, method="vector", pool_size=20, manifest_path=None, vector_weight=1.0, bm25_weight=1.0, trace=None):
+def retrieve(query, filters, top_k=5, *, method=None, pool_size=20, manifest_path=None, vector_weight=None, bm25_weight=None, trace=None):
     from rag.r3 import retrieve as _retrieve
     return _retrieve(query, filters, top_k, method=method, pool_size=pool_size,
         manifest_path=manifest_path, vector_weight=vector_weight,
@@ -145,8 +145,8 @@ def get_suitability_references(selected_notices, filters, *, reference_path,
 
 def retrieve_candidates(
     query, filters, top_k=5, *, agency, agency_limit=5,
-    method="vector", pool_size=20, manifest_path=None,
-    vector_weight=1.0, bm25_weight=1.0, trace=None,
+    method=None, pool_size=20, manifest_path=None,
+    vector_weight=None, bm25_weight=None, trace=None,
 ):
     """Search and supplement agency candidates in one call; no retry here."""
     agency_results = search_same_agency(agency, filters, limit=agency_limit)

@@ -122,7 +122,7 @@ R1은 **판정 방식은 그대로 두고, 근거를 찾는 방식만 키워드 
 ### 3-3. 저장과 검색 범위
 
 - Chroma 컬렉션 하나에 규칙 필터를 통과한 공고의 문서를 쌓아 둡니다. 분석할 때마다 새로 만들지 않습니다.
-- 이미 색인한 공고·차수·파일은 다시 임베딩하지 않습니다.
+- 이미 색인한 공고·차수·파일은 내용이 같으면 다시 임베딩하지 않습니다(내용이 바뀌면 다시 색인, 3-12).
 
 - 같은 공고(`bid_no`)의 **분석 중인 차수**(`bid_ord`) 문서만 검색합니다.
 - "최신 차수"로 하지 않은 이유가 있습니다. 처음 공고를 평가할 때 나중 재공고 문서가 섞이면 안 되기 때문입니다.
@@ -350,15 +350,31 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 
 | 함수 | 쓰는 노드 | 입력 → 출력 | 0건 / 실패 |
 |---|---|---|---|
-| `index_notice(bid_no, bid_ord, docs)` | 1. 첨부 문서 파싱 직후 | 파싱된 문서 목록 → 색인 결과(청크 수 등). 같은 (bid_no, bid_ord, file_id)는 다시 임베딩하지 않음 | 실패 시 `RetrievalError` |
-| `qualification_evidence(bid_no, bid_ord, filters, *, embed_client=None)` | 2. R1 자격 근거 검색 | → 원본 `find_qualification_pages`와 같은 `[{file_id, file_name, kind, page, text}]` 목록. 각 항목에 `section_path`, 걸린 질의(`query_ids`)를 더함 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
-| `rfp_context(bid_no, bid_ord, filters, *, docs, embed_client=None)` | 5. RFP 분석 | `docs`(원본 Requirements Agent에 넘기던 ParsedDocument 목록) → 원본 `documents_text`와 같은 문자열. `documents_text(docs)`가 40,000자 이하면 그대로(검색 안 함), 넘으면 칸별 질의 결과로 40,000자까지 채움 | 채울 청크가 없으면 `""`, 실패는 `RetrievalError` |
-| `search_documents(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, embed_client=None)` | Agent의 문서 검색 도구 | → 원본 도구와 같은 `[{file_id, file_name, kind, page, text}]`. `kind`는 원본 도구처럼 LLM이 고른 `file_kind`(NOTICE_DOC/RFP)를 넘길 때만 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+| `index_notice(bid_no, bid_ord, docs)` | 1. 첨부 문서 파싱 직후 | 파싱된 문서 목록 → 색인 결과(청크 수 등). 같은 (bid_no, bid_ord, file_id)는 내용이 같으면 다시 임베딩하지 않고, 바뀌었으면 다시 색인 | 실패 시 `RetrievalError` |
+| `qualification_evidence(bid_no, bid_ord, filters, *, docs=None, embed_client=None)` | 2. R1 자격 근거 검색 | → 원본 `find_qualification_pages`와 같은 `[{file_id, file_name, kind, page, text}]` 목록. 각 항목에 `section_path`, 걸린 질의(`query_ids`)를 더함 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
+| `rfp_context(bid_no, bid_ord, filters, *, docs, embed_client=None)` | 5. RFP 분석 | `docs`(원본 Requirements Agent에 넘기던 ParsedDocument 목록, 제안요청서를 앞에 놓은 순서) → 원본 `documents_text`와 같은 문자열. `documents_text(docs)`가 40,000자 이하면 그대로(검색 안 함), 넘으면 칸별 질의 결과로 40,000자까지 채움 | 채울 청크가 없으면 `""`, 실패는 `RetrievalError` |
+| `search_documents(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, file_ids=None, embed_client=None)` | Agent의 문서 검색 도구 | → 원본 도구와 같은 `[{file_id, file_name, kind, page, text}]`. `kind`는 원본 도구처럼 LLM이 고른 `file_kind`(NOTICE_DOC/RFP)를 넘길 때만 | 정상 0건은 `[]`, 실패는 `RetrievalError` |
 
 `embed_client`는 바깥에서 임베딩 클라이언트를 넣을 때만 씁니다(테스트·회귀용). 기본은 `make_embedding_client()`(max_retries=0)입니다.
 
+- **검색 범위는 넘겨받은 문서의 file_id로 제한합니다(색인에 남은 다른 파일은 보지 않음). 노드는 `qualification_evidence`에 `docs`를 넘깁니다.** (2026-12-01)
+  - 색인은 (공고, 차수)마다 계속 쌓입니다. 범위를 좁히지 않으면 운영 모드에서 먼저 색인된 게시일 이후 `rfp_info`가 평가 모드에 섞이거나(누출), 더 이상 쓰지 않는 `prev_rfp`가 섞입니다.
+  - `docs` 중 읽기에 성공한(ok) 문서만 봅니다. 하나도 없으면 0건입니다. 공고서가 있는지(ETC까지 볼지)도 같은 범위에서 판단합니다.
+  - `rfp_context`는 원래 받던 `docs`를, 문서 검색 도구는 도구가 받은 `docs`로 만든 `file_ids`를 씁니다. `docs`·`file_ids`가 `None`이면 좁히지 않습니다(하위 호환).
+  - `qualification_evidence`를 `docs` 없이, `search_documents`를 `file_ids` 없이 부르면 WARNING을 남깁니다: "docs 없이 호출 — 검색 범위가 색인 전체(평가 모드 누출 위험)". 검색 결과는 그대로입니다.
+- **바뀌었거나 반쯤 들어간 파일은 다시 색인합니다.** (2026-12-01) `index_notice`는 청크마다 두 값을 metadata에 저장합니다. `content_hash`는 문서 해시(`kind`, 파일 이름, 단위별 텍스트를 이어 붙인 sha256, 단위 경계 포함)이고, `chunk_total`은 그 파일에서 실제로 넣은 청크 수입니다(빈 청크 제외).
+  - 같은 (bid_no, bid_ord, file_id)가 이미 있으면 해시와 청크 수를 비교합니다. 해시가 같고 저장된 청크 수가 `chunk_total`과 같으면 건너뜁니다(`skipped`). 해시가 다르거나(분류 규칙이 바뀌어 `kind`만 달라진 경우 포함), 청크 수가 다르면(반쯤 들어간 파일) 옛 청크를 지우고 다시 색인합니다(`reindexed`, INFO 로그). `reindexed`의 청크 수는 `indexed`에도 들어갑니다.
+  - **예외: 두 칸이 모두 없는 옛 색인은 내용이 바뀌었어도 건너뜁니다.** 비교할 값이 없고, '다름'으로 보면 평가 색인(chroma_v2)까지 다시 임베딩하게 되기 때문입니다. 해시만 있고 `chunk_total`이 없는 색인(`b924879`)은 그때처럼 본문 해시만 비교합니다. 이때 `kind`·파일 이름이나 청크 수는 보지 않습니다.
+  - 순서는 지우기 → 임베딩 → 넣기입니다. 도중에 실패하면 `RetrievalError`를 내고 그 file_id는 비어 있으며, 다음 실행에서 색인됩니다(그때는 `indexed`에만 들어감). 넣다가 실패하면 일부 들어간 청크도 지우고, 지우지 못했거나 프로그램이 꺼져 일부만 남아도 다음 실행에서 `chunk_total`로 알아채 다시 색인합니다. 새 내용에서 청크가 안 나와도 옛 청크는 지웁니다(`not_indexed`).
+- **`rfp_context`에 넘기는 `docs`는 원본 Requirements Agent처럼 제안요청서(`RFP`)를 앞에 놓습니다.** 나머지 순서는 그대로 둡니다(`sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)`). `rfp_context`는 40,000자 이하이면 받은 순서대로 이어 붙이므로, 정렬하지 않으면 Agent 입력이 원본과 달라집니다. 정렬은 노드가 합니다. (2026-12-01)
 - R1 함수는 **재시도하지 않습니다.** 재시도는 노드가 `retryable=True`일 때 1회 합니다(공통 규칙).
 - **최종 실패 시 대체 함수는 원본 그대로** 씁니다: `find_qualification_pages`(키워드 8쪽), `documents_text`(앞 40,000자), 원본 문서 검색 도구(키워드 3쪽). 노드가 이 함수를 부르고 대체 사실을 State에 남깁니다.
+  - 자격·RFP는 노드가 Agent 인자를 넘기지 않으면(`None`) Agent가 원본 함수를 씁니다.
+  - 대체할 때는 WARNING 로그도 남깁니다: "R1 검색 실패, 기존 방식 사용"과 이유(색인 실패로 대체할 때도 같음). (2026-12-01)
+- **색인(`index_notice`)이 최종 실패하면 자격·RFP 모두 검색을 부르지 않습니다.** (2026-12-01)
+  - `r1_qualification`과 `r1_rfp` 모두 `outcome="FALLBACK"`, `attempts=0`, `error`=색인 오류(`to_state()`), `fallback`=대체 방식으로 남깁니다. `r1_rfp`는 RFP 단계까지 갔을 때만 남깁니다.
+  - `r1_qualification_pages`와 `r1_rfp_text`는 `None`이고, Agent 인자를 넘기지 않습니다.
+  - 이유: 색인이 비었거나 일부 파일만 들어간 채로 검색하면, 긴 문서에서 `rfp_context`가 `""`나 일부 파일만 담은 글을 정상 결과(`EMPTY`·`FOUND`)로 돌려줍니다. 그러면 원본 방식으로 대체되지 않습니다.
 - `filters`는 그래프가 State에서 만든 공통 세 값(`mode`, `target_posted_at`, `target_business_group_id`)을 그대로 넘깁니다. `bid_no`·`bid_ord`는 R1이 범위 조건으로 씁니다.
   - 예외(2026-11-29): R1 함수 3개는 평가 모드에서도 `target_business_group_id`가 없어도 됩니다(있으면 형식은 공통 규칙대로 검사). R1은 사업 그룹 누출 필터를 쓰지 않고, Agent 문서 검색 도구는 `request`에 이 값이 없어 넘길 수 없기 때문입니다. 공용 `rag/common`의 `validate_filters`는 그대로입니다.
 - **R1은 게시일·사업 그룹 누출 필터를 적용하지 않습니다.** R1은 분석 대상 공고 자체의 문서를 검색해서, 그 문서의 공개 시점이 곧 대상 게시일이기 때문입니다(`known_at < target_posted_at`을 걸면 자기 문서가 빠짐). 범위는 `bid_no`·`bid_ord`(+ RFP가 없을 때 `prev_rfp`)와 문서 종류로 정합니다. 평가 모드에서 제안요청정보 파일 중 나라장터 등록일이 분석 차수 게시일 이후인 것은 색인이 아니라 **문서 준비에서** 뺍니다(분석 차수 게시일 기준, 당일 포함, 3-9). R1·Agent·가드가 같은 문서 목록을 보게 하기 위해서입니다.
@@ -367,6 +383,7 @@ LangGraph 노드가 R1을 부르는 방식입니다. 모듈 위치는 `rag/r1/`�
 
 ```
 retrieval_status = {
+  "r1_index":         {"outcome", "attempts", "error", "fallback"},   # 색인 성공·실패와 오류 (2026-12-01)
   "r1_qualification": {"outcome", "attempts", "error", "fallback"},   # RetrievalStepStatus
   "r1_rfp":           {"outcome", "attempts", "error", "fallback"},
 }
@@ -381,6 +398,8 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 | `error` | 마지막 실패의 `RetrievalError.to_state()` 결과(없으면 `None`) |
 | `fallback` | 원본 방식으로 대체했으면 대체 방식(문자열), 아니면 `None` |
 
+- `r1_index`(2026-12-01): `index_notice`의 성공·실패와 오류만 남깁니다. 성공하면 `outcome="FOUND"`, 최종 실패하면 `"FAILED"`이고 `error`에 색인 오류를 넣습니다. `attempts`는 `index_notice` 호출 횟수, `fallback`은 항상 `None`입니다. 대체 사실은 `r1_qualification`·`r1_rfp`에 남깁니다.
+  - 색인 결과 숫자는 State에 칸을 늘리지 않고 로그로만 남깁니다. `index_notice`가 성공하면 INFO 한 줄을 남깁니다: "R1 색인 결과 {공고}/{차수}: 색인 N개(청크 N개, 그중 다시 색인 N개), 건너뜀 N개, 색인 안 함 N개". 개수는 파일 수입니다(청크 제외). 노드가 따로 남기지 않아도 됩니다.
 - 실패하면 `r1_qualification_pages`·`r1_rfp_text`를 비워 두고(None) Agent 인자를 넘기지 않는다. `[]`와 `""`는 정상 0건일 때만.
 - 판정에 넘긴 근거(`file_id`, `page`, `section_path`, `query_ids`)는 따로 두지 않고 `r1_qualification_pages`의 각 항목에 들어 있습니다.
 
@@ -402,17 +421,17 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 **색인 (`rag/r1/index.py` `index_notice`, 2026-11-29 구현)**
 
 - 입력: `index_notice(bid_no, bid_ord, docs)`, `docs`는 `ParsedDocument` 목록입니다. 청크는 `rag/r1/chunker.py`(3-4 규칙, 기준 구현 `experiments/r1_eval/chunker_final.py`와 같은 결과)로 만듭니다.
-- 반환: `{"indexed": {file_id: 청크 수}, "skipped": [file_id], "not_indexed": {file_id: 이유}}`. 읽기 실패 문서와 청크가 0개인 문서는 `not_indexed`입니다. 실패하면 `RetrievalError(source="R1")`이고, 그 전에 끝난 file_id는 색인된 채로 남습니다(파일 단위로 한 번에 넣음).
-- 다시 색인할 때: 같은 (bid_no, bid_ord, file_id)가 이미 있으면 내용이 바뀌었어도 다시 임베딩하지 않고 `skipped`로 돌려줍니다. 새 file_id만 더합니다. 차수가 다르면 따로 색인합니다.
+- 반환: `{"indexed": {file_id: 청크 수}, "skipped": [file_id], "not_indexed": {file_id: 이유}, "reindexed": [file_id]}`. 읽기 실패 문서와 청크가 0개인 문서는 `not_indexed`입니다. 실패하면 `RetrievalError(source="R1")`이고, 그 전에 끝난 file_id는 색인된 채로 남습니다(파일 단위로 한 번에 넣음).
+- 다시 색인할 때: 같은 (bid_no, bid_ord, file_id)가 이미 있으면 `content_hash`와 청크 수(`chunk_total`)를 비교해, 둘 다 맞으면 `skipped`, 아니면 옛 청크를 지우고 다시 색인합니다(`reindexed`). 두 칸이 없는 옛 색인은 건너뜁니다(3-12). 차수가 다르면 따로 색인합니다.
 - 저장: 컬렉션 `r1_chunks` 하나, 위치는 `RAG_CHROMA_PATH`(공통 설정). 임베딩은 `index_text`, 저장 문서는 원문 `text`입니다. BM25는 검색할 때 필터를 통과한 청크로 만듭니다.
-- 메타데이터 칸: `bid_no`, `bid_ord`, `file_id`, `kind`, `page_start`, `page_end`, `section_path`, `is_table`(항상 False), `text_type`("source"), `file_name`, `index_text`(조항 제목 접두어를 붙인 색인용 글, BM25용). 누출 방지 칸(`posted_at` 등)은 R1이 쓰지 않아 넣지 않습니다. 제안요청정보(`rfp_info`)도 kind·file_id 그대로 같은 방식으로 색인합니다.
+- 메타데이터 칸: `bid_no`, `bid_ord`, `file_id`, `kind`, `page_start`, `page_end`, `section_path`, `is_table`(항상 False), `text_type`("source"), `file_name`, `index_text`(조항 제목 접두어를 붙인 색인용 글, BM25용), `content_hash`(`kind`·파일 이름·본문 해시)와 `chunk_total`(그 파일의 저장된 청크 수, int)(2026-12-01. 그 전에 만든 색인에는 없음). 누출 방지 칸(`posted_at` 등)은 R1이 쓰지 않아 넣지 않습니다. 제안요청정보(`rfp_info`)도 kind·file_id 그대로 같은 방식으로 색인합니다.
 - `ParsedDocument.fmt`(새 칸, 기본 None): 첫 바이트로 판별한 실제 형식(pdf/hwp/hwpx)입니다. `read_document_structured` 결과의 `"format"` 키로 `G2BDocumentSource`가 채웁니다. 청크의 PDF 줄 잇기가 이 값을 씁니다(없으면 확장자로 판단).
 - 한글 구간 문서의 겹침 제거: 구간 시작을 (n−1)×2700으로 계산합니다. 마지막을 뺀 구간이 정확히 3,000자가 아니면 그 문서만 겹침 제거를 건너뛰고(겹친 채로 청크) WARNING 로그를 남깁니다.
 
 **검색 (`rag/r1/search.py`, 2026-11-29 구현)**
 
 - 하이브리드: 범위 필터를 통과한 청크에서 임베딩 검색(Chroma)과 BM25(kiwipiepy 토큰, 청크의 `index_text`로 검색할 때 만듦, 질의는 각 질의의 키워드)를 RRF(k=60)로 합칩니다. 질의마다 순위 목록은 50위까지입니다. 질의 목록은 `rag/r1/queries.py` 한 곳에 있습니다(3-10과 같음).
-- 범위: 분석 중인 (bid_no, bid_ord)만. 자격·RFP 검색은 NOTICE_DOC·RFP만 보고, 그 차수에 NOTICE_DOC 청크가 없을 때만 ETC까지 넓힙니다. 문서 검색 도구는 모든 kind입니다. 설정 `INCLUDE_RFP_INFO`가 꺼져 있으면 `rfp_info`는 검색에서도 뺍니다.
+- 범위: 분석 중인 (bid_no, bid_ord) 중 넘겨받은 문서의 file_id만(3-12의 '검색 범위', 2026-12-01). 자격·RFP 검색은 NOTICE_DOC·RFP만 보고, 그 범위에 NOTICE_DOC 청크가 없을 때만 ETC까지 넓힙니다. 문서 검색 도구는 모든 kind입니다. 설정 `INCLUDE_RFP_INFO`가 꺼져 있으면 `rfp_info`로 시작하는 file_id(`rfp_info`, `rfp_info_2`, …)를 검색에서도 모두 뺍니다.
 - `filters`는 `validate_filters`로 입력만 검증합니다(틀리면 `invalid_filter`). 누출 필터는 걸지 않습니다.
 - `qualification_evidence`: Q1~Q6 각 상위 5를 1위 줄부터 번갈아 합치고 중복을 뺍니다. 합계 19,845자 상한을 넘으면 교차 순위가 가장 낮은 청크부터 뺍니다(평가 49건에서는 최대 11,272자로 상한에 걸리지 않음). 원본처럼 (file_id 문자열, page) 순으로 정렬합니다. `page`는 청크의 `page_start`, `text`는 청크 원문, `query_ids`는 그 청크가 상위 5에 든 질의 목록입니다.
 - `rfp_context`: 칸별 질의 5개를 1위 줄부터 번갈아, 이미 넣은 청크와 40,000자를 넘기는 청크는 건너뛰며 50위까지 채웁니다. 고른 청크는 (f번호 순, page_start) 순으로 원본 `documents_text`와 같은 블록(`### 파일 (file_id=…, kind) p.N|구간 N` + 원문)으로 잇습니다. 파일 이름과 쪽 표시(`unit_label`)는 `docs`에서 가져옵니다.
@@ -425,8 +444,8 @@ r1_rfp_text              # rfp_context 결과 → analyze_requirements(rfp_text=
 - 자격: `judge_eligibility(deps, request, docs, human_notes, qualification_pages=None)`(agent/flow/flow.py)와 자격 Agent `task_description`/`build_crew`의 `qualification_pages: list[dict] | None`. 주어지면 `find_qualification_pages(docs)` 대신 씁니다. 노드가 `qualification_evidence` 결과를 넣습니다.
 - RFP: `analyze_requirements(..., rfp_text=None)`와 RFP Agent `task_description`/`build_crew`의 `rfp_text: str | None`. 주어지면 `documents_text(제안요청서 먼저 정렬)` 대신 씁니다. 노드가 `rfp_context` 결과를 넣습니다.
 - 인자가 없으면 runner에 넘기는 인자와 두 runner(LangChain·CrewAI)의 프롬프트가 원본과 글자까지 같습니다. 지금은 아무도 값을 채우지 않습니다(그래프 노드가 채울 예정).
-- 문서 검색 도구: `run_search(docs, query, file_kind, r1_scope=None)`와 두 runner의 도구 생성(`document_search_tool`, `DocumentSearchTool`)에 `r1_scope(bid_no, bid_ord, filters)`. runner가 `request`로 만듭니다: `bid_no`·`bid_ord`는 `request.notice`, `mode`는 `request.mode`, `target_posted_at`은 `notice.posted_at`(정수 YYYYMMDD). `target_business_group_id`는 `request`에 없어 넣지 않습니다.
-  - `r1_scope`가 있으면 `rag.r1.search_documents(query, bid_no, bid_ord, filters, top_k=3, kind=file_kind)`를 씁니다.
+- 문서 검색 도구: `run_search(docs, query, file_kind, r1_scope=None)`와 두 runner의 도구 생성(`document_search_tool`, `DocumentSearchTool`)에 `r1_scope(bid_no, bid_ord, filters, file_ids)`. `file_ids`는 `run_search`가 도구의 `docs`(ok 문서)로 채우고, 나머지는 runner가 `request`로 만듭니다: `bid_no`·`bid_ord`는 `request.notice`, `mode`는 `request.mode`, `target_posted_at`은 `notice.posted_at`(정수 YYYYMMDD). `target_business_group_id`는 `request`에 없어 넣지 않습니다.
+  - `r1_scope`가 있으면 `rag.r1.search_documents(query, bid_no, bid_ord, filters, top_k=3, kind=file_kind, file_ids=file_ids)`를 씁니다.
   - R1이 `RetrievalError`를 내면 **재시도 없이 바로** 원본 `search_documents(docs, ...)`로 대체하고 WARNING("R1 검색 실패, 기존 방식 사용")을 남깁니다. 도구 호출은 Agent 안에서 일어나 노드가 끼어들어 재시도할 수 없기 때문입니다(노드 1회 재시도 규칙의 예외).
   - R1이 0건을 돌려줘도 원본 검색으로 대체합니다(WARNING, 이유 "R1 0건"). 공고가 색인되지 않았으면 R1은 오류 대신 0건을 주기 때문입니다(2026-11-30).
   - 설정 `R1_TOOL_SEARCH=1`(`Settings.r1_tool_search`, 기본 꺼짐)일 때만 runner가 `r1_scope`를 만듭니다. 꺼져 있으면 원본 검색 그대로입니다. 색인이 없는 Flow 경로에서 매번 대체 로그가 나오지 않게 하려는 것입니다.
@@ -656,3 +675,4 @@ R1과 공통 규칙이 필요로 하는 값입니다. 관호 님이 `정답파�
 | cautions 질의를 하도급·보안·지체상금으로 분리 | 개선(완료) | 2026-11-30 완료: 질의 변경 없음. 특수 조건 정답 위치가 지금 질의로 이미 9/10 입력에 있음(나누면 10/10이지만 과업 범위·투입 인력이 하나씩 빠짐). 측정 2의 약점(2.0/10)은 Agent 근거 선택 문제 |
 | "기재 없음" 칸만 칸별 재검색으로 1회 보충 | 개선 | 측정 2 빈 칸 20%. 그래프 구조에 닿으므로 LangGraph 담당과 협의 |
 | Q5(공동수급) 효과 측정 | 개선(완료) | 2026-11-30 완료: 유지 결정. 빼면 공동수급 행 문서 근거가 72→43으로 줄고, 운영 서버는 화면값을 수집하지 않아 나머지가 비게 됨(3-10) |
+| 확인서형 중소기업 문장("확인서를 소지한 업체", R26BK01277333·R25BK00699458) | 보류(최종 제출 뒤) | 표시어로 잡지 않음(3-11 결정 유지, 서류 안내 문장 오탐 위험). 후속안: 근거 검증 단계에 비슷한 선례를 보여 주기(유진 님 측정 01_4조건_측정.md 6장). 최종 제출 뒤 과제 |

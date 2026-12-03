@@ -76,6 +76,18 @@ def test_eligibility_prompt_without_arg_is_original(ctx, monkeypatch):
     assert crew_prompt(monkeypatch, "judge_eligibility", ctx.elig)["task"] == original
 
 
+def test_empty_pages_and_fallback_use_distinct_evidence(ctx, monkeypatch):
+    calls = []
+    original_pages = [{"file_id": "f1", "file_name": "notice.hwp", "kind": "NOTICE_DOC",
+                       "page": 1, "text": "기존 검색 근거"}]
+    monkeypatch.setattr(EA, "find_qualification_pages", lambda docs: calls.append(docs) or original_pages)
+    empty_prompt = EA.task_description(**ctx.elig, qualification_pages=[])
+    fallback_prompt = EA.task_description(**ctx.elig, qualification_pages=None)
+    assert calls == [ctx.docs]
+    assert pages_text(original_pages) not in empty_prompt
+    assert pages_text(original_pages) in fallback_prompt
+
+
 def test_rfp_prompt_without_arg_is_original(ctx, monkeypatch):
     ordered = sorted(ctx.docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)
     original = RA.task_description(**ctx.rfp, rfp_text=documents_text(ordered))
@@ -142,9 +154,10 @@ def test_r1_scope_from_request(ctx, monkeypatch):
 
 
 def test_tool_uses_r1_when_scope_is_given(ctx, monkeypatch):
-    seen = {}
+    seen, ids = {}, []
 
-    def r1(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, embed_client=None):
+    def r1(query, bid_no, bid_ord, filters, top_k=3, *, kind=None, file_ids=None, embed_client=None):
+        ids.append(file_ids)
         seen.update(query=query, bid=(bid_no, bid_ord), filters=filters, top_k=top_k, kind=kind)
         return R1_HITS
     monkeypatch.setattr("rag.r1.search_documents", r1)
@@ -152,6 +165,7 @@ def test_tool_uses_r1_when_scope_is_given(ctx, monkeypatch):
     assert json.loads(search_tool.run_search(ctx.docs, "입찰참가자격", "RFP", scope)) == R1_HITS
     assert seen == {"query": "입찰참가자격", "bid": ("B1", "000"), "filters": scope.filters, "top_k": 3, "kind": "RFP"}
     assert json.loads(DocumentSearchTool(ctx.docs, r1_scope=scope)._run("입찰참가자격")) == R1_HITS  # Crew 도구도 같음
+    assert ids == [[d.file_id for d in ctx.docs if d.ok]] * 2  # 범위는 도구가 받은 docs
 
 
 def test_tool_falls_back_to_original_on_r1_failure(ctx, monkeypatch, caplog):
