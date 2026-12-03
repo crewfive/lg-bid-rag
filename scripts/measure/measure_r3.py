@@ -19,11 +19,11 @@ crew는 LLM 호출이 LangChain 콜백에 안 잡혀 입력 토큰이 0으로 �
 - R3 참고 정보: 초안 72건에 데이터 담당 검토본(12-03, 판정·신호·근거·known_at 확정)을 덮어쓴 측정용 사본.
 
 실행(.env 값을 셸에 export, OPENAI_API_KEY·G2B_API_KEY 필요):
-    python -m tests.agent.agents.measure_r3 refs                 # 측정용 참고 정보(R3·R2) 사본 생성
-    python -m tests.agent.agents.measure_r3 prep                 # 요청·문서·R1·R3 준비 (LLM 없음)
-    python -m tests.agent.agents.measure_r3 run 2 base,r3        # 조건 × 2회 (조건 생략 시 CONDITIONS). crew는 12-03 이후 실행 불가
-    python -m tests.agent.agents.measure_r3 run 2 graph 3        # 최종 시스템(그래프), 동시 3건
-    python -m tests.agent.agents.measure_r3 report               # 채점 표
+    python -m scripts.measure.measure_r3 refs                 # 측정용 참고 정보(R3·R2) 사본 생성
+    python -m scripts.measure.measure_r3 prep                 # 요청·문서·R1·R3 준비 (LLM 없음)
+    python -m scripts.measure.measure_r3 run 2 base,r3        # 조건 × 2회 (조건 생략 시 CONDITIONS). crew는 12-03 이후 실행 불가
+    python -m scripts.measure.measure_r3 run 2 graph 3        # 최종 시스템(그래프), 동시 3건
+    python -m scripts.measure.measure_r3 report               # 채점 표
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "log/r3_eligibility"  # gitignore. 결과 요약은 docs/measurement/r3_eligibility/
 DATA = Path(os.environ.get("RAG_DATA_ROOT", ""))
 DOCS = DATA / "documents/공고문서"

@@ -89,7 +89,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--additions',type=Path)
     ap.add_argument('--reference-template', action='store_true')
-    ap.add_argument('--workbook', type=Path, default=Path(__file__).resolve().parent/'정답파일_공유'/'기준표_2026.xlsx')
+    ap.add_argument('--workbook', type=Path, default=Path(__file__).resolve().parents[2]/'정답파일_공유'/'기준표_2026.xlsx')
     ap.add_argument('--output', type=Path)
     args=ap.parse_args()
     if args.reference_template:

@@ -222,7 +222,7 @@ def test_duplicate_notice_rejected_even_with_updated_hash(active):
 
 
 def test_r3_template_preserves_active_evidence_and_stays_pending(active):
-    module = importlib.import_module("prepare_r3_data")
+    module = importlib.import_module("scripts.retrieval.prepare_r3_data")
     store = module.build_reference_template()
     rec = store["records"][0]
     assert rec["reason"] == "Reviewed source clause"
@@ -236,7 +236,7 @@ def test_r3_template_preserves_active_evidence_and_stays_pending(active):
 
 def test_r2_template_does_not_copy_bid_results(active):
     from openpyxl import Workbook
-    module = importlib.import_module("prepare_r2_expanded_data")
+    module = importlib.import_module("scripts.retrieval.prepare_r2_expanded_data")
     wb = Workbook(); sheet = wb.active; sheet.title = "공고별 결과"
     sheet.append(["공고번호", "사업번호", "LG 응찰"]); sheet.append(["A", 1, "DO_NOT_FORWARD"])
     summary = wb.create_sheet("사업 요약")
@@ -408,7 +408,7 @@ def test_agent_case_ready_does_not_claim_scope_verified(agent_ready, monkeypatch
 
 def test_agent_workbook_only_reads_explicit_source_columns(active, monkeypatch, tmp_path):
     from openpyxl import Workbook
-    import prepare_r3_data as prep
+    from scripts.retrieval import prepare_r3_data as prep
     path = tmp_path / "cases.xlsx"
     wb = Workbook(); ws = wb.active; ws.title = "公고"
     ws.title = "공고별 선례"

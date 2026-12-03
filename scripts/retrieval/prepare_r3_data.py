@@ -8,7 +8,7 @@ from rag.common import prepare_leak_metadata
 
 
 # 이 스크립트가 저장된 저장소 폴더
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]  # 저장소 루트
 
 INPUT_FILE = ROOT / "정답파일_공유" / "R3_판단선례_초안.xlsx"
 

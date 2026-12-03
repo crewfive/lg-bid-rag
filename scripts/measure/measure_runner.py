@@ -1,8 +1,8 @@
 """runner 교체 회귀 비교: fixture 5건을 runner별로 N회 돌려 결과를 저장하고 핵심 필드를 비교한다.
 
 실행(OPENAI_API_KEY 필요):
-    python -m tests.agent.agents.measure_runner run chain 3
-    python -m tests.agent.agents.measure_runner compare
+    python -m scripts.measure.measure_runner run chain 3
+    python -m scripts.measure.measure_runner compare
 """
 
 import asyncio
@@ -15,7 +15,7 @@ from agent.service import GraphBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
 from tests.fixtures import BID_RESULTS, FixtureDocumentSource, list_fixtures, load_fixture_request
 
-OUT = Path(__file__).resolve().parents[3] / "log/runner_regression"  # gitignore. 결과 요약은 docs/measurement/runner_regression/
+OUT = Path(__file__).resolve().parents[2] / "log/runner_regression"  # gitignore. 결과 요약은 docs/measurement/runner_regression/
 
 
 def make_runner(name: str):

@@ -5,7 +5,7 @@ import sys
 import pytest
 from rag import r2, r3, retrieval_config as cfg
 from rag.common import prepare_leak_metadata
-from select_r2_default import validate_evaluation, update_config
+from scripts.retrieval.select_r2_default import validate_evaluation, update_config
 
 F = dict(mode='EVALUATION',target_posted_at=20260101,target_business_group_id='TARGET')
 

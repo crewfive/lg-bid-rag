@@ -21,7 +21,7 @@ def main():
     from rag.retrieval_config import METHODS, CONFIG_NAME, sha256, load_active
     previous = load_active(root, required=False)
     if previous and any(e["method"] == "hybrid_weighted" for e in previous["sources"].values()):
-        raise ValueError("가중 검색 활성 상태입니다. 기존 활성화 도구로 덮어쓰지 말고 select_r2_default.py / select_r3_default.py를 사용하세요.")
+        raise ValueError("가중 검색 활성 상태입니다. 기존 활성화 도구로 덮어쓰지 말고 python -m scripts.retrieval.select_r2_default / select_r3_default를 사용하세요.")
     from rag.final_checks import evaluation_audit, verify_index
     entries = {}
     for source in METHODS:
@@ -52,7 +52,7 @@ def main():
     tmp.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding='utf-8')
     tmp.replace(target)
     print('활성 설정:', target)
-    print('기존 색인·평가 결과 유지. 다음: select_r2_default.py / select_r3_default.py로 가중 방식 선택 (R2_R3_연동_재현_안내.md)')
+    print('기존 색인·평가 결과 유지. 다음: python -m scripts.retrieval.select_r2_default / select_r3_default로 가중 방식 선택 (R2_R3_연동_재현_안내.md)')
 
 
 if __name__ == '__main__':

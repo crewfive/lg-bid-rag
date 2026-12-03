@@ -9,9 +9,9 @@
 filters의 사업 그룹은 R2 평가 질문의 값(target_business_group_id)을 쓴다. 정답은 채점에만 쓴다.
 
 실행(.env 값을 셸에 export):
-    python -m tests.agent.agents.measure_r2 prep      # 요청·문서·RFP 분석(LLM 7회)·R2 후보
-    python -m tests.agent.agents.measure_r2 run 2     # 2조건 × 7건 × 2회
-    python -m tests.agent.agents.measure_r2 report
+    python -m scripts.measure.measure_r2 prep      # 요청·문서·RFP 분석(LLM 7회)·R2 후보
+    python -m scripts.measure.measure_r2 run 2     # 2조건 × 7건 × 2회
+    python -m scripts.measure.measure_r2 report
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import pickle
 import sys
 from pathlib import Path
 
-from tests.agent.agents.measure_r3 import DATA, R2_REFERENCE, ROOT, build_request, parse_docs
+from scripts.measure.measure_r3 import DATA, R2_REFERENCE, ROOT, build_request, parse_docs
 
 OUT = ROOT / "log/r2_matching"  # gitignore. 결과 요약은 docs/measurement/r2_matching/
 EVAL = DATA / "processed/r2_eval_v2_20261201_110010_995977"  # 106건 활성화에 쓴 평가 실행(질문 7개·정답 7쌍)

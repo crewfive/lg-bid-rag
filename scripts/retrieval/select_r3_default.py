@@ -64,6 +64,6 @@ def main():
     except Exception:
         tmp.write_bytes(before);os.replace(tmp,target);raise
     print('적용 완료:',target,'\n이전 설정 백업:',backup)
-    print('기본 호출 검사는 check_r3_selected_default.py로 수행하세요.')
+    print('기본 호출 검사는 python -m scripts.retrieval.check_r3_selected_default로 수행하세요.')
 
 if __name__=='__main__':main()

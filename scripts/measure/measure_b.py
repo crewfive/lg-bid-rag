@@ -7,9 +7,9 @@
 → 매칭 Agent → aggregate_cases → B.
 
 실행(.env 값과 BID_RESULTS_XLSX·BID_RESULTS_CSV를 셸에 export):
-    python -m tests.agent.agents.measure_b prep      # 59건 요청·문서·RFP 분석(LLM 59회)·R2 후보
-    python -m tests.agent.agents.measure_b run 2     # (7 + 59)건 × 2회 매칭
-    python -m tests.agent.agents.measure_b report
+    python -m scripts.measure.measure_b prep      # 59건 요청·문서·RFP 분석(LLM 59회)·R2 후보
+    python -m scripts.measure.measure_b run 2     # (7 + 59)건 × 2회 매칭
+    python -m scripts.measure.measure_b report
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from tests.agent.agents.measure_r2 import OUT as R2_OUT
-from tests.agent.agents.measure_r3 import ROOT, build_request, local_file
+from scripts.measure.measure_r2 import OUT as R2_OUT
+from scripts.measure.measure_r3 import ROOT, build_request, local_file
 
 OUT = ROOT / "log/b_scores"  # gitignore
 LABELS = ROOT / "data/score_update/labels.json"
