@@ -2166,22 +2166,17 @@ elif st.session_state.page == "detail":
                 "매칭 조건 충족 공고 없음" if history_count == 0
                 else history.get("basis") or ""
             )
-            bid_count = same_org.get("bid_count")
-            win_count = same_org.get("win_count")
-            notice_count = same_org.get("notice_count")
-            has_lg_history = any(value is not None for value in (bid_count, win_count, notice_count))
-            lg_value = (
-                f"{bid_count}건 응찰" if bid_count is not None
-                else f"{win_count}건 낙찰" if win_count is not None
-                else f"{notice_count}건 공고" if notice_count is not None
-                else "확인 불가"
-            )
+            # LG 응찰 이력: 유사 공고(점수 B의 주 항목) 먼저, 동일 기관 이력이 있으면 함께
+            lg_rows = [
+                (label, row) for label, row in (("유사 공고", history.get("similar_projects") or {}), ("동일 기관", same_org))
+                if row.get("notice_count")
+            ]
+            has_lg_history = bool(lg_rows)
+            lg_value = f"{lg_rows[0][1].get('bid_count', 0)}건 응찰" if has_lg_history else "확인 불가"
             lg_note = (
                 " · ".join(
-                    part for part in (
-                        f"낙찰 {win_count}건" if win_count is not None and bid_count is not None else "",
-                        f"공고 {notice_count}건" if notice_count is not None and (bid_count is not None or win_count is not None) else "",
-                    ) if part
+                    f"{label} {row['notice_count']}건 중 응찰 {row.get('bid_count', 0)}건, 낙찰 {row.get('win_count', 0)}건"
+                    for label, row in lg_rows
                 ) if has_lg_history else "분석 가능한 이력 없음"
             )
             avg_bidders = competition.get("avg_bidders")
