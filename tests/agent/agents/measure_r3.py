@@ -143,7 +143,7 @@ def r1_pages(req, docs, filters):
     bid, ord_ = req.notice.bid_no, req.notice.bid_ord
     try:
         index_notice(bid, ord_, docs)
-        return qualification_evidence(bid, ord_, filters), None
+        return qualification_evidence(bid, ord_, filters, docs=docs), None
     except RetrievalError as e:
         return None, e.to_state()
 
