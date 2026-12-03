@@ -161,24 +161,6 @@ def r3_hits(query: str, filters: dict, top_k: int):
         return [], e.to_state()
 
 
-def reviewed_r3() -> dict[str, dict]:
-    """검토본 '판단선례 72건' 시트 → 공고번호별 판정·신호·근거·known_at."""
-    import re
-
-    from openpyxl import load_workbook
-
-    ws = load_workbook(R3_REVIEWED, read_only=True)["판단선례 72건"]
-    rows = list(ws.iter_rows(values_only=True))
-    ix = {k: i for i, k in enumerate(rows[0])}
-    out = {}
-    for r in rows[1:]:
-        sig = r[ix["신호(검토·코드)"]] or ""
-        codes = re.findall(r"(?:가능|불가|보류)-\d+", sig)
-        out[r[ix["공고번호"]]] = {"judgment": r[ix["판정(검토)"]], "signals": codes or [sig],  # 코드 밖 신호(지역제한)는 문구 그대로
-                                 "reason": r[ix["근거 문장(원문)"]], "known_at": int(r[ix["known_at"]])}
-    return out
-
-
 def make_refs() -> None:
     """측정용 참고 정보 사본을 만든다(원본은 그대로).
 
@@ -187,30 +169,22 @@ def make_refs() -> None:
     """
     from rag.retrieval_config import load_active_documents
 
-    r2_basis = "측정용 가정(팀 정식 승인 아님): known_at = 선례 문서 known_at(공고 게시일)"
-    r3_basis = f"데이터 담당 검토 완료(12-03, {R3_REVIEWED.name}). known_at = 공고 게시일, 사후 정보 제외"
-    reviewed = reviewed_r3()
-    for src, inp, out in (("R3", R3_TEMPLATE, REFERENCE), ("R2", R2_REVIEWED, R2_REFERENCE)):
-        active, digest = load_active_documents(src)
-        docs = {d["id"]: d["metadata"] for d in active}
-        data = json.loads(inp.read_text(encoding="utf-8"))
-        if data["documents_sha256"] != digest:  # 해시를 고쳐 통과시키지 않는다. 담당자가 새 문서 판으로 다시 만든다
-            print(f"{src}: 원본 참고 정보가 다른 문서 판에 묶여 있어 건너뜀 ({inp.name})")
-            continue
-        for r in data["records"]:
-            if src == "R3":
-                rv = reviewed[r["bid_no"]]
-                assert rv["judgment"] == r["judgment"], (r["bid_no"], r["judgment"], rv["judgment"])
-                r.update(review_status="approved", review_note=r3_basis, known_at_basis=r3_basis,
-                         signals=rv["signals"], reason=rv["reason"], known_at=rv["known_at"])
-                continue
-            if r["review_status"] != "approved":
-                r.update(review_status="approved", review_note=r2_basis)
-            r.update(known_at=docs[r["id"]]["known_at"], known_at_basis=r2_basis)
-        if src == "R3":
-            assert len(data["records"]) == len(reviewed), (len(data["records"]), len(reviewed))
-        out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"{src}: {len(data['records'])}건 → {out}")
+    from agent.knowledge.r3_references import build
+
+    build(R3_TEMPLATE, R3_REVIEWED, REFERENCE)  # 서버용 승인 판과 같은 방식
+    basis = "측정용 가정(팀 정식 승인 아님): known_at = 선례 문서 known_at(공고 게시일)"
+    active, digest = load_active_documents("R2")
+    docs = {d["id"]: d["metadata"] for d in active}
+    data = json.loads(R2_REVIEWED.read_text(encoding="utf-8"))
+    if data["documents_sha256"] != digest:  # 해시를 고쳐 통과시키지 않는다. 담당자가 새 문서 판으로 다시 만든다
+        print(f"R2: 원본 참고 정보가 다른 문서 판에 묶여 있어 건너뜀 ({R2_REVIEWED.name})")
+        return
+    for r in data["records"]:
+        if r["review_status"] != "approved":
+            r.update(review_status="approved", review_note=basis)
+        r.update(known_at=docs[r["id"]]["known_at"], known_at_basis=basis)
+    R2_REFERENCE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"R2: {len(data['records'])}건 → {R2_REFERENCE}")
 
 
 def snapshot_order() -> dict[str, int]:
