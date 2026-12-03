@@ -1,19 +1,19 @@
 # LangGraph 서버 연동 가이드
 
-> 기준: 2026-12-02, `langgraph-main-integration` `8e5b624` (초기 State 구성부 포함 코드 커밋·Push 완료)  
-> 검증: `tests/rag/workflow` 196개 통과. 모의 검색기·Agent와 fixture 중심의 Workflow 회귀 검증이며 실제 R2·R3 검색 및 서버 전체 통합 검증은 별도다.  
+> 기준: 초기 설계 2026-12-02, `langgraph-main-integration` `8e5b624`; 서버 실행 경로는 2026-12-04 현재 구현 기준
+> 검증: 2026-12-02 `tests/rag/workflow` 196개 통과. 이후 실제 검색·서버 실행 확인은 6-1에 기록한다.
 > 역할: 수현 — LangGraph 내부 분기·재개·단계별 진입. 유진 — `AgentService` 실행 경로 전환 및 서버 API 연결. 입력·반환 계약은 공동 협의.
 
 ## 1. 서버 연동에 필요한 핵심 함수
 
 | 구분 | 호출 항목 | 역할 |
 |---|---|---|
-| 서버 실행 경계 | `build_initial_state()`, `build_graph()`, 컴파일된 그래프의 `invoke()`, `to_review_state()` | 새 State 구성 → 그래프 실행 → 기존 `ReviewState` 변환 |
+| 서버 실행 경계 | `build_initial_state()`, `build_graph()`, 컴파일된 그래프의 `stream()`, `to_review_state()` | 새 State 구성 → 마지막 State까지 그래프 실행 → 기존 `ReviewState` 변환 |
 | 서버 의존성 | `FlowDeps` | 기존 runner·문서·개찰 공급자·지식·진행 알림 전달 |
 | 서버 오류 경계 | `WorkflowNodeError` | 노드 예외의 실행 단계와 원인 전달 |
 | 내부 형식 | `WorkflowState` | 그래프 입력·출력 State. 서버가 필드를 직접 조립할 필요 없이 `build_initial_state()` 사용 |
 
-기존 서비스는 아직 `BidReviewFlow.kickoff()`를 실행한다. 아래 예시는 유진님이 서비스 실행 경로를 전환할 때 참고할 **호출 형태**이며 현재 서버에서 실행 중인 코드가 아니다. 상세 구조는 [설계 공유본](LangGraph_설계_공유본.md)을 참고한다.
+현재 서비스는 `BidReviewFlow.kickoff()` 대신 LangGraph를 실행한다. 아래 예시는 현재 서버 실행 경로의 **핵심 호출 형태**다. 상세 구조는 [설계 공유본](LangGraph_설계_공유본.md)을 참고한다.
 
 ## 2. 상세 함수 계약
 
@@ -21,9 +21,9 @@
 |---|---|---|
 | [`build_initial_state`](../../rag/workflow/graph.py) (`rag.workflow` 또는 `rag.workflow.graph`에서 import, 73행) | `build_initial_state(request: AnalyzeRequest, *, entry_stage: Stage = Stage.ELIGIBILITY, previous_result: AnalysisResult \| None = None, eligibility: Eligibility \| None = None, human_notes: list[str] \| None = None) -> WorkflowState` | `request` 필수. 나머지는 키워드 선택 입력. 단계별로 필요한 이전 결과만 새 dict에 담는다. `eligibility`를 주면 `previous_result.eligibility`보다 우선한다. 후속 단계의 필수 결과·자격 조건을 검증하고 `ValueError`를 낸다. |
 | [`build_graph`](../../rag/workflow/graph.py) (`rag.workflow` 또는 `rag.workflow.graph`에서 import, 238행) | `build_graph(deps: FlowDeps \| None = None, *, reference_path: str \| None = None, r2_reference_path: str \| None = None)` | `deps`를 주면 기존 Agent·RAG를 연결한 컴파일된 그래프를 반환한다. 이 경우 R3 `reference_path`는 **그래프 구성 시 필수**다. `deps=None`은 검증된 Eligibility를 호출자가 넣는 분기 전용 그래프이므로 서버의 전체 분석용이 아니다. |
-| `graph.invoke` (LangGraph `CompiledStateGraph` 메서드) | `graph.invoke(initial_state)` | `WorkflowState`를 입력하고 정상 종료 시 `WorkflowState`를 반환한다. 동기 실행이므로 기존 async 서비스에서는 스레드 실행 경계를 고려한다. 노드 예외는 5절 참고. 별도 실행 진입 함수·interrupt·checkpointer는 사용하지 않는다. |
+| `graph.stream` (LangGraph `CompiledStateGraph` 메서드) | `graph.stream(initial_state, stream_mode="values")` | `WorkflowState`를 입력하고 각 단계의 State를 순서대로 받는다. 서비스는 마지막 State를 보관해 정상 종료와 실패 결과에 사용한다. 동기 실행이므로 async 서비스에서 스레드로 실행한다. 노드 예외는 5절 참고. 별도 실행 진입 함수·interrupt·checkpointer는 사용하지 않는다. |
 | [`to_review_state`](../../rag/workflow/result_adapter.py) (`rag.workflow.result_adapter`에서 import, 9행) | `to_review_state(state: WorkflowState) -> ReviewState` | 종료 State만 변환. `DONE`에는 문서·자격·RFP 요약·적합도 결과가 필요하다. `WAITING_HUMAN`·`EARLY_EXIT`에는 문서·자격이 필요하다. `FAILED`에는 `state['error']`의 `AgentError`가 필요하다. `retrieval_status`는 변환하지 않는다. |
-| [`WorkflowNodeError`](../../rag/workflow/graph.py) (`rag.workflow.graph`에서 import, 21행) | `WorkflowNodeError(stage: Stage, cause: Exception)`; 속성 `stage`, `cause` | `_at_stage`로 감싼 노드 예외에서 발생. `graph.invoke()`가 반환 State 없이 종료해도 실패 단계와 원인 예외를 확인할 수 있다. 진입 라우팅의 `ValueError` 등 모든 오류가 이 형식인 것은 아니다. |
+| [`WorkflowNodeError`](../../rag/workflow/graph.py) (`rag.workflow.graph`에서 import, 21행) | `WorkflowNodeError(stage: Stage, cause: Exception)`; 속성 `stage`, `cause` | `_at_stage`로 감싼 노드 예외에서 발생. `graph.stream()`이 예외로 종료해도 실패 단계와 원인 예외를 확인할 수 있다. 진입 라우팅의 `ValueError` 등 모든 오류가 이 형식인 것은 아니다. |
 | [`WorkflowState`](../../rag/workflow/state.py) (`rag.workflow` 또는 `rag.workflow.state`에서 import, 31행) | `TypedDict`; 모든 필드는 `NotRequired` | 주요 키: `request`, `entry_stage`, `human_notes`, `documents`, `eligibility`, `rfp_summary`, `is_sw_project`, `sw_basis`, `questions`, `fitness`, `stage`, `status`, `error`, `bid_result_queried`, `retrieval_status`, R1·R2·R3 내부 결과. 내부 상태 형식이며 기존 응답 스키마가 아니다. |
 | [`FlowDeps`](../../agent/flow/flow.py) (`agent.flow.flow`에서 import, 87행) | `@dataclass` `FlowDeps(runner: AgentRunner, doc_source: DocumentSource, bid_source: BidResultSource, knowledge: Knowledge, progress: Callable[[Stage, str], None], rework_limit: int = 1)` | 앞 다섯 의존성 필수, `rework_limit` 선택. 서비스의 기존 `self.runner`, `self.doc_source`, `self.bid_source`, `self.knowledge`, `self.settings.rework_limit` 및 기존 진행 callback을 재사용한다. |
 
@@ -31,7 +31,7 @@
 
 ## 3. 실행 목적별 호출 형태
 
-아래 코드는 `GraphBidReviewAgent` 안에서 현재 `self._run()`의 의존성·진행 callback·`_result()` 조립을 재사용한다는 전제다. 공통 실행부는 별도 함수가 필수는 아니며, 개념상 다음 호출로 충분하다.
+아래 코드는 `GraphBidReviewAgent._run()` 내부에서 의존성 구성·진행 callback·로그를 생략하고 핵심 실행·오류 경계만 보인다.
 
 ```python
 from rag.workflow import build_graph, build_initial_state
@@ -40,16 +40,29 @@ from rag.workflow.result_adapter import to_review_state
 # deps = FlowDeps(runner=self.runner, doc_source=self.doc_source,
 #                 bid_source=self.bid_source, knowledge=self.knowledge,
 #                 progress=progress, rework_limit=self.settings.rework_limit)
-# reference_path: 검증된 R3 참고 JSON 경로 (필수)
-# r2_reference_path: R2 분야 참고 JSON 경로 (선정 공고 참고 조회 시 필요)
-graph = build_graph(deps, reference_path=reference_path,
-                    r2_reference_path=r2_reference_path)
-finished = await asyncio.to_thread(graph.invoke, initial_state)  # 현재 async 서비스 내부
-review_state = to_review_state(finished)
-result = self._result(request_id, review_state, started, finished.get("error"))
+# self.settings.r3_reference_path: 검증된 R3 참고 JSON 경로 (필수)
+# self.settings.r2_reference_path: R2 분야 참고 JSON 경로 (선정 공고 참고 조회 시 필요)
+# _run() 내부: state는 analyze/resume/reanalyze가 만든 State
+last = state
+def run_graph():
+    nonlocal last
+    graph = build_graph(deps, reference_path=self.settings.r3_reference_path,
+                        r2_reference_path=self.settings.r2_reference_path)
+    for last in graph.stream(state, stream_mode="values"):
+        pass
+
+try:
+    await asyncio.to_thread(run_graph)
+    result = self._result(request_id, to_review_state(last), started, None)
+except Exception as exc:
+    stage = exc.stage if isinstance(exc, WorkflowNodeError) else Stage(last.get("stage", state["entry_stage"]))
+    cause = exc.cause if isinstance(exc, WorkflowNodeError) else exc
+    error = _error_for(cause, stage)
+    failed = to_review_state({**last, "status": Status.FAILED, "stage": stage, "error": error})
+    result = self._result(request_id, failed, started, error)
 ```
 
-`finished.get('error')`는 `AgentError | None`이어야 한다. 현재 그래프는 노드 예외를 자동으로 `FAILED` State로 바꾸지 않는다. 예외 경로는 5절을 따른다.
+현재 그래프는 노드 예외를 자동으로 `FAILED` State로 바꾸지 않는다. 서비스가 마지막 State에 `AgentError`를 넣어 변환하며, 상세 반환 정책은 5절을 따른다.
 
 ```python
 # 1. 최초 분석: 모든 단계 실행
@@ -105,7 +118,7 @@ initial_state = build_initial_state(
         req=reanalyze_request))
 ```
 
-`_apply_human_review()`와 `_human_notes()`는 [`agent.service`](../../agent/service.py)의 기존 함수다. 유진님이 `resume()`·`reanalyze()`의 현행 검증과 `_invalid()` 반환을 유지해 호출해야 한다. 후속 단계의 Eligibility는 `overall == ELIGIBLE` **또는** `unconfirmed=True`여야 하며, FITNESS에는 `previous_result.rfp_summary`가 필요하다. `build_initial_state()`도 동일한 단계 진입 조건을 검증하지만 서비스의 기존 `FAILED` 결과 정책을 대체하지 않는다.
+`_apply_human_review()`와 `_human_notes()`는 [`agent.service`](../../agent/service.py)의 기존 함수다. `resume()`·`reanalyze()`는 현행 검증과 `_invalid()` 반환을 유지해 호출한다. 후속 단계의 Eligibility는 `overall == ELIGIBLE` **또는** `unconfirmed=True`여야 하며, FITNESS에는 `previous_result.rfp_summary`가 필요하다. `build_initial_state()`도 동일한 단계 진입 조건을 검증하지만 서비스의 기존 `FAILED` 결과 정책을 대체하지 않는다.
 
 | 목적 | 새로 실행 | 생략·재사용 |
 |---|---|---|
@@ -128,9 +141,9 @@ initial_state = build_initial_state(
 
 ## 5. 결과 및 오류 처리
 
-`graph.invoke(initial_state)` 정상 종료 → `to_review_state(finished)` → 기존 `AgentService._result(request_id, review_state, started, error)` → `AnalysisResult` → 서버의 [`run_and_store()`](../../app/services/agent_runtime.py)가 상태와 결과를 저장하는 연결이 필요하다. `DONE`은 적합도·질문·점수/요약, `EARLY_EXIT`은 자격 사유와 제외 의견, `WAITING_HUMAN`은 확인 사유와 보류 의견을 기존 `_result()`가 조립한다. 검색 단계의 `FAILED`·`FALLBACK`이 있어도 분석이 끝나면 전체 `DONE`일 수 있다. `bid_result_queried`는 기존 `Meta.bid_result_queried_at` 계산에 전달된다.
+`graph.stream(initial_state, stream_mode="values")` 정상 종료 → 마지막 State의 `to_review_state(last)` → 기존 `AgentService._result(request_id, review_state, started, None)` → `AnalysisResult` → 서버의 [`run_and_store()`](../../app/services/agent_runtime.py)가 상태와 결과를 저장한다. `DONE`은 적합도·질문·점수/요약, `EARLY_EXIT`은 자격 사유와 제외 의견, `WAITING_HUMAN`은 확인 사유와 보류 의견을 기존 `_result()`가 조립한다. 검색 단계의 `FAILED`·`FALLBACK`이 있어도 분석이 끝나면 전체 `DONE`일 수 있다. `bid_result_queried`는 기존 `Meta.bid_result_queried_at` 계산에 전달된다.
 
-노드 실패 시 `WorkflowNodeError.stage`와 `.cause`를 확인한다. 기존 서비스는 예외를 던지지 않고 `_error_for(exc, stage)`로 `AgentError`를 만든 뒤 `_result(..., error)`로 `FAILED`를 반환한다. 이때 오류 분류에는 **원인 예외**를 전달해야 `BidResultError`, timeout, LLM 오류 등의 기존 분류가 유지된다. 예를 들면 `except WorkflowNodeError as exc: error = _error_for(exc.cause, exc.stage)`이다. `_error_for`는 현재 private 서비스 함수이며 실제 전환은 유진님 범위다. `build_initial_state()`/진입 라우팅의 `ValueError`는 서비스의 기존 입력 검증·`_invalid()` 정책과 함께 처리한다. `graph.invoke()` 예외가 부분 State를 반환하지 않으므로, `FAILED`에 어떤 기존 결과를 담을지는 기존 서비스 반환 정책을 먼저 확인하고 필요할 경우 협의한다. 부분 State 보존을 확정 요구사항으로 보지 않는다.
+노드 실패 시 `WorkflowNodeError.stage`와 `.cause`를 확인한다. 서비스는 예외를 던지지 않고 원인 예외를 `_error_for(cause, stage)`에 전달해 `BidResultError`, timeout, LLM 오류 등의 기존 분류를 유지한다. 마지막 State에 `status=FAILED`, 실패 단계, `AgentError`를 넣어 `to_review_state()`로 변환한 뒤 `_result(..., error)`로 `FAILED`를 반환한다. 이때 이미 완료된 자격·RFP 분석 결과는 마지막 State에서 보존한다. `WorkflowNodeError`가 아닌 예외는 마지막 State의 단계(없으면 진입 단계)로 분류한다. `build_initial_state()` 호출 전의 입력 검증과 `_invalid()` 반환은 `resume()`·`reanalyze()`에서 유지한다.
 
 `retrieval_status`는 `WorkflowState`에서 검색별 `FOUND`·`EMPTY`·`FAILED`·`FALLBACK`·`NOT_RUN`과 시도 횟수·사유를 기록한다. [`to_review_state()`](../../rag/workflow/result_adapter.py)와 기존 `AnalysisResult`에는 이 필드가 없어 최종 응답·저장까지 자동 전달되지 않는다. R2 정상 0건, 검색 실패, 검색 후 최종 매칭 0건을 최종 응답 필드만으로 확실히 구분할 수 없다.
 
@@ -148,18 +161,16 @@ initial_state = build_initial_state(
 ### 6-2. 연동 시 확인 및 협의 사항
 
 - **검색 상태 전달:** 기존 검색 실패 표시 정책을 유지하기 위해 `WorkflowState.retrieval_status`를 최종 분석 결과에 전달하고 저장·표시하는 방식을 협의한다.
-- **오류 반환 계약:** `WorkflowNodeError`의 실패 단계와 원인 예외를 기존 서비스의 오류 처리 및 `FAILED` 결과 반환 방식과 연결할 수 있는지 확인한다.
-- **데이터 및 검색 환경:** 기존 RAG·Agent 구현을 기준으로 R2·R3 참고 파일 경로, 활성 검색 설정 및 개찰 데이터 공급자가 정상적으로 연결되는지 확인한다. 기준 커밋 `8e5b624`는 `BID_RESULTS_XLSX`, `BID_RESULTS_CSV`를 참조하지 않으므로 관련 Agent 변경사항의 병합 여부와 서버 연동 시 공급 방식을 확인한다.
+- **오류 반환 계약 (완료):** `WorkflowNodeError`의 실패 단계와 원인 예외를 기존 서비스의 오류 분류 및 `FAILED` 결과 반환에 연결했다. 실행 중 실패하면 마지막 State에 완료된 단계 결과를 보존한다.
+- **데이터 및 검색 환경:** R2·R3 참고 파일 경로는 6-1의 확정본으로 연결했고, 개찰 데이터 공급자는 `BID_RESULTS_XLSX`·`BID_RESULTS_CSV` 설정을 읽는다. 실제 검색과 데이터 적용 확인 기록은 6-1에 둔다.
 
-- **동시 요청 위험 (12-03 최종 측정 중 발견, 12-03 처리: `rag.common.chroma_client`로 같은 경로 클라이언트 하나를 재사용하고 서버 `lifespan`에서 요청 전에 한 번 연다)**: 서버는 분석을 스레드(`asyncio.to_thread`)에서 돌린다. R1 색인·검색(`rag/r1/index.py`, `rag/r1/search.py`)과 R3(`rag/r3.py`)는 호출마다 `chromadb.PersistentClient(path)`를 새로 만드는데, 같은 경로의 **첫 초기화가 여러 스레드에서 겹치면** "Could not connect to tenant default_tenant", `RustBindingsAPI ... bindings`, `KeyError: <chroma 경로>`로 실패한다. 그러면 R1은 `FALLBACK`(원본 방식), R3는 `FAILED`(선례 없음)로 진행해 분석은 끝나지만 RAG 없이 판정된다. 서버를 띄운 뒤 첫 분석 요청 둘 이상이 동시에 들어오면 생길 수 있다. 측정 도구는 스레드 전에 `chromadb.PersistentClient(path=RAG_CHROMA_PATH)`를 한 번 열어 피했다(이후 6스레드 동시 열기 정상). 처리 후보: 서버 시작(`lifespan`)에서 한 번 열기, 또는 R1·R3 쪽에서 클라이언트를 한 번만 만들어 재사용(R1·R2R3 담당).
+- **동시 요청 위험 (12-03 최종 측정 중 발견, 12-03 처리):** 서버는 분석을 스레드(`asyncio.to_thread`)에서 돌린다. 같은 Chroma 경로의 첫 초기화가 여러 스레드에서 겹치면 "Could not connect to tenant default_tenant", `RustBindingsAPI ... bindings`, `KeyError: <chroma 경로>`로 실패한 기록이 있다. R1 색인 또는 자격 검색이 실패하면 R1 자격 검색 상태는 `FALLBACK`(원본 방식)이 되고 R1 근거가 없어 R3는 `NOT_RUN`(선례 없음)이 된다. R1 근거는 확보했으나 R3 검색 자체가 실패한 경우에는 R3가 `FAILED`(선례 없음)로 기록된다. 두 경우 모두 자격 판정은 시트 사례로 대체하지 않고 선례 없이 진행한다. 현재 R1 색인·검색과 R3는 `rag.common.chroma_client`로 같은 경로 클라이언트를 재사용하고, 서버 `lifespan`에서 요청 전에 한 번 연다. 측정 도구도 스레드 전에 Chroma를 한 번 연 뒤 6스레드 동시 열기를 확인했다.
 
 ### 6-3. 통합 검증
 
-서버 연동 이후 다음 사항을 검증한다.
+서버 연동 검증 항목과 기록은 다음과 같다.
 
-- 실제 R2·R3 검색 및 최신 데이터·참고 파일 적용 여부
-- 최초 분석, HITL 1 재개 및 단계별 재분석 실행 경로
-- 기존 결과 반환 및 서버 저장 구조와의 호환성
-- 검색 실패 및 노드 오류 발생 시 기존 처리 정책 유지 여부
+- **확인:** 6-1의 12-03 실제 실행에서 R2·R3 검색과 참고 파일 적용, 최초 분석의 DONE·EARLY_EXIT·WAITING_HUMAN, HITL 1 재개, 적합도 재분석 경로를 확인했다. 기존 결과 반환·서버 저장 경로는 연결되어 있다.
+- **추가 확인:** 자격·RFP 단계부터의 재분석과 실제 검색 실패·노드 오류 상황에서의 서버 반환 정책을 계속 검증한다.
 
-현재 Workflow 회귀 테스트는 196개 통과했으며, 실제 검색 및 서버 전체 통합 검증은 아직 완료되지 않았다.
+2026-12-02 기준 Workflow 회귀 테스트 196개가 통과했다. 이후 실제 검색과 서버 실행 확인은 6-1에 기록했다. 2026-12-04 `1126008`에서 R2 검색 상태별 AgentService 테스트 3개를 추가해 모두 통과했다. 전체 회귀 테스트는 839개 통과, 실패 0개였으며 실제 OpenAI 테스트 5개는 기본 설정에 따라 제외했다.
