@@ -1,0 +1,4298 @@
+{
+  "schema_version": 1,
+  "source": "R2",
+  "documents_sha256": "2d4f27201373b273bc232d77060d152819d25da17423ff52d7c6acbf9ed4b172",
+  "records": [
+    {
+      "id": "R2:R25BK00727391:000:task_summary",
+      "bid_no": "R25BK00727391",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도. GPU SW 아님 Y의 조건은 제공된 입찰유의서 자격 조항 추가 확인으로 충족.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "한국정보통신진흥협회의 GPU 자원 공급 사업으로, 팀 기준의 사법·수사기관 본업 시스템에 해당하지 않아 사법·수사 N.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 2,
+            "location": "C2 (분야값), G2 (판정 이유), I2 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+            "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "AI 연구용 GPU 자원 공급·운영·유지보수가 주요 과업이며 AI 모델·서비스의 개발·구축·고도화·전략수립 과업이 아니므로, 팀 검수 기준에 따라 AI·지능형 N.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 2,
+            "location": "D2 (분야값), G2 (판정 이유), I2 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+            "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "GPU 자원 공급·유지보수가 주요 과업이며 ISP·ISMP 수립 사업이 아니므로 ISP·ISMP N.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 2,
+            "location": "E2 (분야값), G2 (판정 이유), I2 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+            "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "Y",
+          "reason": "주요 과업은 GPU 자원 공급·운영지원이다. 제공된 입찰유의서 2. 입찰참가자의 자격 가~바에서 CSAP 인증 클라우드 사업자 조건을 확인했고, SW사업자(1468·1469) 또는 제48조 요구는 확인되지 않았다. 제안요청서 입찰참가자격에서도 해당 요구가 확인되지 않아 팀 검수 기준에 따라 SW 아님 Y로 확정한다. 이 값은 적합도 참고값이며 응찰 자격 판정이 아니다.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 2,
+            "location": "F2 (분야값), G2 (판정 이유), I2 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00727391/000/입찰 25-024호 입찰유의서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "2. 입찰참가자의 자격 가~바; 4. 제출서류",
+            "sha256": "a7146b33c34adba3e1ae0dd54f2ac73b9c5336caba13164987ce4ba83f773c4e"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "AI 연구를 위한 GPU 클라우드 자원 공급·운영지원이다. AI 관련성이 원문에 명확하나, AI·지능형 분야가 연구 인프라 공급까지 포함하는지는 팀 기준이 필요하다. 자원 임차·유지보수를 SW 아님으로 분류하는 기준도 확인한다. 사법·수사 및 ISP·ISMP 계획수립은 확인한 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+              "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+            },
+            "evidence_ids": [
+              "R25BK00727391:E1",
+              "R25BK00727391:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "AI 연구를 위한 GPU 클라우드 자원 공급·운영지원이다. AI 관련성이 원문에 명확하나, AI·지능형 분야가 연구 인프라 공급까지 포함하는지는 팀 기준이 필요하다. 자원 임차·유지보수를 SW 아님으로 분류하는 기준도 확인한다. 사법·수사 및 ISP·ISMP 계획수립은 확인한 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+              "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+            },
+            "evidence_ids": [
+              "R25BK00727391:E1",
+              "R25BK00727391:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "AI 연구를 위한 GPU 클라우드 자원 공급·운영지원이다. AI 관련성이 원문에 명확하나, AI·지능형 분야가 연구 인프라 공급까지 포함하는지는 팀 기준이 필요하다. 자원 임차·유지보수를 SW 아님으로 분류하는 기준도 확인한다. 사법·수사 및 ISP·ISMP 계획수립은 확인한 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+              "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+            },
+            "evidence_ids": [
+              "R25BK00727391:E1",
+              "R25BK00727391:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "AI 연구를 위한 GPU 클라우드 자원 공급·운영지원이다. AI 관련성이 원문에 명확하나, AI·지능형 분야가 연구 인프라 공급까지 포함하는지는 팀 기준이 필요하다. 자원 임차·유지보수를 SW 아님으로 분류하는 기준도 확인한다. 사법·수사 및 ISP·ISMP 계획수립은 확인한 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+              "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+            },
+            "evidence_ids": [
+              "R25BK00727391:E1",
+              "R25BK00727391:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00727391:E1",
+            "quote": "초거대 인공지능 연구에는 대규모 고성능 GPU 인프라의 안정적인 확보가 필수적이며",
+            "source": {
+              "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+              "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00727391:E2",
+            "quote": "인공지능 학습에 필요한 운영환경, 소프트웨어, 콘텐츠 제공",
+            "source": {
+              "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+              "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 2,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "AI 연구용 GPU 장비 공급·유지보수. AI용 자원 공급은 AI·지능형 N(개발·구축 아님). 자격 조항에 SW사업자 요구가 없으면 SW 아님 Y (공고문 자격 조항 확인 필요)",
+        "gpu_condition_resolved": true,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00727391/000/입찰 25-024호 제안요청서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업 개요 / 2. 추진배경 및 필요성, 3. 주요 사업내용; Ⅱ.1 과업별 세부 요구사항",
+          "sha256": "f3a433f4631121ee007f69d43b60b6b19f920ce43e4cf484b922402700663503"
+        },
+        {
+          "file": "공고문서/R25BK00727391/000/입찰 25-024호 입찰유의서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "2. 입찰참가자의 자격 가~바; 4. 제출서류",
+          "sha256": "a7146b33c34adba3e1ae0dd54f2ac73b9c5336caba13164987ce4ba83f773c4e"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00741336:000:task_summary",
+      "bid_no": "R25BK00741336",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "Y",
+          "reason": "분야: 사법·수사: Y. 경찰청 치안정보 시스템 = 수사기관의 본업 시스템 → 사법·수사 Y. AI·빅데이터 기반 구축 → AI Y. 제48조 예외 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 3,
+            "location": "C3 (분야값), G3 (판정 이유), I3 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+            "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. 경찰청 치안정보 시스템 = 수사기관의 본업 시스템 → 사법·수사 Y. AI·빅데이터 기반 구축 → AI Y. 제48조 예외 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 3,
+            "location": "D3 (분야값), G3 (판정 이유), I3 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+            "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 경찰청 치안정보 시스템 = 수사기관의 본업 시스템 → 사법·수사 Y. AI·빅데이터 기반 구축 → AI Y. 제48조 예외 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 3,
+            "location": "E3 (분야값), G3 (판정 이유), I3 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+            "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 경찰청 치안정보 시스템 = 수사기관의 본업 시스템 → 사법·수사 Y. AI·빅데이터 기반 구축 → AI Y. 제48조 예외 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 3,
+            "location": "F3 (분야값), G3 (판정 이유), I3 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+            "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "AI·빅데이터 기반 치안정보 시스템 개발·구축이 명시돼 AI Y 초안을 제안한다. 경찰청 사업이지만 중심 업무는 집회·시위 및 공공안녕 위험 예방·치안정보 관리이다. 사법·수사에 예방적 치안정보 업무까지 포함하는지 확인해야 하므로 해당 값은 보류한다. 현 사업은 ISP 수립이 아닌 구축 과업이며 SW 개발을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+              "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+            },
+            "evidence_ids": [
+              "R25BK00741336:E1",
+              "R25BK00741336:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "AI·빅데이터 기반 치안정보 시스템 개발·구축이 명시돼 AI Y 초안을 제안한다. 경찰청 사업이지만 중심 업무는 집회·시위 및 공공안녕 위험 예방·치안정보 관리이다. 사법·수사에 예방적 치안정보 업무까지 포함하는지 확인해야 하므로 해당 값은 보류한다. 현 사업은 ISP 수립이 아닌 구축 과업이며 SW 개발을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+              "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+            },
+            "evidence_ids": [
+              "R25BK00741336:E1",
+              "R25BK00741336:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "AI·빅데이터 기반 치안정보 시스템 개발·구축이 명시돼 AI Y 초안을 제안한다. 경찰청 사업이지만 중심 업무는 집회·시위 및 공공안녕 위험 예방·치안정보 관리이다. 사법·수사에 예방적 치안정보 업무까지 포함하는지 확인해야 하므로 해당 값은 보류한다. 현 사업은 ISP 수립이 아닌 구축 과업이며 SW 개발을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+              "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+            },
+            "evidence_ids": [
+              "R25BK00741336:E1",
+              "R25BK00741336:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "AI·빅데이터 기반 치안정보 시스템 개발·구축이 명시돼 AI Y 초안을 제안한다. 경찰청 사업이지만 중심 업무는 집회·시위 및 공공안녕 위험 예방·치안정보 관리이다. 사법·수사에 예방적 치안정보 업무까지 포함하는지 확인해야 하므로 해당 값은 보류한다. 현 사업은 ISP 수립이 아닌 구축 과업이며 SW 개발을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+              "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+            },
+            "evidence_ids": [
+              "R25BK00741336:E1",
+              "R25BK00741336:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00741336:E1",
+            "quote": "공공안녕 위험 예방‧대응 강화를 위한 인공지능․빅데이터 기반 치안정보",
+            "source": {
+              "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+              "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00741336:E2",
+            "quote": "AI‧BigData기반 치안정보 수집‧처리 시스템 구축",
+            "source": {
+              "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+              "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 3,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "경찰청 치안정보 시스템 = 수사기관의 본업 시스템 → 사법·수사 Y. AI·빅데이터 기반 구축 → AI Y. 제48조 예외 조항 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00741336/000/붙임1) 경찰견문관리시스템 고도화 제안요청서_4월(최종).hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업 개요 / 1. 개요; Ⅲ. 세부 추진 계획",
+          "sha256": "e08c18f816b9c4b0441d515eac6146ddc5be2dc2a9c0210aa883875615e07412"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00587559:000:task_summary",
+      "bid_no": "R25BK00587559",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 보건복지부 발달장애인 지원 시스템. 형사사법절차 지원은 일부 기능 → 사법·수사 N. 유지관리 → AI N. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 4,
+            "location": "C4 (분야값), G4 (판정 이유), I4 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+            "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. 보건복지부 발달장애인 지원 시스템. 형사사법절차 지원은 일부 기능 → 사법·수사 N. 유지관리 → AI N. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 4,
+            "location": "D4 (분야값), G4 (판정 이유), I4 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+            "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 보건복지부 발달장애인 지원 시스템. 형사사법절차 지원은 일부 기능 → 사법·수사 N. 유지관리 → AI N. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 4,
+            "location": "E4 (분야값), G4 (판정 이유), I4 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+            "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 보건복지부 발달장애인 지원 시스템. 형사사법절차 지원은 일부 기능 → 사법·수사 N. 유지관리 → AI N. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 4,
+            "location": "F4 (분야값), G4 (판정 이유), I4 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+            "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "발달장애인 지원 업무·홈페이지 유지관리 및 기능개선이 중심이다. 대상 기능에는 공공후견·권리구제·형사사법절차지원 이력도 있어, 이런 부분 기능을 사법·수사 분야에 포함할지 확인이 필요하다. 확인한 주요 과업은 AI 도입이나 ISP 수립이 아니며 SW 유지관리이므로 나머지는 N 초안이다. 단어가 존재한다는 이유만으로 사법·수사 Y를 부여하지 않는다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+              "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+            },
+            "evidence_ids": [
+              "R25BK00587559:E1",
+              "R25BK00587559:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "발달장애인 지원 업무·홈페이지 유지관리 및 기능개선이 중심이다. 대상 기능에는 공공후견·권리구제·형사사법절차지원 이력도 있어, 이런 부분 기능을 사법·수사 분야에 포함할지 확인이 필요하다. 확인한 주요 과업은 AI 도입이나 ISP 수립이 아니며 SW 유지관리이므로 나머지는 N 초안이다. 단어가 존재한다는 이유만으로 사법·수사 Y를 부여하지 않는다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+              "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+            },
+            "evidence_ids": [
+              "R25BK00587559:E1",
+              "R25BK00587559:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "발달장애인 지원 업무·홈페이지 유지관리 및 기능개선이 중심이다. 대상 기능에는 공공후견·권리구제·형사사법절차지원 이력도 있어, 이런 부분 기능을 사법·수사 분야에 포함할지 확인이 필요하다. 확인한 주요 과업은 AI 도입이나 ISP 수립이 아니며 SW 유지관리이므로 나머지는 N 초안이다. 단어가 존재한다는 이유만으로 사법·수사 Y를 부여하지 않는다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+              "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+            },
+            "evidence_ids": [
+              "R25BK00587559:E1",
+              "R25BK00587559:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "발달장애인 지원 업무·홈페이지 유지관리 및 기능개선이 중심이다. 대상 기능에는 공공후견·권리구제·형사사법절차지원 이력도 있어, 이런 부분 기능을 사법·수사 분야에 포함할지 확인이 필요하다. 확인한 주요 과업은 AI 도입이나 ISP 수립이 아니며 SW 유지관리이므로 나머지는 N 초안이다. 단어가 존재한다는 이유만으로 사법·수사 Y를 부여하지 않는다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+              "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+            },
+            "evidence_ids": [
+              "R25BK00587559:E1",
+              "R25BK00587559:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00587559:E1",
+            "quote": "업무 시스템 유지관리 및 기능개선",
+            "source": {
+              "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+              "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00587559:E2",
+            "quote": "형사사법절차지원 이력 등록",
+            "source": {
+              "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+              "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 4,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "보건복지부 발달장애인 지원 시스템. 형사사법절차 지원은 일부 기능 → 사법·수사 N. 유지관리 → AI N. 제48조 조항 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00587559/000/2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업개요 / 2. 사업목적; Ⅱ.1 추진방향; Ⅲ.1 대상시스템 현황",
+          "sha256": "0bca2f3a44b82239edaf7c5488a5bc0cdd20dedd5beaa0681cd249a1862d6e5e"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00621847:000:task_summary",
+      "bid_no": "R25BK00621847",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. ITS 유지보수. 기존 시스템 유지·운영 → AI N(명칭의 \"지능형\"은 기준 아님). 제24조의2 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 5,
+            "location": "C5 (분야값), G5 (판정 이유), I5 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+            "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. ITS 유지보수. 기존 시스템 유지·운영 → AI N(명칭의 \"지능형\"은 기준 아님). 제24조의2 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 5,
+            "location": "D5 (분야값), G5 (판정 이유), I5 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+            "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. ITS 유지보수. 기존 시스템 유지·운영 → AI N(명칭의 \"지능형\"은 기준 아님). 제24조의2 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 5,
+            "location": "E5 (분야값), G5 (판정 이유), I5 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+            "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. ITS 유지보수. 기존 시스템 유지·운영 → AI N(명칭의 \"지능형\"은 기준 아님). 제24조의2 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 5,
+            "location": "F5 (분야값), G5 (판정 이유), I5 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+            "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "ITS 센터·현장시설과 운영프로그램을 유지관리한다. 지능형 교통체계라는 명칭과 스마트교차로·감응시스템은 확인되지만, AI 모델 개발·학습 과업으로 곧바로 해석할 수 없다. AI·지능형에 기존 ITS 유지보수를 포함하는지 확인한다. 사법·수사나 ISP 수립은 주요 목적이 아니며 SW 유지관리도 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+              "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+            },
+            "evidence_ids": [
+              "R25BK00621847:E1",
+              "R25BK00621847:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "ITS 센터·현장시설과 운영프로그램을 유지관리한다. 지능형 교통체계라는 명칭과 스마트교차로·감응시스템은 확인되지만, AI 모델 개발·학습 과업으로 곧바로 해석할 수 없다. AI·지능형에 기존 ITS 유지보수를 포함하는지 확인한다. 사법·수사나 ISP 수립은 주요 목적이 아니며 SW 유지관리도 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+              "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+            },
+            "evidence_ids": [
+              "R25BK00621847:E1",
+              "R25BK00621847:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "ITS 센터·현장시설과 운영프로그램을 유지관리한다. 지능형 교통체계라는 명칭과 스마트교차로·감응시스템은 확인되지만, AI 모델 개발·학습 과업으로 곧바로 해석할 수 없다. AI·지능형에 기존 ITS 유지보수를 포함하는지 확인한다. 사법·수사나 ISP 수립은 주요 목적이 아니며 SW 유지관리도 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+              "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+            },
+            "evidence_ids": [
+              "R25BK00621847:E1",
+              "R25BK00621847:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "ITS 센터·현장시설과 운영프로그램을 유지관리한다. 지능형 교통체계라는 명칭과 스마트교차로·감응시스템은 확인되지만, AI 모델 개발·학습 과업으로 곧바로 해석할 수 없다. AI·지능형에 기존 ITS 유지보수를 포함하는지 확인한다. 사법·수사나 ISP 수립은 주요 목적이 아니며 SW 유지관리도 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+              "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+            },
+            "evidence_ids": [
+              "R25BK00621847:E1",
+              "R25BK00621847:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00621847:E1",
+            "quote": "센터시스템 : 전산서버 및 네트워크 장비, 소프트웨어 유지관리 등",
+            "source": {
+              "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+              "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00621847:E2",
+            "quote": "현장시설물 관련 제어 또는 운영프로그램 유지보수 및 예방정비",
+            "source": {
+              "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+              "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 5,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "ITS 유지보수. 기존 시스템 유지·운영 → AI N(명칭의 \"지능형\"은 기준 아님). 제24조의2 조항 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00621847/000/과업지시서(25년 김제시 지능형 교통시스템(ITS) 유지보수 용역).hwpx",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 일반사항 / 사업목적, 2. 과업개요, 3. 과업내용",
+          "sha256": "aa2e5794346cede913ccea39a7f720769b37797d9ca82364cbbfb4b5f56d2163"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01377439:000:scope_review",
+      "bid_no": "R26BK01377439",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 재난 예측 AI·생성형 AI 구축 → AI Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 6,
+            "location": "C6 (분야값), G6 (판정 이유), I6 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+            "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. 재난 예측 AI·생성형 AI 구축 → AI Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 6,
+            "location": "D6 (분야값), G6 (판정 이유), I6 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+            "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 재난 예측 AI·생성형 AI 구축 → AI Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 6,
+            "location": "E6 (분야값), G6 (판정 이유), I6 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+            "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 재난 예측 AI·생성형 AI 구축 → AI Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 6,
+            "location": "F6 (분야값), G6 (판정 이유), I6 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+            "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [
+          {
+            "field": "agency",
+            "indexed_value": "전남광주통합특별시 소방본부 전남권역부본부",
+            "source_cover_value": "전라남도 소방본부",
+            "status": "needs_identity_review",
+            "impact": "동일 기관 후보 조회에 영향 가능. 명칭 변경인지 가공 오류인지 확정하지 않음."
+          }
+        ],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "재난 위험도 예측 AI와 생성형 AI·RAG 서비스 구축이 직접 명시돼 AI Y 초안을 제안한다. 소방 출동·행정 지원 시스템 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 시스템 개발이 포함되므로 SW 아님 N 초안이다. 메타데이터 기관명과 원문 표지 기관명의 표기가 달라 별도 대조가 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+              "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+            },
+            "evidence_ids": [
+              "R26BK01377439:E1",
+              "R26BK01377439:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "재난 위험도 예측 AI와 생성형 AI·RAG 서비스 구축이 직접 명시돼 AI Y 초안을 제안한다. 소방 출동·행정 지원 시스템 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 시스템 개발이 포함되므로 SW 아님 N 초안이다. 메타데이터 기관명과 원문 표지 기관명의 표기가 달라 별도 대조가 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+              "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+            },
+            "evidence_ids": [
+              "R26BK01377439:E1",
+              "R26BK01377439:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "재난 위험도 예측 AI와 생성형 AI·RAG 서비스 구축이 직접 명시돼 AI Y 초안을 제안한다. 소방 출동·행정 지원 시스템 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 시스템 개발이 포함되므로 SW 아님 N 초안이다. 메타데이터 기관명과 원문 표지 기관명의 표기가 달라 별도 대조가 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+              "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+            },
+            "evidence_ids": [
+              "R26BK01377439:E1",
+              "R26BK01377439:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "재난 위험도 예측 AI와 생성형 AI·RAG 서비스 구축이 직접 명시돼 AI Y 초안을 제안한다. 소방 출동·행정 지원 시스템 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 시스템 개발이 포함되므로 SW 아님 N 초안이다. 메타데이터 기관명과 원문 표지 기관명의 표기가 달라 별도 대조가 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+              "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+            },
+            "evidence_ids": [
+              "R26BK01377439:E1",
+              "R26BK01377439:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01377439:E1",
+            "quote": "재난 위험도 예측 AI서비스 개발",
+            "source": {
+              "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+              "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01377439:E2",
+            "quote": "생성형 AI와 RAG 기반 소방 자료 검색·문서 생성 서비스를 구축",
+            "source": {
+              "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+              "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 6,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "재난 예측 AI·생성형 AI 구축 → AI Y",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01377439/000/제안요청서(소방출동 데이터기반, AI분석시스템 분석시스템 구축)-수정.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업 개요 / 3. 사업범위",
+          "sha256": "9af27e33f076e8cf13448219e6787a2fe459a2af76f67d5bec675ac5ce55f8ac"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01503129:000:scope_review",
+      "bid_no": "R26BK01503129",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도. GPU SW 아님 Y의 조건은 제공된 입찰유의서 자격 조항 추가 확인으로 충족.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "한국정보통신진흥협회의 GPU 자원 공급 사업으로, 팀 기준의 사법·수사기관 본업 시스템에 해당하지 않아 사법·수사 N.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 7,
+            "location": "C7 (분야값), G7 (판정 이유), I7 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+            "sheet": null,
+            "row": null,
+            "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+            "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "AI 연구용 GPU 자원 공급·운영·유지보수가 주요 과업이며 AI 모델·서비스의 개발·구축·고도화·전략수립 과업이 아니므로, 팀 검수 기준에 따라 AI·지능형 N.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 7,
+            "location": "D7 (분야값), G7 (판정 이유), I7 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+            "sheet": null,
+            "row": null,
+            "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+            "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "GPU 자원 공급·유지보수가 주요 과업이며 ISP·ISMP 수립 사업이 아니므로 ISP·ISMP N.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 7,
+            "location": "E7 (분야값), G7 (판정 이유), I7 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+            "sheet": null,
+            "row": null,
+            "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+            "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "Y",
+          "reason": "주요 과업은 GPU 자원 공급·운영지원이다. 제공된 입찰유의서 2. 입찰참가자의 자격 가~바에서 CSAP 인증 클라우드 사업자 조건을 확인했고, SW사업자(1468·1469) 또는 제48조 요구는 확인되지 않았다. 제안요청서 입찰참가자격에서도 해당 요구가 확인되지 않아 팀 검수 기준에 따라 SW 아님 Y로 확정한다. 이 값은 적합도 참고값이며 응찰 자격 판정이 아니다.",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 7,
+            "location": "F7 (분야값), G7 (판정 이유), I7 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01503129/000/입찰 26-073호 입찰유의서.pdf",
+            "sheet": null,
+            "row": null,
+            "location": "PDF 1쪽 / 2. 입찰참가자의 자격 가~바; PDF 2쪽 / 4. 제출서류",
+            "sha256": "54a84624f411df777891f37e10a23db3ab9370d04a66017666317bc42c0fb47c"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "GPU 자원을 연구자에게 할당하고 연구환경·장애 대응을 지원한다. AI 연구 인프라의 관련성은 명확하나 AI·지능형 분야의 포함 범위와 SW 아님 구분은 2025년 GPU 사업과 같은 기준으로 결정해야 한다. 사법·수사·ISP 수립은 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+              "sheet": null,
+              "row": null,
+              "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+              "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+            },
+            "evidence_ids": [
+              "R26BK01503129:E1",
+              "R26BK01503129:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "GPU 자원을 연구자에게 할당하고 연구환경·장애 대응을 지원한다. AI 연구 인프라의 관련성은 명확하나 AI·지능형 분야의 포함 범위와 SW 아님 구분은 2025년 GPU 사업과 같은 기준으로 결정해야 한다. 사법·수사·ISP 수립은 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+              "sheet": null,
+              "row": null,
+              "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+              "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+            },
+            "evidence_ids": [
+              "R26BK01503129:E1",
+              "R26BK01503129:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "GPU 자원을 연구자에게 할당하고 연구환경·장애 대응을 지원한다. AI 연구 인프라의 관련성은 명확하나 AI·지능형 분야의 포함 범위와 SW 아님 구분은 2025년 GPU 사업과 같은 기준으로 결정해야 한다. 사법·수사·ISP 수립은 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+              "sheet": null,
+              "row": null,
+              "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+              "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+            },
+            "evidence_ids": [
+              "R26BK01503129:E1",
+              "R26BK01503129:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "GPU 자원을 연구자에게 할당하고 연구환경·장애 대응을 지원한다. AI 연구 인프라의 관련성은 명확하나 AI·지능형 분야의 포함 범위와 SW 아님 구분은 2025년 GPU 사업과 같은 기준으로 결정해야 한다. 사법·수사·ISP 수립은 주요 과업과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+              "sheet": null,
+              "row": null,
+              "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+              "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+            },
+            "evidence_ids": [
+              "R26BK01503129:E1",
+              "R26BK01503129:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01503129:E1",
+            "quote": "초고성능 연구용 AI컴퓨팅 인프라 운영·지원",
+            "source": {
+              "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+              "sheet": null,
+              "row": null,
+              "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+              "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01503129:E2",
+            "quote": "인공지능 모델 연구를 촉진하여",
+            "source": {
+              "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+              "sheet": null,
+              "row": null,
+              "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+              "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 7,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "GPU 자원 할당·운영 지원. 위와 같음 (자격 조항 확인 필요)",
+        "gpu_condition_resolved": true,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01503129/000/입찰 26-073호 제안요청서.pdf",
+          "sheet": null,
+          "row": null,
+          "location": "입찰 26-073호 제안요청서.pdf / PDF 3쪽(문서 인쇄 1쪽) Ⅰ.3 주요 사업내용; PDF 4~5쪽 Ⅱ.1",
+          "sha256": "cc2ebc8c559ffdc3e79f1885d91add2660d25c5b239538b73dcad19f0d389171"
+        },
+        {
+          "file": "공고문서/R26BK01503129/000/입찰 26-073호 입찰유의서.pdf",
+          "sheet": null,
+          "row": null,
+          "location": "PDF 1쪽 / 2. 입찰참가자의 자격 가~바; PDF 2쪽 / 4. 제출서류",
+          "sha256": "54a84624f411df777891f37e10a23db3ab9370d04a66017666317bc42c0fb47c"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01325836:000:scope_review",
+      "bid_no": "R26BK01325836",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 홈페이지·CMS 유지보수. 시나리오형 챗봇은 기능 추가·운영 → AI N. 세부품명 SW서비스 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 8,
+            "location": "C8 (분야값), G8 (판정 이유), I8 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+            "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. 홈페이지·CMS 유지보수. 시나리오형 챗봇은 기능 추가·운영 → AI N. 세부품명 SW서비스 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 8,
+            "location": "D8 (분야값), G8 (판정 이유), I8 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+            "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 홈페이지·CMS 유지보수. 시나리오형 챗봇은 기능 추가·운영 → AI N. 세부품명 SW서비스 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 8,
+            "location": "E8 (분야값), G8 (판정 이유), I8 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+            "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 홈페이지·CMS 유지보수. 시나리오형 챗봇은 기능 추가·운영 → AI N. 세부품명 SW서비스 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 8,
+            "location": "F8 (분야값), G8 (판정 이유), I8 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+            "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "홈페이지·종합지원시스템·CMS 유지보수가 중심이나 시나리오형 챗봇 기능구현 및 Q&A 구축이 포함된다. 규칙·시나리오형 챗봇을 AI·지능형에 포함하는지 확인한다. 사법·수사 및 ISP 수립을 주요 과업으로 보지 않는 N 초안이며 SW 유지관리·기능구현이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+              "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+            },
+            "evidence_ids": [
+              "R26BK01325836:E1",
+              "R26BK01325836:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "홈페이지·종합지원시스템·CMS 유지보수가 중심이나 시나리오형 챗봇 기능구현 및 Q&A 구축이 포함된다. 규칙·시나리오형 챗봇을 AI·지능형에 포함하는지 확인한다. 사법·수사 및 ISP 수립을 주요 과업으로 보지 않는 N 초안이며 SW 유지관리·기능구현이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+              "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+            },
+            "evidence_ids": [
+              "R26BK01325836:E1",
+              "R26BK01325836:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "홈페이지·종합지원시스템·CMS 유지보수가 중심이나 시나리오형 챗봇 기능구현 및 Q&A 구축이 포함된다. 규칙·시나리오형 챗봇을 AI·지능형에 포함하는지 확인한다. 사법·수사 및 ISP 수립을 주요 과업으로 보지 않는 N 초안이며 SW 유지관리·기능구현이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+              "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+            },
+            "evidence_ids": [
+              "R26BK01325836:E1",
+              "R26BK01325836:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "홈페이지·종합지원시스템·CMS 유지보수가 중심이나 시나리오형 챗봇 기능구현 및 Q&A 구축이 포함된다. 규칙·시나리오형 챗봇을 AI·지능형에 포함하는지 확인한다. 사법·수사 및 ISP 수립을 주요 과업으로 보지 않는 N 초안이며 SW 유지관리·기능구현이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+              "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+            },
+            "evidence_ids": [
+              "R26BK01325836:E1",
+              "R26BK01325836:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01325836:E1",
+            "quote": "대민 편의 향상을 위한 시나리오 기반 챗봇 서비스 솔루션 기능구현 및 운영 지원",
+            "source": {
+              "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+              "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01325836:E2",
+            "quote": "민원 대응 효율화를 위한 챗봇 응답 시나리오 분석 및 지식 베이스(Q&A) 구축",
+            "source": {
+              "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+              "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 8,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "홈페이지·CMS 유지보수. 시나리오형 챗봇은 기능 추가·운영 → AI N. 세부품명 SW서비스 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01325836/000/2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업안내 / 3. 사업범위; Ⅳ. 제안요청 내용 / 1. 제안요청 개요 및 챗봇 관련 요구사항",
+          "sha256": "ebec4231a57630b718e333b367ea9a1de6faa1edd56466c22b612d851a823385"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01300553:000:scope_review",
+      "bid_no": "R26BK01300553",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. IoT 소음 측정장비 점검·데이터 분석. 기존 시스템 유지 → AI N. 제48조 조항 있음 → SW 사업(장비 유지관리 포함이라도)",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 9,
+            "location": "C9 (분야값), G9 (판정 이유), I9 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+            "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. IoT 소음 측정장비 점검·데이터 분석. 기존 시스템 유지 → AI N. 제48조 조항 있음 → SW 사업(장비 유지관리 포함이라도)",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 9,
+            "location": "D9 (분야값), G9 (판정 이유), I9 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+            "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. IoT 소음 측정장비 점검·데이터 분석. 기존 시스템 유지 → AI N. 제48조 조항 있음 → SW 사업(장비 유지관리 포함이라도)",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 9,
+            "location": "E9 (분야값), G9 (판정 이유), I9 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+            "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. IoT 소음 측정장비 점검·데이터 분석. 기존 시스템 유지 → AI N. 제48조 조항 있음 → SW 사업(장비 유지관리 포함이라도)",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 9,
+            "location": "F9 (분야값), G9 (판정 이유), I9 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+            "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "IoT 측정장비 점검·수리, 소음 데이터 분석, 저감계획 지원이다. IoT·스마트 명칭만으로 AI를 확정하지 않으며, 지능형 범주의 포함 여부를 확인한다. 환경소음 저감계획은 정보화 ISP·ISMP 수립과 다르므로 ISP N 초안이다. 현장장비 관리와 소프트웨어 점검이 함께 있어 SW 아님 기준도 확인한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+              "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+            },
+            "evidence_ids": [
+              "R26BK01300553:E1",
+              "R26BK01300553:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "IoT 측정장비 점검·수리, 소음 데이터 분석, 저감계획 지원이다. IoT·스마트 명칭만으로 AI를 확정하지 않으며, 지능형 범주의 포함 여부를 확인한다. 환경소음 저감계획은 정보화 ISP·ISMP 수립과 다르므로 ISP N 초안이다. 현장장비 관리와 소프트웨어 점검이 함께 있어 SW 아님 기준도 확인한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+              "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+            },
+            "evidence_ids": [
+              "R26BK01300553:E1",
+              "R26BK01300553:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "IoT 측정장비 점검·수리, 소음 데이터 분석, 저감계획 지원이다. IoT·스마트 명칭만으로 AI를 확정하지 않으며, 지능형 범주의 포함 여부를 확인한다. 환경소음 저감계획은 정보화 ISP·ISMP 수립과 다르므로 ISP N 초안이다. 현장장비 관리와 소프트웨어 점검이 함께 있어 SW 아님 기준도 확인한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+              "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+            },
+            "evidence_ids": [
+              "R26BK01300553:E1",
+              "R26BK01300553:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "IoT 측정장비 점검·수리, 소음 데이터 분석, 저감계획 지원이다. IoT·스마트 명칭만으로 AI를 확정하지 않으며, 지능형 범주의 포함 여부를 확인한다. 환경소음 저감계획은 정보화 ISP·ISMP 수립과 다르므로 ISP N 초안이다. 현장장비 관리와 소프트웨어 점검이 함께 있어 SW 아님 기준도 확인한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+              "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+            },
+            "evidence_ids": [
+              "R26BK01300553:E1",
+              "R26BK01300553:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01300553:E1",
+            "quote": "IoT 환경소음 측정망 관리(정기점검, 긴급점검, 데이터 확정 지원)",
+            "source": {
+              "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+              "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01300553:E2",
+            "quote": "환경소음 저감 계획(안) 수립 지원 등",
+            "source": {
+              "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+              "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 9,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "IoT 소음 측정장비 점검·데이터 분석. 기존 시스템 유지 → AI N. 제48조 조항 있음 → SW 사업(장비 유지관리 포함이라도)",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01300553/000/과업내용서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 과업 개요 / 6. 과업 주요내용; Ⅱ. 과업 세부내용 1~5",
+          "sha256": "ed42e85a19396f7f3e8ceecfc19b19aead4c911f8f18ee2b8b641a43b16f4925"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01547755:000:scope_review",
+      "bid_no": "R26BK01547755",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 컨택센터 인력 구성·운영. 기존 AICC 보이스봇 운영은 AI 개발·구축 아님 → AI N. 자격 조항에 부정당만, SW사업자 요구 없음 → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 10,
+            "location": "C10 (분야값), G10 (판정 이유), I10 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+            "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. 컨택센터 인력 구성·운영. 기존 AICC 보이스봇 운영은 AI 개발·구축 아님 → AI N. 자격 조항에 부정당만, SW사업자 요구 없음 → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 10,
+            "location": "D10 (분야값), G10 (판정 이유), I10 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+            "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 컨택센터 인력 구성·운영. 기존 AICC 보이스봇 운영은 AI 개발·구축 아님 → AI N. 자격 조항에 부정당만, SW사업자 요구 없음 → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 10,
+            "location": "E10 (분야값), G10 (판정 이유), I10 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+            "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "Y",
+          "reason": "분야: SW 아님: Y. 컨택센터 인력 구성·운영. 기존 AICC 보이스봇 운영은 AI 개발·구축 아님 → AI N. 자격 조항에 부정당만, SW사업자 요구 없음 → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 10,
+            "location": "F10 (분야값), G10 (판정 이유), I10 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+            "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상담 인력 구성·운영·품질관리 중심이므로 SW 아님 Y 초안을 제안한다. 기존 AICC 보이스봇의 시나리오 운영도 포함되어 AI 시스템 신규 구축과 구분해야 한다. 기존 AI 도구 운영까지 AI·지능형 분야로 분류하는지 확인한다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+              "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+            },
+            "evidence_ids": [
+              "R26BK01547755:E1",
+              "R26BK01547755:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "상담 인력 구성·운영·품질관리 중심이므로 SW 아님 Y 초안을 제안한다. 기존 AICC 보이스봇의 시나리오 운영도 포함되어 AI 시스템 신규 구축과 구분해야 한다. 기존 AI 도구 운영까지 AI·지능형 분야로 분류하는지 확인한다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+              "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+            },
+            "evidence_ids": [
+              "R26BK01547755:E1",
+              "R26BK01547755:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상담 인력 구성·운영·품질관리 중심이므로 SW 아님 Y 초안을 제안한다. 기존 AICC 보이스봇의 시나리오 운영도 포함되어 AI 시스템 신규 구축과 구분해야 한다. 기존 AI 도구 운영까지 AI·지능형 분야로 분류하는지 확인한다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+              "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+            },
+            "evidence_ids": [
+              "R26BK01547755:E1",
+              "R26BK01547755:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상담 인력 구성·운영·품질관리 중심이므로 SW 아님 Y 초안을 제안한다. 기존 AICC 보이스봇의 시나리오 운영도 포함되어 AI 시스템 신규 구축과 구분해야 한다. 기존 AI 도구 운영까지 AI·지능형 분야로 분류하는지 확인한다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+              "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+            },
+            "evidence_ids": [
+              "R26BK01547755:E1",
+              "R26BK01547755:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01547755:E1",
+            "quote": "중요 경력자를 포함한 컨택센터 인력 구성 및 관리",
+            "source": {
+              "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+              "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01547755:E2",
+            "quote": "공사가 도입한 AICC 보이스봇 운영(보이스봇 서비스 이용요금은 공사가 납부)",
+            "source": {
+              "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+              "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 10,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "컨택센터 인력 구성·운영. 기존 AICC 보이스봇 운영은 AI 개발·구축 아님 → AI N. 자격 조항에 부정당만, SW사업자 요구 없음 → SW 아님 Y",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01547755/000/4_KOMSCO 지급결제플랫폼 컨택센터 위탁운영 용역 제안요청서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업 개요 / 4. 주요 사업범위; Ⅲ. 상세 요구사항 / 상담외 사용자 지원 서비스 제공",
+          "sha256": "f4b70f51bd8097bc7aaab0fca15399d4119b2f0fa31e3aa383e5218a723eaa6e"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01544932:000:scope_review",
+      "bid_no": "R26BK01544932",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. AI 기반 검색·매칭 플랫폼 고도화 → AI Y. 1468·1469 자격 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 11,
+            "location": "C11 (분야값), G11 (판정 이유), I11 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+            "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. AI 기반 검색·매칭 플랫폼 고도화 → AI Y. 1468·1469 자격 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 11,
+            "location": "D11 (분야값), G11 (판정 이유), I11 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+            "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. AI 기반 검색·매칭 플랫폼 고도화 → AI Y. 1468·1469 자격 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 11,
+            "location": "E11 (분야값), G11 (판정 이유), I11 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+            "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. AI 기반 검색·매칭 플랫폼 고도화 → AI Y. 1468·1469 자격 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 11,
+            "location": "F11 (분야값), G11 (판정 이유), I11 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+            "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상용 AI 기반 서비스, 자연어·유사성 검색, 개인화 매칭과 플랫폼 고도화가 포함되므로 AI Y 초안이다. 원문에 ISP 기반이라는 표현이 있지만 별도 기획·설계 후의 구축·고도화 사업이므로 ISP·ISMP 수립 자체로 분류하지 않는 N 초안이다. 특허 DB 사용을 사법·수사 사업으로 바로 분류하지 않는다. SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+              "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+            },
+            "evidence_ids": [
+              "R26BK01544932:E1",
+              "R26BK01544932:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상용 AI 기반 서비스, 자연어·유사성 검색, 개인화 매칭과 플랫폼 고도화가 포함되므로 AI Y 초안이다. 원문에 ISP 기반이라는 표현이 있지만 별도 기획·설계 후의 구축·고도화 사업이므로 ISP·ISMP 수립 자체로 분류하지 않는 N 초안이다. 특허 DB 사용을 사법·수사 사업으로 바로 분류하지 않는다. SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+              "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+            },
+            "evidence_ids": [
+              "R26BK01544932:E1",
+              "R26BK01544932:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상용 AI 기반 서비스, 자연어·유사성 검색, 개인화 매칭과 플랫폼 고도화가 포함되므로 AI Y 초안이다. 원문에 ISP 기반이라는 표현이 있지만 별도 기획·설계 후의 구축·고도화 사업이므로 ISP·ISMP 수립 자체로 분류하지 않는 N 초안이다. 특허 DB 사용을 사법·수사 사업으로 바로 분류하지 않는다. SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+              "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+            },
+            "evidence_ids": [
+              "R26BK01544932:E1",
+              "R26BK01544932:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "상용 AI 기반 서비스, 자연어·유사성 검색, 개인화 매칭과 플랫폼 고도화가 포함되므로 AI Y 초안이다. 원문에 ISP 기반이라는 표현이 있지만 별도 기획·설계 후의 구축·고도화 사업이므로 ISP·ISMP 수립 자체로 분류하지 않는 N 초안이다. 특허 DB 사용을 사법·수사 사업으로 바로 분류하지 않는다. SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+              "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+            },
+            "evidence_ids": [
+              "R26BK01544932:E1",
+              "R26BK01544932:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01544932:E1",
+            "quote": "디자인 비즈니스 혁신 플랫폼 및 상용 AI기반 서비스 구축",
+            "source": {
+              "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+              "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01544932:E2",
+            "quote": "1단계 프로토타입   구축이 완료된 웹사이트를 고도화하는 사업임",
+            "source": {
+              "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+              "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 11,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "AI 기반 검색·매칭 플랫폼 고도화 → AI Y. 1468·1469 자격 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01544932/000/제안요청서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 일반 사항 / 2. 추진배경 및 목적, 3. 사업 추진 방안, 4. 추진체계",
+          "sha256": "8ee50db0c44eab3e48a8e4d5ae09e44bb5c154053732939145335aa1b5bcd08b"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01547046:000:scope_review",
+      "bid_no": "R26BK01547046",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 기존 승인값 유지. 생성형 AI 전략·ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 12,
+            "location": "C12 (분야값), G12 (판정 이유), I12 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+            "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. 기존 승인값 유지. 생성형 AI 전략·ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 12,
+            "location": "D12 (분야값), G12 (판정 이유), I12 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+            "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "Y",
+          "reason": "분야: ISP·ISMP: Y. 기존 승인값 유지. 생성형 AI 전략·ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 12,
+            "location": "E12 (분야값), G12 (판정 이유), I12 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+            "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 기존 승인값 유지. 생성형 AI 전략·ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 12,
+            "location": "F12 (분야값), G12 (판정 이유), I12 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+            "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "학자금 지원 정보시스템의 생성형 AI 전략·목표 모델·개발요건 수립이 주요 과업이다. 주요 과업의 성격에 따른 기준표 N과 부합한다. 문서에 N이 직접 쓰인 것은 아니며 전체 문구 부재를 뜻하지 않는다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 17,
+              "location": "K17 (사법·수사)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+              "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+            },
+            "evidence_ids": [
+              "R26BK01547046:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "학자금 지원 정보시스템의 생성형 AI 전략·목표 모델·개발요건 수립이 주요 과업이다. 원문의 해당 과업이 기준표 Y를 뒷받침한다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 17,
+              "location": "L17 (AI·지능형)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+              "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+            },
+            "evidence_ids": [
+              "R26BK01547046:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "Y",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "학자금 지원 정보시스템의 생성형 AI 전략·목표 모델·개발요건 수립이 주요 과업이다. 원문의 해당 과업이 기준표 Y를 뒷받침한다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 17,
+              "location": "M17 (ISP·ISMP)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+              "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+            },
+            "evidence_ids": [
+              "R26BK01547046:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "학자금 지원 정보시스템의 생성형 AI 전략·목표 모델·개발요건 수립이 주요 과업이다. 주요 과업의 성격에 따른 기준표 N과 부합한다. 문서에 N이 직접 쓰인 것은 아니며 전체 문구 부재를 뜻하지 않는다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 17,
+              "location": "N17 (SW 아님)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+              "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+            },
+            "evidence_ids": [
+              "R26BK01547046:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          }
+        ],
+        "prior_fields": [
+          {
+            "name": "분야: 사법·수사",
+            "value": "N",
+            "reason": null,
+            "source": {
+              "file": "기준표_2026.xlsx",
+              "sheet": "사업 요약",
+              "row": 19,
+              "location": "분야: 사법·수사",
+              "sha256": "8530dcb68a90ce8fad5bc38b559271bf7a538433053c9f5b9083aef7ac91cc0d"
+            },
+            "evidence_source": null
+          },
+          {
+            "name": "분야: AI·지능형",
+            "value": "Y",
+            "reason": null,
+            "source": {
+              "file": "기준표_2026.xlsx",
+              "sheet": "사업 요약",
+              "row": 19,
+              "location": "분야: AI·지능형",
+              "sha256": "8530dcb68a90ce8fad5bc38b559271bf7a538433053c9f5b9083aef7ac91cc0d"
+            },
+            "evidence_source": null
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01547046:E1",
+            "quote": "생성형 인공지능(AI) ISMP 수립",
+            "source": {
+              "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+              "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 12,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "기존 승인값 유지. 생성형 AI 전략·ISMP 수립",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "학자금 지원 정보시스템의 생성형 AI 전략·목표 모델·개발요건 수립이 주요 과업이다. 주요 과업의 성격에 따른 기준표 N과 부합한다. 문서에 N이 직접 쓰인 것은 아니며 전체 문구 부재를 뜻하지 않는다.",
+          "source": {
+            "file": "기준표_2026 (1).xlsx",
+            "sheet": "사업 사례",
+            "row": 17,
+            "location": "K17 (사법·수사)",
+            "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+            "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "학자금 지원 정보시스템의 생성형 AI 전략·목표 모델·개발요건 수립이 주요 과업이다. 원문의 해당 과업이 기준표 Y를 뒷받침한다.",
+          "source": {
+            "file": "기준표_2026 (1).xlsx",
+            "sheet": "사업 사례",
+            "row": 17,
+            "location": "L17 (AI·지능형)",
+            "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+            "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+          }
+        }
+      ],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01547046/000/제안요청서.hwpx",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업개요 / 5. 주요 사업범위",
+          "sha256": "1bf12be3d0b3dfaf147def21b3eb605a87d4f3d6d2f255775435daa01b8dc430"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01422662:000:scope_review",
+      "bid_no": "R26BK01422662",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 상담센터 위탁 운영. 챗봇 Q&A 정비는 운영 지원 → AI N. 업종 9999(기타자유업) → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 13,
+            "location": "C13 (분야값), G13 (판정 이유), I13 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+            "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. 상담센터 위탁 운영. 챗봇 Q&A 정비는 운영 지원 → AI N. 업종 9999(기타자유업) → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 13,
+            "location": "D13 (분야값), G13 (판정 이유), I13 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+            "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 상담센터 위탁 운영. 챗봇 Q&A 정비는 운영 지원 → AI N. 업종 9999(기타자유업) → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 13,
+            "location": "E13 (분야값), G13 (판정 이유), I13 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+            "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "Y",
+          "reason": "분야: SW 아님: Y. 상담센터 위탁 운영. 챗봇 Q&A 정비는 운영 지원 → AI N. 업종 9999(기타자유업) → SW 아님 Y",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 13,
+            "location": "F13 (분야값), G13 (판정 이유), I13 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+            "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "전화상담·인력관리·교육 중심이고 정보인프라 유지보수는 별도 사업이라고 명시돼 SW 아님 Y 초안을 제안한다. OMR-004는 주요 질의·답변을 정비해 엑셀 등으로 제공하는 챗봇 지원 과업이다. 이를 AI·지능형 분야로 포함할지 확인한다. AI 모델 개발을 수행한다고 확대하지 않는다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+              "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+            },
+            "evidence_ids": [
+              "R26BK01422662:E1",
+              "R26BK01422662:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "전화상담·인력관리·교육 중심이고 정보인프라 유지보수는 별도 사업이라고 명시돼 SW 아님 Y 초안을 제안한다. OMR-004는 주요 질의·답변을 정비해 엑셀 등으로 제공하는 챗봇 지원 과업이다. 이를 AI·지능형 분야로 포함할지 확인한다. AI 모델 개발을 수행한다고 확대하지 않는다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+              "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+            },
+            "evidence_ids": [
+              "R26BK01422662:E1",
+              "R26BK01422662:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "전화상담·인력관리·교육 중심이고 정보인프라 유지보수는 별도 사업이라고 명시돼 SW 아님 Y 초안을 제안한다. OMR-004는 주요 질의·답변을 정비해 엑셀 등으로 제공하는 챗봇 지원 과업이다. 이를 AI·지능형 분야로 포함할지 확인한다. AI 모델 개발을 수행한다고 확대하지 않는다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+              "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+            },
+            "evidence_ids": [
+              "R26BK01422662:E1",
+              "R26BK01422662:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "전화상담·인력관리·교육 중심이고 정보인프라 유지보수는 별도 사업이라고 명시돼 SW 아님 Y 초안을 제안한다. OMR-004는 주요 질의·답변을 정비해 엑셀 등으로 제공하는 챗봇 지원 과업이다. 이를 AI·지능형 분야로 포함할지 확인한다. AI 모델 개발을 수행한다고 확대하지 않는다. 사법·수사·ISP 수립은 주요 목적과 다르다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+              "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+            },
+            "evidence_ids": [
+              "R26BK01422662:E1",
+              "R26BK01422662:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01422662:E1",
+            "quote": "정보인프라 유지보수는 통합정보망 유지보수 사업으로 운영되며, 상담센터는 지원 역할을 수행",
+            "source": {
+              "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+              "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R26BK01422662:E2",
+            "quote": "주요 상담 내역(질의 및 답변)의 챗봇 데이터 활용을 위한 지원",
+            "source": {
+              "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+              "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 13,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "상담센터 위탁 운영. 챗봇 Q&A 정비는 운영 지원 → AI N. 업종 9999(기타자유업) → SW 아님 Y",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01422662/000/(붙임2) 제안요청서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업 개요 / 4. 추진 배경 및 목적, 5. 주요 사업 내용; Ⅳ. 상세 요구사항 OMR-004",
+          "sha256": "54b4d4fc2b59d4ea6ddd5897f56c603b138a8389b53119ebaa586edd286aa168"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00887553:000:scope_review",
+      "bid_no": "R25BK00887553",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 생성형 AI 민원상담 구축 → AI Y. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 14,
+            "location": "C14 (분야값), G14 (판정 이유), I14 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+            "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. 생성형 AI 민원상담 구축 → AI Y. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 14,
+            "location": "D14 (분야값), G14 (판정 이유), I14 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+            "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 생성형 AI 민원상담 구축 → AI Y. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 14,
+            "location": "E14 (분야값), G14 (판정 이유), I14 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+            "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 생성형 AI 민원상담 구축 → AI Y. 제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 14,
+            "location": "F14 (분야값), G14 (판정 이유), I14 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+            "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "생성형 AI 민원상담, 학습 관리, 카카오톡 기반 행정서비스 구축을 명시해 AI Y 초안을 제안한다. 일반 행정 서비스 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 소프트웨어 구현 사업이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+              "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+            },
+            "evidence_ids": [
+              "R25BK00887553:E1",
+              "R25BK00887553:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "생성형 AI 민원상담, 학습 관리, 카카오톡 기반 행정서비스 구축을 명시해 AI Y 초안을 제안한다. 일반 행정 서비스 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 소프트웨어 구현 사업이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+              "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+            },
+            "evidence_ids": [
+              "R25BK00887553:E1",
+              "R25BK00887553:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "생성형 AI 민원상담, 학습 관리, 카카오톡 기반 행정서비스 구축을 명시해 AI Y 초안을 제안한다. 일반 행정 서비스 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 소프트웨어 구현 사업이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+              "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+            },
+            "evidence_ids": [
+              "R25BK00887553:E1",
+              "R25BK00887553:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "생성형 AI 민원상담, 학습 관리, 카카오톡 기반 행정서비스 구축을 명시해 AI Y 초안을 제안한다. 일반 행정 서비스 구축이며 사법·수사나 ISP 수립을 주요 과업으로 보지 않는 N 초안이다. 소프트웨어 구현 사업이므로 SW 아님 N 초안이다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+              "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+            },
+            "evidence_ids": [
+              "R25BK00887553:E1",
+              "R25BK00887553:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00887553:E1",
+            "quote": "생성형 AI 민원상담 서비스 구축",
+            "source": {
+              "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+              "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00887553:E2",
+            "quote": "고양시 콜센터와 연계되는 생성형AI 기반의 민원 상담",
+            "source": {
+              "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+              "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 14,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "생성형 AI 민원상담 구축 → AI Y. 제48조 조항 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00887553/000/고양시지능형스마트행정서비스_제안요청서_F.hwpx",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 대상사업 개요 / 4. 사업 범위",
+          "sha256": "3796cc2829861b6fa4234ae5aa6f5b28070f27e8bb80e383906de9b837c7cdd5"
+        }
+      ]
+    },
+    {
+      "id": "R2:R26BK01439676:000:scope_review",
+      "bid_no": "R26BK01439676",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 기존 승인값 유지. AI 전환 ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 15,
+            "location": "C15 (분야값), G15 (판정 이유), I15 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 주요 과업내용",
+            "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. 기존 승인값 유지. AI 전환 ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 15,
+            "location": "D15 (분야값), G15 (판정 이유), I15 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 주요 과업내용",
+            "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "Y",
+          "reason": "분야: ISP·ISMP: Y. 기존 승인값 유지. AI 전환 ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 15,
+            "location": "E15 (분야값), G15 (판정 이유), I15 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 주요 과업내용",
+            "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 기존 승인값 유지. AI 전환 ISMP 수립",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 15,
+            "location": "F15 (분야값), G15 (판정 이유), I15 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 주요 과업내용",
+            "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "공항 운영의 AI 전환·AI 기술 설계·ISP/ISMP 계획수립이 주요 과업이다. 주요 과업의 성격에 따른 기준표 N과 부합한다. 문서에 N이 직접 쓰인 것은 아니며 전체 문구 부재를 뜻하지 않는다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 12,
+              "location": "K12 (사법·수사)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 주요 과업내용",
+              "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+            },
+            "evidence_ids": [
+              "R26BK01439676:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "공항 운영의 AI 전환·AI 기술 설계·ISP/ISMP 계획수립이 주요 과업이다. 원문의 해당 과업이 기준표 Y를 뒷받침한다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 12,
+              "location": "L12 (AI·지능형)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 주요 과업내용",
+              "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+            },
+            "evidence_ids": [
+              "R26BK01439676:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "Y",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "공항 운영의 AI 전환·AI 기술 설계·ISP/ISMP 계획수립이 주요 과업이다. 원문의 해당 과업이 기준표 Y를 뒷받침한다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 12,
+              "location": "M12 (ISP·ISMP)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 주요 과업내용",
+              "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+            },
+            "evidence_ids": [
+              "R26BK01439676:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "workbook_value_observed_pending_review",
+            "reason_draft": "공항 운영의 AI 전환·AI 기술 설계·ISP/ISMP 계획수립이 주요 과업이다. 주요 과업의 성격에 따른 기준표 N과 부합한다. 문서에 N이 직접 쓰인 것은 아니며 전체 문구 부재를 뜻하지 않는다.",
+            "source": {
+              "file": "기준표_2026 (1).xlsx",
+              "sheet": "사업 사례",
+              "row": 12,
+              "location": "N12 (SW 아님)",
+              "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+            },
+            "evidence_source": {
+              "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 주요 과업내용",
+              "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+            },
+            "evidence_ids": [
+              "R26BK01439676:E1"
+            ],
+            "review_needed": "기준표 버전 채택, 분야 입력 계약, 내용 검수 및 시점 근거 확인"
+          }
+        ],
+        "prior_fields": [
+          {
+            "name": "분야: 사법·수사",
+            "value": "N",
+            "reason": null,
+            "source": {
+              "file": "기준표_2026.xlsx",
+              "sheet": "사업 요약",
+              "row": 13,
+              "location": "분야: 사법·수사",
+              "sha256": "8530dcb68a90ce8fad5bc38b559271bf7a538433053c9f5b9083aef7ac91cc0d"
+            },
+            "evidence_source": null
+          },
+          {
+            "name": "분야: AI·지능형",
+            "value": "Y",
+            "reason": null,
+            "source": {
+              "file": "기준표_2026.xlsx",
+              "sheet": "사업 요약",
+              "row": 13,
+              "location": "분야: AI·지능형",
+              "sha256": "8530dcb68a90ce8fad5bc38b559271bf7a538433053c9f5b9083aef7ac91cc0d"
+            },
+            "evidence_source": null
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R26BK01439676:E1",
+            "quote": "AI 중장기 계획(ISP) 고도화 및 마스터플랜(ISMP) 수립",
+            "source": {
+              "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 주요 과업내용",
+              "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 15,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "기존 승인값 유지. AI 전환 ISMP 수립",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "공항 운영의 AI 전환·AI 기술 설계·ISP/ISMP 계획수립이 주요 과업이다. 주요 과업의 성격에 따른 기준표 N과 부합한다. 문서에 N이 직접 쓰인 것은 아니며 전체 문구 부재를 뜻하지 않는다.",
+          "source": {
+            "file": "기준표_2026 (1).xlsx",
+            "sheet": "사업 사례",
+            "row": 12,
+            "location": "K12 (사법·수사)",
+            "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 주요 과업내용",
+            "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "공항 운영의 AI 전환·AI 기술 설계·ISP/ISMP 계획수립이 주요 과업이다. 원문의 해당 과업이 기준표 Y를 뒷받침한다.",
+          "source": {
+            "file": "기준표_2026 (1).xlsx",
+            "sheet": "사업 사례",
+            "row": 12,
+            "location": "L12 (AI·지능형)",
+            "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+          },
+          "evidence_source": {
+            "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 주요 과업내용",
+            "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+          }
+        }
+      ],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R26BK01439676/000/★KAC AI 중장기 마스터플랜(ISMP) 수립 용역 제안요청서(수정).hwp",
+          "sheet": null,
+          "row": null,
+          "location": "1. 사업 개요 / 다. 주요 과업내용",
+          "sha256": "9370b2a5c558c96ef4400f04ab4c17a6588a74eb29fd0d51d20914e7d8e5f23e"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00648759:000:scope_review",
+      "bid_no": "R25BK00648759",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 클라우드 자원 임차·운영관리. 자격이 CSAP 클라우드 사업자/MSP이고 SW사업자(1468) 요구 없음 → SW 아님 Y. 참고값이라 LG 응찰 가능성과는 별개",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 16,
+            "location": "C16 (분야값), G16 (판정 이유), I16 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+            "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. 클라우드 자원 임차·운영관리. 자격이 CSAP 클라우드 사업자/MSP이고 SW사업자(1468) 요구 없음 → SW 아님 Y. 참고값이라 LG 응찰 가능성과는 별개",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 16,
+            "location": "D16 (분야값), G16 (판정 이유), I16 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+            "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 클라우드 자원 임차·운영관리. 자격이 CSAP 클라우드 사업자/MSP이고 SW사업자(1468) 요구 없음 → SW 아님 Y. 참고값이라 LG 응찰 가능성과는 별개",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 16,
+            "location": "E16 (분야값), G16 (판정 이유), I16 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+            "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "Y",
+          "reason": "분야: SW 아님: Y. 클라우드 자원 임차·운영관리. 자격이 CSAP 클라우드 사업자/MSP이고 SW사업자(1468) 요구 없음 → SW 아님 Y. 참고값이라 LG 응찰 가능성과는 별개",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 16,
+            "location": "F16 (분야값), G16 (판정 이유), I16 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+            "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "클라우드 자원 임차, 운영관리, 보안·백업·기술지원이 중심이다. 클라우드·자동확장·보안 모니터링만으로 AI 사업으로 분류하지 않는 N 초안이다. 전환 설계를 ISP·ISMP 수립과 동일시하지 않는다. 자원 임차·운영관리를 SW 아님으로 취급하는지는 기준 확인이 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+              "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+            },
+            "evidence_ids": [
+              "R25BK00648759:E1",
+              "R25BK00648759:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "클라우드 자원 임차, 운영관리, 보안·백업·기술지원이 중심이다. 클라우드·자동확장·보안 모니터링만으로 AI 사업으로 분류하지 않는 N 초안이다. 전환 설계를 ISP·ISMP 수립과 동일시하지 않는다. 자원 임차·운영관리를 SW 아님으로 취급하는지는 기준 확인이 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+              "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+            },
+            "evidence_ids": [
+              "R25BK00648759:E1",
+              "R25BK00648759:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "클라우드 자원 임차, 운영관리, 보안·백업·기술지원이 중심이다. 클라우드·자동확장·보안 모니터링만으로 AI 사업으로 분류하지 않는 N 초안이다. 전환 설계를 ISP·ISMP 수립과 동일시하지 않는다. 자원 임차·운영관리를 SW 아님으로 취급하는지는 기준 확인이 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+              "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+            },
+            "evidence_ids": [
+              "R25BK00648759:E1",
+              "R25BK00648759:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": null,
+            "decision_status": "needs_definition",
+            "reason_draft": "클라우드 자원 임차, 운영관리, 보안·백업·기술지원이 중심이다. 클라우드·자동확장·보안 모니터링만으로 AI 사업으로 분류하지 않는 N 초안이다. 전환 설계를 ISP·ISMP 수립과 동일시하지 않는다. 자원 임차·운영관리를 SW 아님으로 취급하는지는 기준 확인이 필요하다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+              "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+            },
+            "evidence_ids": [
+              "R25BK00648759:E1",
+              "R25BK00648759:E2"
+            ],
+            "review_needed": "분야 포함 기준 확정 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00648759:E1",
+            "quote": "클라우드 전환을 위한 아키텍처 설계 및 인프라 세팅",
+            "source": {
+              "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+              "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00648759:E2",
+            "quote": "클라우드 서비스 활용 및 운영을 위한 기술지원",
+            "source": {
+              "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+              "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 16,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "클라우드 자원 임차·운영관리. 자격이 CSAP 클라우드 사업자/MSP이고 SW사업자(1468) 요구 없음 → SW 아님 Y. 참고값이라 LG 응찰 가능성과는 별개",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00648759/000/[붙임] 제안요청서_fn.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 개요 / 나. 사업범위; Ⅲ. 사업범위 / 가. 주요 과업",
+          "sha256": "2ea96e787d5d72f19042cd9e669a272be40b15d0a4c2dbdde36b360f97ba4ba8"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00599984:000:scope_review",
+      "bid_no": "R25BK00599984",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 업무시스템 유지관리. 1468·제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 17,
+            "location": "C17 (분야값), G17 (판정 이유), I17 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+            "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "N",
+          "reason": "분야: AI·지능형: N. 업무시스템 유지관리. 1468·제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 17,
+            "location": "D17 (분야값), G17 (판정 이유), I17 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+            "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 업무시스템 유지관리. 1468·제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 17,
+            "location": "E17 (분야값), G17 (판정 이유), I17 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+            "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 업무시스템 유지관리. 1468·제48조 조항 → SW 사업",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 17,
+            "location": "F17 (분야값), G17 (판정 이유), I17 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+            "sheet": null,
+            "row": null,
+            "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+            "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "예산·회계·통합결산·경영공시 업무시스템 유지관리와 SW 기능개선이 중심이다. 확인한 주요 과업에 따라 사법·수사·AI·ISP·SW 아님 모두 N 초안을 제안한다. 제출서식의 유사사업실적 예시 BPR/ISP는 현 사업이 ISP 수립이라는 근거가 아니다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+              "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+            },
+            "evidence_ids": [
+              "R25BK00599984:E1",
+              "R25BK00599984:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "예산·회계·통합결산·경영공시 업무시스템 유지관리와 SW 기능개선이 중심이다. 확인한 주요 과업에 따라 사법·수사·AI·ISP·SW 아님 모두 N 초안을 제안한다. 제출서식의 유사사업실적 예시 BPR/ISP는 현 사업이 ISP 수립이라는 근거가 아니다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+              "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+            },
+            "evidence_ids": [
+              "R25BK00599984:E1",
+              "R25BK00599984:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "예산·회계·통합결산·경영공시 업무시스템 유지관리와 SW 기능개선이 중심이다. 확인한 주요 과업에 따라 사법·수사·AI·ISP·SW 아님 모두 N 초안을 제안한다. 제출서식의 유사사업실적 예시 BPR/ISP는 현 사업이 ISP 수립이라는 근거가 아니다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+              "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+            },
+            "evidence_ids": [
+              "R25BK00599984:E1",
+              "R25BK00599984:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "예산·회계·통합결산·경영공시 업무시스템 유지관리와 SW 기능개선이 중심이다. 확인한 주요 과업에 따라 사법·수사·AI·ISP·SW 아님 모두 N 초안을 제안한다. 제출서식의 유사사업실적 예시 BPR/ISP는 현 사업이 ISP 수립이라는 근거가 아니다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+              "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+            },
+            "evidence_ids": [
+              "R25BK00599984:E1",
+              "R25BK00599984:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00599984:E1",
+            "quote": "유지관리 대상 시스템 전반에 대한 법·제도 변경 및 사용자 요청에 따른 SW 기능개선 적용 및 운영 지원",
+            "source": {
+              "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+              "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00599984:E2",
+            "quote": "개발SW 형상관리 및 품질관리, 기술지원, 사용자 교육 등 운영지원",
+            "source": {
+              "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+              "sheet": null,
+              "row": null,
+              "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+              "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 17,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "업무시스템 유지관리. 1468·제48조 조항 → SW 사업",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00599984/000/붙임1. 제안요청서.hwp",
+          "sheet": null,
+          "row": null,
+          "location": "Ⅰ. 사업 개요 / 추진배경·서비스 내용·주요 사업내용",
+          "sha256": "f7e3c1d3d38d1b4f7d513b4a799ae1d85bbab38030882eba661db1bd2f818f0f"
+        }
+      ]
+    },
+    {
+      "id": "R2:R25BK00734441:000:scope_review",
+      "bid_no": "R25BK00734441",
+      "bid_ord": "000",
+      "review_status": "approved",
+      "review_note": "2026-11-30 팀 검수 엑셀의 17건 판정을 반영한 분야 내용 승인. 주요 과업 기준의 적합도 참고값·가점이며 후보 제거/자격 판정 필터가 아님. known_at 검증 및 운영 사용 가능 여부는 별도.",
+      "known_at": null,
+      "known_at_basis": "미확인: 이번 승인은 분야값·판단 이유에 대한 내용 검수이다. 참고 정보의 과거 이용 가능 시점은 확인되지 않았으며 게시일/검수일을 known_at으로 임의 대입하지 않았다.",
+      "mapping_status": "matched",
+      "fields": [
+        {
+          "name": "분야: 사법·수사",
+          "value": "N",
+          "reason": "분야: 사법·수사: N. 외교 AI 학습데이터·LLM 개발 → AI Y. 사법부 연계 언급은 일부 → 사법·수사 N",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 18,
+            "location": "C18 (분야값), G18 (판정 이유), I18 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+            "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+          }
+        },
+        {
+          "name": "분야: AI·지능형",
+          "value": "Y",
+          "reason": "분야: AI·지능형: Y. 외교 AI 학습데이터·LLM 개발 → AI Y. 사법부 연계 언급은 일부 → 사법·수사 N",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 18,
+            "location": "D18 (분야값), G18 (판정 이유), I18 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+            "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+          }
+        },
+        {
+          "name": "분야: ISP·ISMP",
+          "value": "N",
+          "reason": "분야: ISP·ISMP: N. 외교 AI 학습데이터·LLM 개발 → AI Y. 사법부 연계 언급은 일부 → 사법·수사 N",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 18,
+            "location": "E18 (분야값), G18 (판정 이유), I18 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+            "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+          }
+        },
+        {
+          "name": "분야: SW 아님",
+          "value": "N",
+          "reason": "분야: SW 아님: N. 외교 AI 학습데이터·LLM 개발 → AI Y. 사법부 연계 언급은 일부 → 사법·수사 N",
+          "source": {
+            "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+            "sheet": "17건 판정",
+            "row": 18,
+            "location": "F18 (분야값), G18 (판정 이유), I18 (검토 상태)",
+            "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+          },
+          "evidence_source": {
+            "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+            "sheet": null,
+            "row": null,
+            "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+            "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+          }
+        }
+      ],
+      "review_draft": {
+        "review_status": "pending",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "scope": "분야 분류 근거 검토. 참가자격·낙찰 결과 판단 아님.",
+        "identity_checks": {
+          "source_path_in_zip": true,
+          "bid_no_and_ordinal_basis": "제공 ZIP의 공고번호/000/파일 경로와 활성 문서 source_file 일치",
+          "official_attachment_identity_verified": false,
+          "publication_time_verified": false
+        },
+        "metadata_warnings": [],
+        "fields": [
+          {
+            "name": "분야: 사법·수사",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "외교 분야 AI 학습데이터·LLM 개발과 문서·분석 플랫폼 구축이 명시돼 AI Y 초안이다. 과거 BPR/ISP 수행 이력은 현 구축 사업의 ISP 분류 근거와 구분한다. 외교안보·사법부 연계 언급만으로 사법·수사 Y를 부여하지 않는다. 현 사업의 주요 업무 범위에 따른 N 초안이며 SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+              "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+            },
+            "evidence_ids": [
+              "R25BK00734441:E1",
+              "R25BK00734441:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: AI·지능형",
+            "proposed_value": "Y",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "외교 분야 AI 학습데이터·LLM 개발과 문서·분석 플랫폼 구축이 명시돼 AI Y 초안이다. 과거 BPR/ISP 수행 이력은 현 구축 사업의 ISP 분류 근거와 구분한다. 외교안보·사법부 연계 언급만으로 사법·수사 Y를 부여하지 않는다. 현 사업의 주요 업무 범위에 따른 N 초안이며 SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+              "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+            },
+            "evidence_ids": [
+              "R25BK00734441:E1",
+              "R25BK00734441:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: ISP·ISMP",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "외교 분야 AI 학습데이터·LLM 개발과 문서·분석 플랫폼 구축이 명시돼 AI Y 초안이다. 과거 BPR/ISP 수행 이력은 현 구축 사업의 ISP 분류 근거와 구분한다. 외교안보·사법부 연계 언급만으로 사법·수사 Y를 부여하지 않는다. 현 사업의 주요 업무 범위에 따른 N 초안이며 SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+              "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+            },
+            "evidence_ids": [
+              "R25BK00734441:E1",
+              "R25BK00734441:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          },
+          {
+            "name": "분야: SW 아님",
+            "proposed_value": "N",
+            "decision_status": "proposed_not_approved",
+            "reason_draft": "외교 분야 AI 학습데이터·LLM 개발과 문서·분석 플랫폼 구축이 명시돼 AI Y 초안이다. 과거 BPR/ISP 수행 이력은 현 구축 사업의 ISP 분류 근거와 구분한다. 외교안보·사법부 연계 언급만으로 사법·수사 Y를 부여하지 않는다. 현 사업의 주요 업무 범위에 따른 N 초안이며 SW 구축을 포함한다.",
+            "source": null,
+            "evidence_source": {
+              "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+              "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+            },
+            "evidence_ids": [
+              "R25BK00734441:E1",
+              "R25BK00734441:E2"
+            ],
+            "review_needed": "주요 과업에 따른 분류 제안. 담당자 내용 검수 필요"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "R25BK00734441:E1",
+            "quote": "AI 학습데이터 구축 및 LLM 모델 개발",
+            "source": {
+              "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+              "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          },
+          {
+            "evidence_id": "R25BK00734441:E2",
+            "quote": "외교 특화 AI 모델 구축 및 고도화",
+            "source": {
+              "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+              "sheet": null,
+              "row": null,
+              "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+              "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+            },
+            "verification": "extracted_text_matched",
+            "verification_scope": "공급된 원문 추출 본문과 문장 대조. 원문 전체 레이아웃·공개 시점 검증은 별도."
+          }
+        ],
+        "open_checks": [
+          "원문 첨부의 공고번호·차수와 공개 시점 근거 확인",
+          "참고 정보 known_at 근거 확인 및 사용 환경 연동 검사"
+        ],
+        "archive_note": "이하 초안은 변경 이력으로 보존. 최신 확정값·근거는 records[].fields 및 content_review를 사용한다. 초안 pending/null은 현재 분야 검수 상태가 아니다."
+      },
+      "content_review": {
+        "status": "approved",
+        "reviewed_on": "2026-11-30",
+        "reviewed_by": "팀 검수자 (사용자 전달 검수본; 성명 미기재)",
+        "source": {
+          "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+          "sheet": "17건 판정",
+          "row": 18,
+          "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af"
+        },
+        "reviewer_reason": "외교 AI 학습데이터·LLM 개발 → AI Y. 사법부 연계 언급은 일부 → 사법·수사 N",
+        "gpu_condition_resolved": false,
+        "known_at_status": "unverified"
+      },
+      "previous_runtime_fields": [],
+      "additional_evidence_sources": [
+        {
+          "file": "공고문서/R25BK00734441/000/제안요청서(지능형 외교안보 데이터 플랫폼 구축).hwpx",
+          "sheet": null,
+          "row": null,
+          "location": "1. 사업 개요 / 다. 추진경과, 라. 사업 범위",
+          "sha256": "bae03af38bc8444525bb55c1267d7a5919f46e0994aa79d10521d12bf4f2e658"
+        }
+      ]
+    }
+  ],
+  "previous_review_package": {
+    "version": "v2_pending_20261129",
+    "purpose": "검수 대기용 참고 정보. Agent 운영 승인본이 아님.",
+    "prepared_on": "2026-11-29",
+    "prepared_by": "ChatGPT-assisted draft; human reviewer not assigned",
+    "base_reference": {
+      "archive": "processed.zip",
+      "file": "processed/r2_field_references_v1.json",
+      "sha256": "23408e49c44393e105b34a4eb3b2b0f98f2186b3299c63628d82ee7943616588"
+    },
+    "review_document": {
+      "file": "R2_15건_원문검수_초안_20261129.md",
+      "sha256": "e98ec5fe773cae63651e07b813209dc0498bb7a00c20e944b68b4fe1c45b91ac"
+    },
+    "workbook": {
+      "file": "기준표_2026 (1).xlsx",
+      "sha256": "e3f49e039b2bfd029e173f331e236ffd7e4e62eaaacfd30e006c539f541a053f"
+    },
+    "draft_contract": {
+      "location": "records[].review_draft",
+      "proposed_value_allowed": [
+        "Y",
+        "N",
+        null
+      ],
+      "null_meaning": "분류 기준 확인 필요. N이 아님.",
+      "runtime_fields_policy": "기존 2건의 fields 값만 보존하며 이유·출처를 보완. 나머지 15건은 fields=[] 유지. 새 4분야 제안은 review_draft.fields에만 저장.",
+      "review_status_policy": "17건 모두 pending. approved로 자동 변경하지 않음.",
+      "known_at_policy": "기존 null 유지. 검수일·문서 작성월·ZIP 경로를 공개 시각으로 사용하지 않음."
+    },
+    "before_runtime_use": [
+      "분야 포함 기준과 각 공고의 판단을 검수자가 확정",
+      "자료 버전·공고 차수·참고 정보의 이용 가능 시점 및 known_at 근거 확인",
+      "사용할 분야명·값·이유·출처를 런타임 fields 형식에 맞게 반영",
+      "승인 기준 충족 여부를 항목별 확인한 후 review_status 결정",
+      "실제 함수 경로·필터·반환 및 Agent 입력을 별도로 확인"
+    ],
+    "limitations": [
+      "원문 본문 일부 절과 관련 요구사항의 검토이며 전체 법률·참가자격 검토가 아님",
+      "검색 정답·연결 이유·낙찰 결과를 분류 근거로 추가하지 않음",
+      "검수용 추가 키는 현재 확인한 로더에서 허용되지만 Agent로 자동 전달되지 않음",
+      "팀의 최신 병합 코드에서 별도 연동 확인 필요"
+    ]
+  },
+  "review_package": {
+    "version": "v3_reviewed_20261130",
+    "purpose": "분야 내용 검수 반영본; known_at 미검증으로 현재 런타임 사용은 date_unverified",
+    "prepared_on": "2026-11-30",
+    "base_reference": {
+      "file": "r2_field_references_v2_pending_20261129.json",
+      "sha256": "a29984790570df1dea74f485a9283fb8d3dea8c27985522dde13d9ca6edb247f"
+    },
+    "review_workbook": {
+      "file": "processed/r2_field_review_20261130/R2_분야기준_검수_20261130.xlsx",
+      "sha256": "ce0fa007e28a519201f1f77948594f98782c774ed5f8fda80f83ff506cd092af",
+      "sheets": [
+        "기준",
+        "17건 판정"
+      ]
+    },
+    "criteria": [
+      {
+        "field": "AI·지능형",
+        "Y": "주요 과업(계약 상대가 하는 일)에 AI 모델·서비스의 개발·구축·고도화·전략수립이 있음",
+        "N": "AI용 장비·자원 공급(GPU), 기존 시스템 유지·운영(ITS·IoT·챗봇·보이스봇 운영), 규칙·시나리오형 챗봇 Q&A 정비. 공고명의 \"지능형\"·\"스마트\"만으로 Y 아님",
+        "basis": "기준표 적합도 기준: 이 칸은 \"LG가 AI 사업을 하나\"의 참고값. 인프라 공급·운영은 사업 성격이 다름"
+      },
+      {
+        "field": "사법·수사",
+        "Y": "발주기관이 법원·검찰·경찰·수사청이고, 시스템이 그 기관의 본업(사법·수사·치안)",
+        "N": "다른 기관 시스템에 사법 관련 기능이 일부 포함된 경우. 사법부 \"연계\" 언급만 있는 경우",
+        "basis": "기준표 사례(대법원·법무부·경찰청·중수청)가 전부 기관 단위. 가점 목적 = LG 레퍼런스가 있는 기관"
+      },
+      {
+        "field": "ISP·ISMP",
+        "Y": "주요 과업이 ISP·ISMP 수립 (세부품명 정보화전략계획서비스 또는 공고명 ISP·ISMP)",
+        "N": "구축·고도화 사업에서 설계·전환 계획이 일부 포함된 경우",
+        "basis": "기준표에서 보류(6건뿐)였으나 값 자체는 명확"
+      },
+      {
+        "field": "SW 아님",
+        "Y": "공고 자격 조항에 SW사업자(1468 등) 요구나 SW진흥법 제48조 조항이 없고, 주요 과업이 인력 운영·연구·대행·자원 임차 등 비SW",
+        "N": "SW사업자 자격이나 제48조 조항이 있으면 SW 사업 (장비 유지관리가 섞여 있어도)",
+        "basis": "기준표 바뀐 점 6: SW 사업 여부는 화면·자격 조항으로 봄(전자지불·특허 = 정보화사업 아님). 자격 조항은 공고에 적힌 객관 정보"
+      },
+      {
+        "field": "공통",
+        "Y": "판정 단위는 주요 과업. 단어가 등장한다는 이유만으로 Y 주지 않음. 네 칸 모두 적합도 참고값·가점이며 거르기 기준 아님",
+        "N": null,
+        "basis": "기준표 적합도 기준 시트"
+      }
+    ],
+    "scope": "17공고 × 4분야 = 68개 Y/N·이유·출처. 적합도 참고값·가점이며 후보 제거 기준 아님.",
+    "known_at_policy": "기존 17건 null 유지. 게시일/검수일 자동 대입 없음. 과거 평가에 사용할 경우 검증 근거 또는 명시적인 별도 측정 가정 필요.",
+    "counts": {
+      "records": 17,
+      "fields": 68,
+      "filled_previous_nulls": 13,
+      "changed_previous_YN": 0,
+      "gpu_qualification_checks": 2
+    },
+    "runtime_behavior": "제공된 rag.r2.get_suitability_references 구현에서는 known_at=null인 approved 참고 자료가 date_unverified, fields=[]로 반환된다. 파일 교체만으로 Agent가 68개 값을 받는 것은 아니다.",
+    "before_runtime_use": [
+      "known_at의 근거와 적용 정책을 담당자와 확정",
+      "검수 반영본을 실제 reference_path로 연결",
+      "실제 후보/선정 공고 ID로 출처·시점 필터·Agent 전달 확인"
+    ],
+    "note": "기존 초안에 미정은 13칸이었다. 팀 메시지 11칸과 수량 차이는 기록하되 이번 검수 엑셀의 68개 값 모두를 그대로 반영했다."
+  }
+}

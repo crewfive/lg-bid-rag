@@ -142,6 +142,7 @@ initial_state = build_initial_state(
 - 기존 역할 분담에 따라 LangGraph 내부 분기·재개 및 단계별 진입 구조는 수현, 서버 실행 경로 전환 및 API 연결은 유진님이 담당한다.
 - **2026-12-03 전환 완료**: `AgentService._run`이 `BidReviewFlow.kickoff` 대신 `build_graph(deps)`를 `stream`으로 실행한다(실패해도 마지막 State로 FAILED 결과에 끝난 단계를 담음). 노드 오류는 `WorkflowNodeError.cause`로 기존 오류 분류. 참고 JSON 경로는 환경변수 `R3_REFERENCE_PATH`(필수, 없으면 FAILED)·`R2_REFERENCE_PATH`로 넣는다. CrewAI Flow는 삭제했다.
   - `R3_REFERENCE_PATH`: 활성 R3 문서 판(`documents_sha256`)에 묶인 검토 완료 참고 JSON(12-03 기준 데이터 담당 `R3_판단선례_검토완료_20261203.xlsx` 반영본, 72건 approved). `R2_REFERENCE_PATH`: R2·R3 담당 공식본 `r2_field_references_v4_106_rebound_20261201.json`(17건 approved, `known_at` 미확인 → 평가 모드에서는 누출 방지로 빠지고 운영 모드에서는 날짜 미확인 표시). 측정용 사본(`*_measure_*`, `known_at` 가정)은 서버에 쓰지 않는다.
+  - 두 확정본은 저장소 `data/rag_references/`에 고정한다(12-03). `.env`에는 저장소 루트 기준 상대경로를 넣고, `agent/config.py`가 루트 기준으로 풀어 실행 위치와 무관하다. RAG 문서 판이 바뀌면 다시 만들어 교체한다.
   - 12-03 실제 실행 확인(OpenAI·로컬 RAG, 평가 모드 5건): DONE·EARLY_EXIT·WAITING_HUMAN 각 경로, 담당자 재개(ELIGIBLE → RFP 색인 → R2 → 적합도), 적합도 재분석(R2 경로만)이 모두 끝까지 돌았고 검색 단계는 전부 FOUND.
 
 ### 6-2. 연동 시 확인 및 협의 사항

@@ -19,6 +19,11 @@ def _data_dir() -> Path:
     return Path(os.getenv("AGENT_DATA_DIR", ROOT / "data"))
 
 
+def _repo_path(name: str) -> str | None:
+    """환경변수 경로. 상대경로는 실행 위치가 아니라 저장소 루트 기준(절대경로는 그대로)."""
+    return str(ROOT / p) if (p := os.getenv(name)) else None
+
+
 @dataclass(frozen=True)
 class Settings:
     model: str = field(default_factory=lambda: os.getenv("MODEL", "gpt-4o-mini"))
@@ -38,8 +43,8 @@ class Settings:
     bid_results_csv: list[Path] = field(default_factory=lambda: [
         Path(p) for p in os.getenv("BID_RESULTS_CSV", "").split(os.pathsep) if p])
     # 그래프 검색 노드의 참고 JSON(검수 통과한 선례·분야 값). R3는 필수, R2는 선정 공고 참고 조회 때만
-    r3_reference_path: str | None = field(default_factory=lambda: os.getenv("R3_REFERENCE_PATH") or None)
-    r2_reference_path: str | None = field(default_factory=lambda: os.getenv("R2_REFERENCE_PATH") or None)
+    r3_reference_path: str | None = field(default_factory=lambda: _repo_path("R3_REFERENCE_PATH"))
+    r2_reference_path: str | None = field(default_factory=lambda: _repo_path("R2_REFERENCE_PATH"))
 
 
 def get_settings() -> Settings:
