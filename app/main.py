@@ -1,9 +1,12 @@
 import logging
+from contextlib import asynccontextmanager
 import os
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
+
+from rag.common import chroma_client, chroma_path
 
 from app.schemas import (
     PreparedNotice,
@@ -103,7 +106,19 @@ for _logger_name in ("app", "agent"):
         os.getenv("LOG_LEVEL", "INFO").upper()
     )
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # 분석은 스레드에서 돈다. chromadb는 같은 경로의 첫 초기화가 스레드끼리 겹치면 실패해
+    # R1·R3가 RAG 없이 진행되므로, 요청을 받기 전에 한 번 열어 둔다(서버 연동 가이드 6-2)
+    try:
+        chroma_client(chroma_path("R1"))
+    except Exception as exc:  # noqa: BLE001 RAG 설정이 없는 개발 환경에서도 서버는 뜬다
+        logging.getLogger("app").warning("Chroma 미리 열기 실패, 분석 요청 때 다시 연다: %s", exc)
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     openapi_tags=OPENAPI_TAGS,
     title="LG CNS Bid Review Backend - Starter",
     version="0.2.0",

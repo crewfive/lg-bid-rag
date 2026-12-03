@@ -22,7 +22,7 @@ from __future__ import annotations
 import logging
 import re
 
-from rag.common.config import EMBEDDING_MODEL, chroma_path, make_embedding_client, rrf
+from rag.common.config import EMBEDDING_MODEL, chroma_client, chroma_path, make_embedding_client, rrf
 from rag.common.errors import RetrievalError, from_exception
 from rag.common.leakage import validate_filters
 
@@ -77,9 +77,7 @@ def _include_rfp_info() -> bool:
 def _collection():
     path = chroma_path(SOURCE)
     try:
-        import chromadb
-
-        return chromadb.PersistentClient(path=str(path)).get_collection(COLLECTION)
+        return chroma_client(path).get_collection(COLLECTION)
     except RetrievalError:
         raise
     except Exception as e:  # noqa: BLE001  컬렉션 없음 → config_error

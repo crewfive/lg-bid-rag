@@ -150,7 +150,7 @@ initial_state = build_initial_state(
 - **오류 반환 계약:** `WorkflowNodeError`의 실패 단계와 원인 예외를 기존 서비스의 오류 처리 및 `FAILED` 결과 반환 방식과 연결할 수 있는지 확인한다.
 - **데이터 및 검색 환경:** 기존 RAG·Agent 구현을 기준으로 R2·R3 참고 파일 경로, 활성 검색 설정 및 개찰 데이터 공급자가 정상적으로 연결되는지 확인한다. 기준 커밋 `8e5b624`는 `BID_RESULTS_XLSX`, `BID_RESULTS_CSV`를 참조하지 않으므로 관련 Agent 변경사항의 병합 여부와 서버 연동 시 공급 방식을 확인한다.
 
-- **동시 요청 위험 (12-03 최종 측정 중 발견, 미해결)**: 서버는 분석을 스레드(`asyncio.to_thread`)에서 돌린다. R1 색인·검색(`rag/r1/index.py`, `rag/r1/search.py`)과 R3(`rag/r3.py`)는 호출마다 `chromadb.PersistentClient(path)`를 새로 만드는데, 같은 경로의 **첫 초기화가 여러 스레드에서 겹치면** "Could not connect to tenant default_tenant", `RustBindingsAPI ... bindings`, `KeyError: <chroma 경로>`로 실패한다. 그러면 R1은 `FALLBACK`(원본 방식), R3는 `FAILED`(선례 없음)로 진행해 분석은 끝나지만 RAG 없이 판정된다. 서버를 띄운 뒤 첫 분석 요청 둘 이상이 동시에 들어오면 생길 수 있다. 측정 도구는 스레드 전에 `chromadb.PersistentClient(path=RAG_CHROMA_PATH)`를 한 번 열어 피했다(이후 6스레드 동시 열기 정상). 처리 후보: 서버 시작(`lifespan`)에서 한 번 열기, 또는 R1·R3 쪽에서 클라이언트를 한 번만 만들어 재사용(R1·R2R3 담당).
+- **동시 요청 위험 (12-03 최종 측정 중 발견, 12-03 처리: `rag.common.chroma_client`로 같은 경로 클라이언트 하나를 재사용하고 서버 `lifespan`에서 요청 전에 한 번 연다)**: 서버는 분석을 스레드(`asyncio.to_thread`)에서 돌린다. R1 색인·검색(`rag/r1/index.py`, `rag/r1/search.py`)과 R3(`rag/r3.py`)는 호출마다 `chromadb.PersistentClient(path)`를 새로 만드는데, 같은 경로의 **첫 초기화가 여러 스레드에서 겹치면** "Could not connect to tenant default_tenant", `RustBindingsAPI ... bindings`, `KeyError: <chroma 경로>`로 실패한다. 그러면 R1은 `FALLBACK`(원본 방식), R3는 `FAILED`(선례 없음)로 진행해 분석은 끝나지만 RAG 없이 판정된다. 서버를 띄운 뒤 첫 분석 요청 둘 이상이 동시에 들어오면 생길 수 있다. 측정 도구는 스레드 전에 `chromadb.PersistentClient(path=RAG_CHROMA_PATH)`를 한 번 열어 피했다(이후 6스레드 동시 열기 정상). 처리 후보: 서버 시작(`lifespan`)에서 한 번 열기, 또는 R1·R3 쪽에서 클라이언트를 한 번만 만들어 재사용(R1·R2R3 담당).
 
 ### 6-3. 통합 검증
 

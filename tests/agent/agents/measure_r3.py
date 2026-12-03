@@ -395,9 +395,9 @@ def run_one(bid: str, cond: str, rnd: int, tag: str = "") -> None:
 
 def run(rounds: int, conds: tuple[str, ...] = CONDITIONS, workers: int = 6) -> None:
     if "graph" in conds:  # chromadb는 같은 경로의 첫 초기화가 여러 스레드에서 겹치면 깨진다 → 스레드 전에 한 번 연다
-        import chromadb
+        from rag.common import chroma_client, chroma_path
 
-        chromadb.PersistentClient(path=os.environ["RAG_CHROMA_PATH"])
+        chroma_client(chroma_path("R1"))
     bids = sorted(p.stem for p in (OUT / "prep").glob("*.pkl"))
     jobs = [(b, c, r) for r in range(1, rounds + 1) for c in conds for b in bids]
     with ThreadPoolExecutor(workers) as ex:
