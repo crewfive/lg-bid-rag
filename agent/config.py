@@ -39,6 +39,9 @@ class Settings:
     bid_results_xlsx: Path | None = field(default_factory=lambda: Path(p) if (p := os.getenv("BID_RESULTS_XLSX")) else None)
     bid_results_csv: list[Path] = field(default_factory=lambda: [
         Path(p) for p in os.getenv("BID_RESULTS_CSV", "").split(os.pathsep) if p])
+    # 그래프 검색 노드의 참고 JSON(검수 통과한 선례·분야 값). R3는 필수, R2는 선정 공고 참고 조회 때만
+    r3_reference_path: str | None = field(default_factory=lambda: os.getenv("R3_REFERENCE_PATH") or None)
+    r2_reference_path: str | None = field(default_factory=lambda: os.getenv("R2_REFERENCE_PATH") or None)
 
 
 def get_settings() -> Settings:

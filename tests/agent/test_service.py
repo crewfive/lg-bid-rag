@@ -162,6 +162,13 @@ async def test_result_assembly_error_becomes_failed(monkeypatch):
     assert res.status is Status.FAILED and res.error.code is ErrorCode.INTERNAL_ERROR
 
 
+async def test_missing_r3_reference_path_becomes_failed(monkeypatch):
+    monkeypatch.delenv("R3_REFERENCE_PATH")  # 그래프는 R3 참고 JSON 없이 만들 수 없다 → 예외 대신 FAILED
+    res, _, _ = await run_done()
+    assert res.status is Status.FAILED and res.error.stage is Stage.ELIGIBILITY
+    assert "reference_path" in res.error.message
+
+
 async def test_result_carries_notice_info_and_attachment_urls():
     res, _, _ = await run_done()
     req = load_fixture_request("fx_forecast_reissue")
@@ -257,10 +264,17 @@ async def test_self_notice_needs_check_rows_go_to_restriction_review():
                      for c in draft.conditions]
             return draft.model_copy(update={"conditions": conds})
 
+    from agent.flow.flow import FlowDeps, judge_eligibility
+
     runner = UnsureAgent("fx_kosaf_ismp")
-    res = await make_agent(runner).analyze(load_request("fx_kosaf_ismp"))
+    agent = make_agent(runner)
+    req = load_request("fx_kosaf_ismp")
+    deps = FlowDeps(runner=runner, doc_source=agent.doc_source, bid_source=agent.bid_source,
+                    knowledge=agent.knowledge, progress=lambda *_: None)
+    # signal_code는 응답 제외 필드라 서비스 결과(그래프 State 직렬화)에는 없다. 단계 함수 결과로 본다
+    eligibility, _, _ = judge_eligibility(deps, req, [agent.doc_source.fetch(a) for a in req.attachments], [])
     assert "check_restrictions" in runner.calls
-    lc = next(c for c in res.eligibility.conditions if c.item is ConditionItem.LARGE_COMPANY)
+    lc = next(c for c in eligibility.conditions if c.item is ConditionItem.LARGE_COMPANY)
     # 장학재단 제안요청서의 '상호출자 … 모든 소프트웨어사업자의 참여가 가능' 문장은 제한이 아님 → 가능
     assert lc.verdict.value == "ELIGIBLE" and lc.signal_code == "가능-6"
 

@@ -140,6 +140,7 @@ initial_state = build_initial_state(
 
 - 기존 `analyze()`·`resume()`·`reanalyze()`의 입력 검증, 담당자 판단 및 메모, 진행 callback, `_result()` 및 서버 저장 구조를 유지하면서 LangGraph 실행 경로로 전환한다. 기존 HITL의 `hold`·`exclude` 처리 정책은 유지한다.
 - 기존 역할 분담에 따라 LangGraph 내부 분기·재개 및 단계별 진입 구조는 수현, 서버 실행 경로 전환 및 API 연결은 유진님이 담당한다.
+- **2026-12-03 전환 완료**: `AgentService._run`이 `BidReviewFlow.kickoff` 대신 `build_graph(deps)`를 `stream`으로 실행한다(실패해도 마지막 State로 FAILED 결과에 끝난 단계를 담음). 노드 오류는 `WorkflowNodeError.cause`로 기존 오류 분류. 참고 JSON 경로는 환경변수 `R3_REFERENCE_PATH`(필수, 없으면 FAILED)·`R2_REFERENCE_PATH`로 넣는다. CrewAI Flow는 삭제했다.
 
 ### 6-2. 연동 시 확인 및 협의 사항
 
