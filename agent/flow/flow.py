@@ -18,7 +18,8 @@ from agent.agents.runner import AgentRunner
 from agent.agents.verifier.output import VerifyItem, VerifyResult
 from agent.flow.aggregate import aggregate_cases
 from agent.flow.assemble import api_budget, build_fitness, build_rfp_summary, doc_period
-from agent.flow.criteria_rules import judge_by_rules, sw_project
+from agent.flow.criteria_rules import judge_by_rules, mark_vat_unknown, sw_project
+from agent.agents.fitness.output import FitnessDraft
 from agent.flow.rag_inputs import candidate_rows, precedent_cases, reference_notes
 from agent.flow.guards import (
     DOC_SOURCES,
@@ -369,6 +370,14 @@ def analyze_requirements(
     return summary, questions
 
 
+def mark_vat_unknown_criteria(draft: FitnessDraft, criteria, decided: dict) -> FitnessDraft:
+    """코드가 판정하지 못해 LLM이 판정한 금액 기준의 근거에 '부가세 미확인'을 붙인다(runner와 무관)."""
+    names = {c.criterion_id: c.name for c in criteria if c.name not in decided}
+    return draft.model_copy(update={"criteria": [
+        d.model_copy(update={"basis": mark_vat_unknown(names.get(d.criterion_id, ""), d.basis)}) for d in draft.criteria
+    ]})
+
+
 @dataclass
 class Matching:
     """유사 공고 매칭 결과. review_fitness가 받는다."""
@@ -447,6 +456,7 @@ def review_fitness(
         cases=cases, history=history, competition=competition, human_notes=human_notes, decided=rules,
         similar=similar, **kw,
     )
+    draft = mark_vat_unknown_criteria(draft, d.knowledge.criteria, rules)
     return build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
                          allowed={r.bid_no for r, _ in similar})
 
