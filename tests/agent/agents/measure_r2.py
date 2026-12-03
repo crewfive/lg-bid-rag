@@ -70,7 +70,7 @@ def prep() -> None:
             cands, err = [], "NOT_RUN"
         else:
             try:
-                cands, err = retrieve_candidates(scope, filters, agency=req.notice.org), None
+                cands, err = retrieve_candidates(scope, filters, agency=req.notice.demand_org or req.notice.org), None
             except RetrievalError as e:
                 cands, err = [], e.to_state()
         path.parent.mkdir(parents=True, exist_ok=True)
