@@ -114,6 +114,16 @@ def _apply_human_review(prev: Eligibility, review: HumanReview) -> Eligibility:
     )
 
 
+def _log_run(notice_id: str, state: WorkflowState) -> None:
+    """그래프는 첨부 파싱·검색 결과를 로그에 남기지 않아 한 번에 남긴다(기존 Flow의 파싱 로그 + 검색 단계별 결과)."""
+    docs = state.get("documents", [])
+    log.info("[%s] 첨부 %d건 파싱%s", notice_id, len(docs), "".join(
+        f"\n  - {d.file_id} [{d.kind.value}] {d.file_name}: "
+        + (f"성공, {'쪽' if d.unit == 'page' else '구간'} {len(d.pages)}개" if d.ok else f"실패 ({d.fail_reason})")
+        for d in docs))
+    log.info("[%s] 검색 결과 %s", notice_id, {k: v.get("outcome") for k, v in state.get("retrieval_status", {}).items()})
+
+
 class CrewBidReviewAgent(BidReviewAgent):
     def __init__(
         self,
@@ -232,6 +242,7 @@ class CrewBidReviewAgent(BidReviewAgent):
             error = _error_for(cause, stage)
             failed = to_review_state({**last, "status": Status.FAILED, "stage": stage, "error": error})
             result = self._result(request_id, failed, started, error)
+        _log_run(req.notice_id, last)
         log.info("[%s] 분석 종료 status=%s stage=%s ai_opinion=%s 소요 %.1f초 | %s", req.notice_id, result.status.value,
                  result.stage.value, result.ai_opinion.value if result.ai_opinion else None,
                  (_now() - started).total_seconds(), result.reason_summary or (result.error.message if result.error else ""))
