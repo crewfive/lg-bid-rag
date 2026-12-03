@@ -1,0 +1,123 @@
+{
+  "notice_id": "R26BK01284664:000",
+  "notice": {
+    "bid_no": "R26BK01284664",
+    "bid_ord": "000",
+    "name": "2026년 예보시스템 개선",
+    "org": "기상청",
+    "amount": 2412727273,
+    "period": null,
+    "deadline_at": "2026-02-24T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01284664&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 대기업 참여제한: 입찰참가자격이 없음 (공고서 p.3 \"「소프트웨어 진흥법」 제48조제4항 규정에 의하여 「독점규제 및 공정거래에 관한 법률」 제31조에 따라 지정된 상호출자 제한기업집단에 속하는 기업도 입찰에 참여할 수 없습니다.\")",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "R26BK01284664_입찰공고서.pdf",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01284664&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 11,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "Summary Note.pdf",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01284664&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "ETC",
+      "parse_status": "SUCCESS",
+      "page_count": 3,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f3",
+      "file_name": "입찰업체 서약서 및 공동책임서.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01284664&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03",
+      "kind": "ETC",
+      "parse_status": "SUCCESS",
+      "page_count": 1,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 대기업 참여제한: 입찰참가자격이 없음 (공고서 p.3 \"「소프트웨어 진흥법」 제48조제4항 규정에 의하여 「독점규제 및 공정거래에 관한 법률」 제31조에 따라 지정된 상호출자 제한기업집단에 속하는 기업도 입찰에 참여할 수 없습니다.\")",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "아니오",
+        "doc_text": "입찰참가자격이 없음",
+        "match": "MATCH",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 3,
+          "quote": "「소프트웨어 진흥법」 제48조제4항 규정에 의하여 「독점규제 및 공정거래에 관한 법률」 제31조에 따라 지정된 상호출자 제한기업집단에 속하는 기업도 입찰에 참여할 수 없습니다.",
+          "label": "공고서 p.3"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "아니오",
+        "doc_text": "문서에 중소기업 참여 제한 문장이 없어 화면값(아니오)으로 판정",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급체를 구성하여 입찰에 참가하는 경우\n-공동이행방식으로만 입찰참여가 가능하",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 3,
+          "quote": "공동수급체를 구성하여 입찰에 참가하는 경우\n-공동이행방식으로만 입찰참여가 가능하",
+          "label": "공고서 p.3"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

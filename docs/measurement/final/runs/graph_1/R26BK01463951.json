@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01463951",
+  "condition": "graph",
+  "round": 1,
+  "overall": "INELIGIBLE",
+  "usage": {
+    "input": 19999,
+    "output": 800
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": null,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "참여 불가. 대기업 참여제한: 본 사업은 30억원미만 사업으로 “대기업인 소프트웨어 사업자가 참여할 수 있는 사업 금액의 하한(과학기술정보통신부 고시)” 고시를 준수하며, 대기업 및 중견기업은 입찰에 참여할 수 없음 (공고서 구간 1)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

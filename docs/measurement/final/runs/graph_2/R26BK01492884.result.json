@@ -1,0 +1,332 @@
+{
+  "notice_id": "R26BK01492884:000",
+  "notice": {
+    "bid_no": "R26BK01492884",
+    "bid_ord": "000",
+    "name": "2026년 지능형 업무관리 플랫폼 구축사업",
+    "org": "행정안전부",
+    "amount": 16648181818,
+    "period": null,
+    "deadline_at": "2026-05-12T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01492884&bidPbancOrd=000"
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "reason_summary": "적합도 보통: 공고는 AI·지능형 분야에 해당하며, 사업금액이 20억 이상으로 적합하나, 사법·수사 분야와 SW가 아닌 용역 기준은 충족하지 않음. (기준 충족 3/5)",
+  "attachments": [
+    {
+      "file_id": "f2",
+      "file_name": "(재공고서)2026년 지능형 업무관리 플랫폼 구축사업_260428.hwpx",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01492884&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 8,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "ELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "예",
+        "doc_text": "상호출자제한 기업집단 참여 허용",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "본 사업은 「소프트웨어진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제5조 제2항에 따라 상호출자제한 기업집단 소속회사를 포함한 모든 소프트웨어사업자의 참여 가능합니다.",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "아니오",
+        "doc_text": "중소기업·소상공인 참여 제한 문구가 없음",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동계약 및 구성방식",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f2",
+          "page": 1,
+          "quote": "공동계약 및 구성방식 (전자)공동이행 가능",
+          "label": "공고서 구간 1"
+        }
+      }
+    ]
+  },
+  "rfp_summary": {
+    "scope": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "period": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "budget": {
+      "amount": 18313000000,
+      "vat_included": true,
+      "evidence": {
+        "source": "HEADER",
+        "file_id": null,
+        "page": null,
+        "quote": "18,313,000,000원",
+        "label": "나라장터 공고 정보 (추정가격 + 부가세)"
+      }
+    },
+    "staffing": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "track_record": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "evaluation": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "cautions": {
+      "text": "기재 없음",
+      "evidence": null
+    },
+    "domains": [
+      "AI_INTELLIGENT"
+    ]
+  },
+  "fitness": {
+    "opinion": "MEDIUM",
+    "opinion_summary": "공고는 AI·지능형 분야에 해당하며, 사업금액이 20억 이상으로 적합하나, 사법·수사 분야와 SW가 아닌 용역 기준은 충족하지 않음.",
+    "criteria": [
+      {
+        "criterion_id": "C1",
+        "criterion": "사법·수사 분야",
+        "result": "NOT_MET",
+        "basis": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "criterion_id": "C2",
+        "criterion": "사업금액 20억 이상",
+        "result": "MET",
+        "basis": "공고 사업금액(추정가격+부가세) 183.1억 ≥ 20억 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C3",
+        "criterion": "SW가 아닌 용역",
+        "result": "NOT_MET",
+        "basis": "세부품명 '정보시스템개발서비스' (대분류 ICT 서비스) → SW 사업 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C4",
+        "criterion": "AI·지능형 분야",
+        "result": "MET",
+        "basis": "공고명에 '지능형' 포함 → AI·지능형 분야 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C5",
+        "criterion": "ISP·ISMP 계획수립",
+        "result": "MET",
+        "basis": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": {
+      "sample_size": 0,
+      "same_org": {
+        "bid_count": 0,
+        "win_count": 0,
+        "notice_count": 1
+      },
+      "similar_projects": {
+        "bid_count": 0,
+        "win_count": 0,
+        "notice_count": 0,
+        "label": null
+      },
+      "basis": "개찰결과 1건 (동일 기관 1건, 유사 공고 0건)"
+    },
+    "competition": {
+      "sample_size": 0,
+      "avg_bidders": null,
+      "incumbent": null,
+      "top_competitors": null,
+      "basis": null
+    },
+    "similar_cases": []
+  },
+  "fit_summary": {
+    "criteria": [
+      {
+        "key": "C1",
+        "label": "사법·수사 분야",
+        "fact": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "key": "C2",
+        "label": "사업금액 20억 이상",
+        "fact": "공고 사업금액(추정가격+부가세) 183.1억 ≥ 20억 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 10 / 13, 응찰 안 한 사업 중 2 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C3",
+        "label": "SW가 아닌 용역",
+        "fact": "세부품명 '정보시스템개발서비스' (대분류 ICT 서비스) → SW 사업 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C4",
+        "label": "AI·지능형 분야",
+        "fact": "공고명에 '지능형' 포함 → AI·지능형 분야 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 7 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C5",
+        "label": "ISP·ISMP 계획수립",
+        "fact": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 3 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": [
+      {
+        "key": "same_org",
+        "label": "동일 수요기관 이력",
+        "fact": "과거 공고 1건 중 LG CNS 응찰 0건, 낙찰 0건",
+        "reference": "개찰결과 1건 (동일 기관 1건, 유사 공고 0건)",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "similar_projects",
+        "label": "유사 사업 이력",
+        "fact": "유사 공고 없음",
+        "reference": "유사 공고 선정은 유사 공고 매칭 Agent, 건수는 개찰결과에서 계산",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "competition": [
+      {
+        "key": "avg_bidders",
+        "label": "평균 응찰 업체 수",
+        "fact": "응찰 명단이 있는 유사 공고 없음",
+        "reference": null,
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "incumbent",
+        "label": "직전 사업 낙찰자",
+        "fact": "직전 사업을 찾지 못함",
+        "reference": null,
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "limits": [
+      "기준표_2026 사업 사례 18건(LG 탈락 2건)에서 센 비율이라 참고값입니다",
+      "기준표에 '사례 적음'으로 표시된 기준: 사법·수사 분야, ISP·ISMP 계획수립",
+      "표본 3건 미만: 동일 수요기관 이력, 유사 사업 이력, 평균 응찰 업체 수"
+    ],
+    "score": 50.0,
+    "score_provisional": false
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "question": "이 사업에 필요한 인력은 어떻게 되는가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q2",
+      "question": "이 사업의 수익성은 어떻게 평가되는가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q3",
+      "question": "경쟁사는 누구이며, 이 사업에서의 경쟁 강도는 어떤가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q4",
+      "question": "이 사업의 전략적 중요성은 무엇인가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    }
+  ],
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": "2026-12-03T20:54:10.091122+09:00"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01648665",
+  "condition": "graph",
+  "round": 2,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 64215,
+    "output": 1466
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "score": 50.0,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 보통: 공고는 AI·지능형 분야와 사업금액 기준을 충족하지만, 사법·수사 분야와 SW가 아닌 용역 기준은 미충족입니다. LG의 과거 유사 사업에서 AI·지능형 분야에서의 성공 사례가 있으며, 사업금액도 적합합니다. (기준 충족 3/5)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

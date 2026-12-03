@@ -1,0 +1,35 @@
+{
+  "bid_no": "R26BK01534680",
+  "condition": "graph",
+  "round": 1,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 75109,
+    "output": 2121
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "score": 75.0,
+  "error": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 높음: 본 사업은 경찰 수사지원 AI 고도화 사업으로, LG CNS의 사법·수사 분야 경험과 AI·지능형 분야에서의 참여 이력이 긍정적입니다. 그러나 SW 사업으로 분류되어 NOT_MET 판정을 받았습니다. (기준 충족 4/5)",
+  "note": "12-03 측정 도구 버그(동시 실행 State 혼입)로 검색 상태·R3·R2 기록 삭제. 판정·상태·토큰·점수는 유효"
+}

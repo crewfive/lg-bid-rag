@@ -1,0 +1,114 @@
+{
+  "notice_id": "R26BK01325836:000",
+  "notice": {
+    "bid_no": "R26BK01325836",
+    "bid_ord": "000",
+    "name": "2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역",
+    "org": "재단법인 서울관광재단",
+    "amount": 173159091,
+    "period": null,
+    "deadline_at": "2026-03-03T11:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01325836&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 대기업 참여제한: 본 사업은「소프트웨어 진흥법」에 의한「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」(과학기술정보통신부고시)이 적용되는 사업으로 대기업은 입찰에 참여할 수 없습니다. (제안요청서 구간 16 \"니다.\n  ❍ 본 사업은「소프트웨어 진흥법」에 의한「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」(과학기술정보통신부 고시)이 적용되는 사업으로 대기업은 입찰에 참여할 수 없\")",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "1. 입찰공고문_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01325836&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 3,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f3",
+      "file_name": "2. 제안요청서_2026 서울 MICE 홈페이지 및 종합지원시스템 통합 유지보수 용역.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01325836&bidPbancOrd=000&fileType=&fileSeq=3&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 39,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 대기업 참여제한: 본 사업은「소프트웨어 진흥법」에 의한「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」(과학기술정보통신부고시)이 적용되는 사업으로 대기업은 입찰에 참여할 수 없습니다. (제안요청서 구간 16 \"니다.\n  ❍ 본 사업은「소프트웨어 진흥법」에 의한「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」(과학기술정보통신부 고시)이 적용되는 사업으로 대기업은 입찰에 참여할 수 없\")",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "본 사업은「소프트웨어 진흥법」에 의한「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」(과학기술정보통신부고시)이 적용되는 사업으로 대기업은 입찰에 참여할 수 없습니다.",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f3",
+          "page": 16,
+          "quote": "니다.\n  ❍ 본 사업은「소프트웨어 진흥법」에 의한「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」(과학기술정보통신부 고시)이 적용되는 사업으로 대기업은 입찰에 참여할 수 없",
+          "label": "제안요청서 구간 16"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "중·소기업·소상공인 확인서 (전자입찰서 제출 마감일 전일까지 발급된 것으로 유효기간 내에 있어야 함)를 소지한 자로서 <중·소기업·소상공인 확인서>는 중소기업제품 공공구매 종합정보망(http://smpp.go.kr) 에서 확인하며 확인이 되지 않을 경우 입찰 참가자격이 없습니다.",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f3",
+          "page": 15,
+          "quote": "중·소기업·소상공인 확인서 (전자입찰서 제출 마감일 전일까지 발급된 것으로 유효기간 내에 있어야 함)를 소지한 자로서 <중·소기업·소상공인 확인서>는 중소기업제품 공공구매 종합정보망(http://smpp.go.kr) 에서 확인하며 확인이 되지 않을 경우 입찰 참가자격이 없습니다.",
+          "label": "제안요청서 구간 15"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f3",
+          "page": 16,
+          "quote": "본 용역은 공동계약 및 하도급을 허용하지 않음",
+          "label": "제안요청서 구간 16"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

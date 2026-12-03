@@ -1,0 +1,51 @@
+{
+  "bid_no": "R26BK01555876",
+  "condition": "graph",
+  "round": 1,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 125484,
+    "output": 2041
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": 25.0,
+  "error": null,
+  "retrieval": {
+    "r1_index": "FOUND",
+    "r1_qualification": "FOUND",
+    "r3": "FOUND",
+    "r1_rfp": "FOUND",
+    "r2_candidates": "NOT_RUN",
+    "r2_suitability_references": "NOT_RUN"
+  },
+  "r3_ids": [
+    "R3:새 후보 선례(추가):3:R25BK00741336",
+    "R3:새 후보 선례(추가):31:R26BK01547755",
+    "R3:새 후보 선례(추가):16:R25BK00694790",
+    "R3:새 후보 선례(추가):9:R25BK00827135",
+    "R3:새 후보 선례(추가):39:R26BK01366813"
+  ],
+  "r2_ids": [],
+  "r2_query": "",
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 낮음: 공고명에 '정보화 전략계획'이 포함되어 있으며, 사업금액이 15.0억으로 10억 이상이므로 ISP·ISMP 계획수립 기준은 충족합니다. 그러나 다른 기준들은 충족하지 않아 LG의 응찰 적합성이 낮습니다. (기준 충족 1/5)"
+}

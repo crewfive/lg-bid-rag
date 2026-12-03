@@ -1,0 +1,114 @@
+{
+  "notice_id": "R25BK00587559:000",
+  "notice": {
+    "bid_no": "R25BK00587559",
+    "bid_ord": "000",
+    "name": "2025년 비로소 시스템 통합 유지관리",
+    "org": "한국장애인개발원",
+    "amount": 196998182,
+    "period": null,
+    "deadline_at": "2025-01-31T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00587559&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 대기업 참여제한: ❍ 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여 제한(소프트웨어사업자 일반 현황 관리확인서 상의 ‘공공 소프트웨어사업 입찰참여 제한금액: 없음’으로 확인)하며, 중소기업 및 중기업만 입찰 참가 가능하다. (제안요청서 구간 12)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "1. 입찰공고문.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00587559&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 1,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "2. 제안요청서(2025년 비로소 시스템 통합 유지관리).hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00587559&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 27,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 대기업 참여제한: ❍ 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여 제한(소프트웨어사업자 일반 현황 관리확인서 상의 ‘공공 소프트웨어사업 입찰참여 제한금액: 없음’으로 확인)하며, 중소기업 및 중기업만 입찰 참가 가능하다. (제안요청서 구간 12)",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "❍ 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여 제한(소프트웨어사업자 일반 현황 관리확인서 상의 ‘공공 소프트웨어사업 입찰참여 제한금액: 없음’으로 확인)하며, 중소기업 및 중기업만 입찰 참가 가능하다.",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f2",
+          "page": 12,
+          "quote": "❍ 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여 제한(소프트웨어사업자 일반 현황 관리확인서 상의 ‘공공 소프트웨어사업 입찰참여 제한금액: 없음’으로 확인)하며, 중소기업 및 중기업만 입찰 참가 가능하다.",
+          "label": "제안요청서 구간 12"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "값 없음",
+        "doc_text": "면허제한정보 API에 등록업종 조건이 없습니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "참여를 중소기업·소상공인으로 한정하는 문장 → LG CNS 참여 불가 (코드 확인, 불가-3)",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f2",
+          "page": 12,
+          "quote": "❍ 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여 제한(소프트웨어사업자 일반 현황 관리확인서 상의 ‘공공 소프트웨어사업 입찰참여 제한금액: 없음’으로 확인)하며, 중소기업 및 중기업만 입찰 참가 가능하다.",
+          "label": "제안요청서 구간 12"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "RFP",
+          "file_id": "f2",
+          "page": 12,
+          "quote": "❍ 본 사업은 하도급 및 공동사업(공동이행방식)을 불허하는 사업임",
+          "label": "제안요청서 구간 12"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

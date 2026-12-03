@@ -1,0 +1,57 @@
+{
+  "bid_no": "R26BK01545165",
+  "condition": "graph",
+  "round": 1,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 132714,
+    "output": 3469
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": 22.2,
+  "error": null,
+  "retrieval": {
+    "r1_index": "FOUND",
+    "r1_qualification": "FOUND",
+    "r3": "FOUND",
+    "r1_rfp": "FOUND",
+    "r2_candidates": "FOUND",
+    "r2_suitability_references": "FOUND"
+  },
+  "r3_ids": [
+    "R3:새 후보 선례(추가):3:R25BK00741336",
+    "R3:새 후보 선례(추가):6:R25BK00827634",
+    "R3:새 후보 선례(추가):33:R26BK01544932",
+    "R3:새 후보 선례(추가):9:R25BK00827135",
+    "R3:새 후보 선례(추가):8:R25BK00814126"
+  ],
+  "r2_ids": [
+    "R2:R26BK01422662:000:scope_review",
+    "R2:R26BK01434800:000:task_summary",
+    "R2:R25BK00637705:000:task_summary",
+    "R2:R26BK01456263:000:task_summary",
+    "R2:R25BK00587559:000:task_summary"
+  ],
+  "r2_query": "네트워크시스템의 유지정비 업무 범위는 우리 대학교 효성캠퍼스(하양), 유스티노캠퍼스(남산동), 루가캠퍼스(대명동), 인성수련원(경주), 평생교육원(감삼동), 로봇캠퍼스(경산산학융합지구)에 위치한 네트워크시스템이 주요 대상 범위가 되며, 전체 네트워크시스템 구성도는 별도 열람.",
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 낮음: 공고는 네트워크 시스템 유지정비 사업으로, LG CNS의 과거 유사 사업 실적과 비교할 때 적합성이 낮은 것으로 판단됩니다. (기준 충족 1/5)"
+}

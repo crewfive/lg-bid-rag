@@ -1,0 +1,57 @@
+{
+  "bid_no": "R26BK01547046",
+  "condition": "graph",
+  "round": 1,
+  "overall": "ELIGIBLE",
+  "usage": {
+    "input": 85495,
+    "output": 2754
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": 44.4,
+  "error": null,
+  "retrieval": {
+    "r1_index": "FOUND",
+    "r1_qualification": "FOUND",
+    "r3": "FOUND",
+    "r1_rfp": "FOUND",
+    "r2_candidates": "FOUND",
+    "r2_suitability_references": "FOUND"
+  },
+  "r3_ids": [
+    "R3:새 후보 선례(추가):3:R25BK00741336",
+    "R3:새 후보 선례(추가):28:R25BK00669768",
+    "R3:새 후보 선례(추가):6:R25BK00827634",
+    "R3:새 후보 선례(추가):36:R26BK01463951",
+    "R3:새 후보 선례(추가):11:R26BK01481598"
+  ],
+  "r2_ids": [
+    "R2:R25BK00567308:000:task_summary",
+    "R2:R25BK00805428:000:task_summary",
+    "R2:R25BK00589180:000:task_summary",
+    "R2:R25BK01251416:000:task_summary",
+    "R2:R26BK01302656:000:task_summary"
+  ],
+  "r2_query": "지능형 차세대 학자금통합지원시스템 구축을 위한 재단 및 관련 부처 제도·법령 분석 및 개선점 제시",
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "적합도 낮음: 공고는 LG CNS의 응찰 가능성이 있으며, 특히 ISMP 및 AI 분야에서의 경험이 긍정적으로 작용할 것으로 보입니다. 유사 사업 수행 실적이 있으며, 사업금액도 적합합니다. (기준 충족 3/5)"
+}

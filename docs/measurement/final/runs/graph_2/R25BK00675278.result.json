@@ -1,0 +1,105 @@
+{
+  "notice_id": "R25BK00675278:000",
+  "notice": {
+    "bid_no": "R25BK00675278",
+    "bid_ord": "000",
+    "name": "[중개] 평가·측정이 가능한 신경재활 및 운동학습 모델 기반 상지재활로봇의 고도화 및 시험검사",
+    "org": "보건복지부 국립재활원",
+    "amount": 417350909,
+    "period": null,
+    "deadline_at": "2025-04-02T10:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R25BK00675278&bidPbancOrd=000"
+  },
+  "status": "WAITING_HUMAN",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "HOLD",
+  "reason_summary": "대기업 참여제한: 근거가 부족하므로 확인이 필요합니다",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "입찰공고서(1169)(국가+일반+수평+장기)_국립재활원.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R25BK00675278&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 5,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "NEEDS_CHECK",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": "대기업 참여제한: 근거가 부족하므로 확인이 필요합니다",
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "아니오",
+        "doc_text": "대기업 참여 가능 표시가 'NO'로 되어 있어 확인이 필요합니다.",
+        "match": "MISMATCH",
+        "verdict": "NEEDS_CHECK",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "학술.연구용역/1169",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "아니오",
+        "doc_text": "문서에 중소기업 참여 제한 문장이 없어 화면값(아니오)으로 판정",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "상세 화면"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "bid_no": "R25BK00587559",
+  "condition": "graph",
+  "round": 1,
+  "overall": "INELIGIBLE",
+  "usage": {
+    "input": 20581,
+    "output": 1113
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "score": null,
+  "error": null,
+  "retrieval": {
+    "r1_index": "FOUND",
+    "r1_qualification": "FOUND",
+    "r3": "FOUND"
+  },
+  "r3_ids": [
+    "R3:새 후보 선례(추가):24:R25BK00567308"
+  ],
+  "r2_ids": [],
+  "r2_query": null,
+  "conditions": [
+    {
+      "item": "LARGE_COMPANY",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "INDUSTRY",
+      "verdict": "ELIGIBLE"
+    },
+    {
+      "item": "SME_COMPETITION",
+      "verdict": "INELIGIBLE"
+    },
+    {
+      "item": "JOINT_CONTRACT",
+      "verdict": "ELIGIBLE"
+    }
+  ],
+  "reason": "참여 불가. 대기업 참여제한: ❍ 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업 참여 지원) 및 「중소 소프트웨어사업자의 사업 참여 지원에 관한 지침」 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여 제한(소프트웨어사업자 일반 현황 관리확인서 상의 ‘공공 소프트웨어사업 입찰참여 제한금액: 없음’으로 확인)하며, 중소기업 및 중기업만 입찰 참가 가능하다. (제안요청서 구간 12)"
+}

@@ -1,0 +1,388 @@
+{
+  "notice_id": "R26BK01422662:000",
+  "notice": {
+    "bid_no": "R26BK01422662",
+    "bid_ord": "000",
+    "name": "2026년 교육시설통합정보망 서비스 상담센터 위탁 운영 용역",
+    "org": "한국교육시설안전원",
+    "amount": 313190909,
+    "period": "2026. 5. 1. ∼ 2027. 2. 28.까지(약 10개월)",
+    "deadline_at": "2026-04-06T14:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01422662&bidPbancOrd=000"
+  },
+  "status": "DONE",
+  "stage": "FITNESS",
+  "ai_opinion": "RECOMMEND_REVIEW",
+  "reason_summary": "적합도 보통: 공고는 상담센터 운영 및 전화상담 서비스 품질 제고를 위한 위탁 용역으로, LG CNS의 유사한 사업 수행 경험이 있으며, 사업 범위와 요구 실적이 충족됩니다. (기준 충족 2/5)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "(붙임1) 입찰공고문.pdf",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01422662&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 7,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "(붙임2) 제안요청서.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01422662&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 19,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "ELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": null,
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "값 없음",
+        "doc_text": "입찰참가자격(다음자격기준을모두충족하는업체)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "입찰참가자격(다음자격기준을모두충족하는업체)",
+          "label": "공고서 p.2"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "기타자유업종/9999",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "값 없음",
+        "doc_text": "입찰참가자격 조항에 중소기업·소상공인 한정이 없음 → 중소기업 참여 제한 없음 (다른 곳의 관련 문장 5개는 서류 목록·안내, 코드 확인, 가능-7)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "입찰참가자격 조항 확인"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 2,
+          "quote": "공동수급및하도급 불허",
+          "label": "공고서 p.2"
+        }
+      }
+    ]
+  },
+  "rfp_summary": {
+    "scope": {
+      "text": "상담센터 운영 및 전화상담 서비스 품질 제고를 위한 위탁 용역.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f2",
+        "page": 1,
+        "quote": "❍ 상담 전문업체를 활용한 위탁 용역으로 체계적인 상담 관리, 상담원 교육, 서비스 성과관리 등 전화상담 서비스 품질 제고",
+        "label": "제안요청서 구간 1"
+      }
+    },
+    "period": {
+      "text": "2026. 5. 1. ∼ 2027. 2. 28.까지(약 10개월)",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f2",
+        "page": 1,
+        "quote": "사업기간 : 2026. 5. 1. ∼ 2027. 2. 28.까지(약 10개월)",
+        "label": "제안요청서 구간 1"
+      }
+    },
+    "budget": {
+      "amount": 344510000,
+      "vat_included": true,
+      "evidence": {
+        "source": "HEADER",
+        "file_id": null,
+        "page": null,
+        "quote": "344,510,000원",
+        "label": "나라장터 공고 정보 (추정가격 + 부가세)"
+      }
+    },
+    "staffing": {
+      "text": "상담원 및 관리자의 적정 인력운용 방안 요구.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f2",
+        "page": 6,
+        "quote": "○ 본 사업과 관련하여 투입되는 인력의 구성, 조직체계 수립방법 등을 제시하여야 함",
+        "label": "제안요청서 구간 6"
+      }
+    },
+    "track_record": {
+      "text": "최근 3년간 유사분야 수행 실적 요구.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f2",
+        "page": 9,
+        "quote": "사업수행실적 ∘ 최근 3년간 중앙부처, 자치단체, 공공기관, 민간 등의 운영위탁 실적 및 규모",
+        "label": "제안요청서 구간 9"
+      }
+    },
+    "evaluation": {
+      "text": "기술평가(90%)와 가격평가(10%)를 종합적으로 평가.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f2",
+        "page": 8,
+        "quote": "가. 기술평가와 가격평가를 실시하여 종합평가점수로 평가",
+        "label": "제안요청서 구간 8"
+      }
+    },
+    "cautions": {
+      "text": "하도급 금지 및 보안 관리 요구.",
+      "evidence": {
+        "source": "RFP",
+        "file_id": "f2",
+        "page": 11,
+        "quote": "❍ 본 사업은 공동수급 및 하도급을 금지한다.",
+        "label": "제안요청서 구간 11"
+      }
+    },
+    "domains": [
+      "NON_SW"
+    ]
+  },
+  "fitness": {
+    "opinion": "MEDIUM",
+    "opinion_summary": "공고는 상담센터 운영 및 전화상담 서비스 품질 제고를 위한 위탁 용역으로, LG CNS의 유사한 사업 수행 경험이 있으며, 사업 범위와 요구 실적이 충족됩니다.",
+    "criteria": [
+      {
+        "criterion_id": "C1",
+        "criterion": "사법·수사 분야",
+        "result": "NOT_MET",
+        "basis": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "criterion_id": "C2",
+        "criterion": "사업금액 20억 이상",
+        "result": "NOT_MET",
+        "basis": "공고 사업금액(추정가격+부가세) 3.4억 < 20억 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C3",
+        "criterion": "SW가 아닌 용역",
+        "result": "MET",
+        "basis": "세부품명 '고객센터운영서비스' (대분류 행사관리 및 기타 사업 지원서비스) → SW가 아닌 용역 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C4",
+        "criterion": "AI·지능형 분야",
+        "result": "NOT_MET",
+        "basis": "공고명에 AI·지능형 분야 키워드 없음 (코드 판정)",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "criterion_id": "C5",
+        "criterion": "ISP·ISMP 계획수립",
+        "result": "MET",
+        "basis": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": {
+      "sample_size": 2,
+      "same_org": null,
+      "similar_projects": {
+        "bid_count": 0,
+        "win_count": 0,
+        "notice_count": 2,
+        "label": "인천도시공사 정보통신망 서비스 구축 및 유지관리 용역 외 1건"
+      },
+      "basis": "개찰결과 2건 (동일 기관 0건, 유사 공고 2건)"
+    },
+    "competition": {
+      "sample_size": 2,
+      "avg_bidders": 2.0,
+      "incumbent": null,
+      "top_competitors": [
+        "주식회사 케이티",
+        "에스케이브로드밴드 주식회사",
+        "주식회사 엘지유플러스"
+      ],
+      "basis": "유사 공고 2건"
+    },
+    "similar_cases": [
+      {
+        "bid_no": "R26BK01263679",
+        "name": "인천도시공사 정보통신망 서비스 구축 및 유지관리 용역",
+        "result": "주식회사 케이티 낙찰 (LG CNS 미참여)",
+        "why_similar": "상담센터 운영과 전화 서비스 품질 제고를 위한 유사한 통신 서비스 사업이다.",
+        "why_not_followed": null
+      }
+    ]
+  },
+  "fit_summary": {
+    "criteria": [
+      {
+        "key": "C1",
+        "label": "사법·수사 분야",
+        "fact": "공고명에 사법·수사 분야 키워드 없음 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": true
+      },
+      {
+        "key": "C2",
+        "label": "사업금액 20억 이상",
+        "fact": "공고 사업금액(추정가격+부가세) 3.4억 < 20억 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 10 / 13, 응찰 안 한 사업 중 2 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C3",
+        "label": "SW가 아닌 용역",
+        "fact": "세부품명 '고객센터운영서비스' (대분류 행사관리 및 기타 사업 지원서비스) → SW가 아닌 용역 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 4 / 13, 응찰 안 한 사업 중 0 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C4",
+        "label": "AI·지능형 분야",
+        "fact": "공고명에 AI·지능형 분야 키워드 없음 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 7 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "NOT_MET",
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "C5",
+        "label": "ISP·ISMP 계획수립",
+        "fact": "공고명에 계획수립 키워드 없음 → 계획수립 사업 아님 (코드 판정)",
+        "reference": "기준표_2026: LG 응찰 사업 중 3 / 13, 응찰 안 한 사업 중 3 / 5",
+        "result": "MET",
+        "evidence": null,
+        "few_samples": true
+      }
+    ],
+    "history": [
+      {
+        "key": "same_org",
+        "label": "동일 수요기관 이력",
+        "fact": "개찰결과에 같은 수요기관의 과거 공고 없음",
+        "reference": "개찰결과 2건 (동일 기관 0건, 유사 공고 2건)",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "similar_projects",
+        "label": "유사 사업 이력",
+        "fact": "유사 공고 2건(인천도시공사 정보통신망 서비스 구축 및 유지관리 용역 외 1건) 중 LG CNS 응찰 0건, 낙찰 0건",
+        "reference": "유사 공고 선정은 유사 공고 매칭 Agent, 건수는 개찰결과에서 계산",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "competition": [
+      {
+        "key": "avg_bidders",
+        "label": "평균 응찰 업체 수",
+        "fact": "응찰 명단이 있는 유사 공고 2건 평균 2.0곳",
+        "reference": "유사 공고 2건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "incumbent",
+        "label": "직전 사업 낙찰자",
+        "fact": "직전 사업을 찾지 못함",
+        "reference": null,
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      },
+      {
+        "key": "top_competitors",
+        "label": "유사 공고 응찰 상위 업체",
+        "fact": "주식회사 케이티, 에스케이브로드밴드 주식회사, 주식회사 엘지유플러스",
+        "reference": "유사 공고 2건",
+        "result": null,
+        "evidence": null,
+        "few_samples": false
+      }
+    ],
+    "limits": [
+      "기준표_2026 사업 사례 18건(LG 탈락 2건)에서 센 비율이라 참고값입니다",
+      "기준표에 '사례 적음'으로 표시된 기준: 사법·수사 분야, ISP·ISMP 계획수립",
+      "표본 3건 미만: 동일 수요기관 이력, 유사 사업 이력, 평균 응찰 업체 수"
+    ],
+    "score": 50.0,
+    "score_provisional": false
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "question": "상담원 및 관리자의 인력 여유는 어떻게 되는가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q2",
+      "question": "이 사업의 수익성은 어떻게 평가되는가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    },
+    {
+      "question_id": "q3",
+      "question": "경쟁사 대비 LG CNS의 전략은 무엇인가?",
+      "source_item": "staffing",
+      "source_label": "② 요구 인력"
+    }
+  ],
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": "2026-12-03T20:44:30.016485+09:00"
+  }
+}

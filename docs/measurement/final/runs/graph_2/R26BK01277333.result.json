@@ -1,0 +1,114 @@
+{
+  "notice_id": "R26BK01277333:000",
+  "notice": {
+    "bid_no": "R26BK01277333",
+    "bid_ord": "000",
+    "name": "2026년 불법주정차 통합관리시스템 유지관리 용역(긴급)",
+    "org": "전남광주통합특별시 순천시",
+    "amount": 117745455,
+    "period": null,
+    "deadline_at": "2026-01-21T12:00:00+09:00",
+    "source_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01277333&bidPbancOrd=000"
+  },
+  "status": "EARLY_EXIT",
+  "stage": "ELIGIBILITY",
+  "ai_opinion": "RECOMMEND_EXCLUDE",
+  "reason_summary": "참여 불가. 중기간경쟁제품: 3)「중소기업기본법」제2조에 따른 중소기업자 또는 「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중·소기업 범위 및 확인에 관한 규정」에 따라 발급된 중소기업 또는 소상공인 확인서 및 「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제9조 및 같은 법 시행령 제10조에 의한 직접생산확인증명서[정보시스템유지관리서비스(8111189901) 및 소프트웨어유지 및 지원서비스(8111229901)]를 소지한 업체 (공고서 구간 1)",
+  "attachments": [
+    {
+      "file_id": "f1",
+      "file_name": "공고문-2026년 불법주정차 통합관리시스템 유지관리 용역.hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01277333&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=03",
+      "kind": "NOTICE_DOC",
+      "parse_status": "SUCCESS",
+      "page_count": 2,
+      "fail_reason": null
+    },
+    {
+      "file_id": "f2",
+      "file_name": "2026년 불법 주정차 통합관리시스템 유지관리 용역 과업지시서 (최종).hwp",
+      "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01277333&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=03",
+      "kind": "RFP",
+      "parse_status": "SUCCESS",
+      "page_count": 12,
+      "fail_reason": null
+    }
+  ],
+  "eligibility": {
+    "overall": "INELIGIBLE",
+    "unconfirmed": false,
+    "early_exit_reason": "참여 불가. 중기간경쟁제품: 3)「중소기업기본법」제2조에 따른 중소기업자 또는 「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중·소기업 범위 및 확인에 관한 규정」에 따라 발급된 중소기업 또는 소상공인 확인서 및 「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제9조 및 같은 법 시행령 제10조에 의한 직접생산확인증명서[정보시스템유지관리서비스(8111189901) 및 소프트웨어유지 및 지원서비스(8111229901)]를 소지한 업체 (공고서 구간 1)",
+    "waiting_reason": null,
+    "human_review": null,
+    "conditions": [
+      {
+        "item": "LARGE_COMPANY",
+        "item_label": "대기업 참여제한",
+        "screen_text": "칸 없음",
+        "doc_text": "'대기업'·'상호출자' 문장 2개가 있으나 참여 제한인지 판단하지 못함 (AI 판단: 본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업참여 지원) 및 중소 소프트웨어사업자의 사업 참여 지원에 관한 지침 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여가 제한됩니다.)",
+        "match": "MISMATCH",
+        "verdict": "NEEDS_CHECK",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "본 사업은 20억원 미만 사업으로 「소프트웨어 진흥법」 제48조(중소 소프트웨어사업자의 사업참여 지원) 및 중소 소프트웨어사업자의 사업 참여 지원에 관한 지침 제2조, 제3조에 따라 대기업 및 중견기업인 소프트웨어 사업자의 입찰 참여가 제한됩니다.",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "INDUSTRY",
+        "item_label": "업종제한",
+        "screen_text": "정보통신공사업/0036, 소프트웨어사업자(컴퓨터관련서비스사업)/1468",
+        "doc_text": "공고의 등록업종 조건을 LG CNS가 충족합니다.",
+        "match": "MATCH",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "SCREEN",
+          "file_id": null,
+          "page": null,
+          "quote": null,
+          "label": "면허제한정보 · 등록업종 대조"
+        }
+      },
+      {
+        "item": "SME_COMPETITION",
+        "item_label": "중기간경쟁제품",
+        "screen_text": "칸 없음",
+        "doc_text": "3)「중소기업기본법」제2조에 따른 중소기업자 또는 「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중·소기업 범위 및 확인에 관한 규정」에 따라 발급된 중소기업 또는 소상공인 확인서 및 「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제9조 및 같은 법 시행령 제10조에 의한 직접생산확인증명서[정보시스템유지관리서비스(8111189901) 및 소프트웨어유지 및 지원서비스(8111229901)]를 소지한 업체",
+        "match": "DOC_PRIORITY",
+        "verdict": "INELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "3)「중소기업기본법」제2조에 따른 중소기업자 또는 「소상공인 보호 및 지원에 관한 법률」 제2조에 따른 소상공인으로서「중·소기업 범위 및 확인에 관한 규정」에 따라 발급된 중소기업 또는 소상공인 확인서 및 「중소기업제품 구매촉진 및 판로지원에 관한 법률」 제9조 및 같은 법 시행령 제10조에 의한 직접생산확인증명서[정보시스템유지관리서비스(8111189901) 및 소프트웨어유지 및 지원서비스(8111229901)]를 소지한 업체",
+          "label": "공고서 구간 1"
+        }
+      },
+      {
+        "item": "JOINT_CONTRACT",
+        "item_label": "공동수급",
+        "screen_text": "값 없음",
+        "doc_text": "공동수급 여부는 참여 자격을 막지 않음 (LG CNS 단독 입찰 가능)",
+        "match": "DOC_PRIORITY",
+        "verdict": "ELIGIBLE",
+        "evidence": {
+          "source": "NOTICE_DOC",
+          "file_id": "f1",
+          "page": 1,
+          "quote": "본 사업은 공동수급이 허용되지 않는 단독입찰 참가사업입니다.",
+          "label": "공고서 구간 1"
+        }
+      }
+    ]
+  },
+  "rfp_summary": null,
+  "fitness": null,
+  "fit_summary": null,
+  "questions": null,
+  "error": null,
+  "meta": {
+    "bid_result_queried_at": null
+  }
+}
