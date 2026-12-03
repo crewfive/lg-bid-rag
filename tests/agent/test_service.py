@@ -94,6 +94,86 @@ async def test_no_candidates_skips_matcher():
     assert "match_similar" not in runner.calls and res.fitness.history.sample_size == 0
 
 
+@pytest.mark.parametrize("outcome", ["FOUND", "EMPTY", "FAILED"])
+async def test_service_r2_search_outcome_controls_matching(outcome, monkeypatch):
+    """서비스 경로에서 R2 후보만 매칭에 쓰고, 빈 결과와 검색 실패는 매칭을 생략한다."""
+    import rag.workflow.graph as graph
+    from agent.agents.fitness.output import DraftSimilarCase
+    from agent.flow.flow import match_candidates
+    from agent.sources.bid_results import BidResult, FixtureBidResultSource
+    from rag.common import RetrievalError
+
+    candidate = {
+        "id": "R2:PAST:000:task_summary", "text": "과거 정보시스템 구축", "score": 0.2,
+        "metadata": {"bid_no": "PAST", "bid_ord": "000", "title": "과거 사업",
+                     "agency": "과거 기관", "posted_at": 20250101},
+    }
+    candidates = [candidate] if outcome == "FOUND" else []
+    searched = []
+    retrieval_error = (RetrievalError("R2", "config_error", "test unavailable").to_state()
+                       if outcome == "FAILED" else None)
+
+    def search_r2(state, **kwargs):
+        searched.append(kwargs)
+        return {"r2_candidates": candidates, "retrieval_status": {
+            **state.get("retrieval_status", {}), "r2_candidates": {
+                "outcome": outcome, "attempts": 1, "error": retrieval_error, "fallback": None}}}
+
+    monkeypatch.setattr(graph, "search_r2_candidates", search_r2)
+    # tests/conftest.py는 서비스 테스트에서 후보 인자를 버리므로 이 테스트만 실제 함수를 연결한다.
+    monkeypatch.setattr(graph, "match_candidates", match_candidates)
+    monkeypatch.setattr(graph, "get_r2_suitability_references", lambda state, **_kwargs: {
+        "r2_suitability_references": [], "retrieval_status": {
+            **state.get("retrieval_status", {}), "r2_suitability_references": {
+                "outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}})
+
+    runner = fake_for(DONE_FID)
+    original_review_fitness = runner.review_fitness
+
+    def review_fitness(**kwargs):
+        draft = original_review_fitness(**kwargs)
+        return draft.model_copy(update={"similar_cases": [
+            DraftSimilarCase(bid_no=row.bid_no, why_similar=why) for row, why in kwargs["similar"]]})
+
+    runner.review_fitness = review_fitness
+    request = load_request(DONE_FID, DONE_SCREEN)
+    agent = make_agent(runner)
+    agent.bid_source = FixtureBidResultSource(rows=[BidResult(
+        bid_no="PAST", name="과거 사업", org="과거 기관",
+        posted_at=request.notice.posted_at.date().replace(year=2025),
+        contract="경쟁", outcome="낙찰")])
+    original_bid_search = agent.bid_source.search
+    bid_searches = []
+
+    def bid_search(**kwargs):
+        rows = original_bid_search(**kwargs)
+        bid_searches.append((kwargs, rows))
+        return rows
+
+    agent.bid_source.search = bid_search
+    result = await agent.analyze(request)
+
+    assert len(searched) == 1 and searched[0]["agency"] == (request.notice.demand_org or request.notice.org)
+    assert result.status is Status.DONE and result.error is None
+    assert result.stage is Stage.FITNESS and result.rfp_summary is not None and result.fitness is not None
+    assert result.fit_summary is not None and result.meta.bid_result_queried_at is not None
+    assert "review_fitness" in runner.calls
+    assert len(bid_searches) == 1
+    assert bid_searches[0][0]["before"] == request.notice.posted_at.date()
+    assert [row.bid_no for row in bid_searches[0][1]] == ["PAST"]
+    assert result.fitness.history.sample_size == (1 if outcome == "FOUND" else 0)
+    if outcome == "FOUND":
+        assert runner.calls.count("match_similar") == 1
+        assert [row.bid_no for row in runner.last_kwargs["match_similar"]["candidates"]] == ["PAST"]
+        assert runner.last_kwargs["match_similar"]["summaries"] == {"PAST": candidate["text"]}
+        assert [row.bid_no for row, _ in runner.last_kwargs["review_fitness"]["similar"]] == ["PAST"]
+        assert [case.bid_no for case in result.fitness.similar_cases] == ["PAST"]
+    else:
+        assert "match_similar" not in runner.calls
+        assert runner.last_kwargs["review_fitness"]["similar"] == []
+        assert result.fitness.similar_cases == []
+
+
 async def test_resume_eligible_continues_from_rfp():
     first, _, _ = await run("fx_kimst_maint")
     runner = fake_for("fx_kimst_maint")
