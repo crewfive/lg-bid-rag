@@ -278,9 +278,9 @@ class CrewBidReviewAgent(BidReviewAgent):
         )
 
     def _log_score(self, request_id: str, s: ReviewState) -> Score:
-        """종합 점수를 계산해 돌려준다. 항목별 집계(A/B/C)는 응답에 넣지 않고 로그로만 남긴다."""
+        """종합 점수를 계산해 돌려준다. 항목별 집계(A/B)는 응답에 넣지 않고 로그로만 남긴다."""
         elig = s.eligibility
-        score = compute_score(s.fitness.criteria, s.fitness.history, s.fitness.competition,
+        score = compute_score(s.fitness.criteria, s.fitness.history,
                               provisional=elig.unconfirmed or elig.overall is not Overall.ELIGIBLE)
         head = f"[score] request_id={request_id} notice_id={s.request.notice_id}"
         log.info("%s\n%s", head, "\n".join(score_log_lines(score)))

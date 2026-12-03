@@ -183,7 +183,7 @@ def build_fitness(
                  source_label=labels.get(q.source_item))
         for i, q in enumerate(draft.questions, start=1)
     ]
-    score = compute_score(items, history, competition, provisional=False)  # 등급은 잠정 여부와 무관
+    score = compute_score(items, history, provisional=False)  # 등급은 잠정 여부와 무관
     fitness = Fitness(
         opinion=grade(score.total), opinion_summary=draft.opinion_summary, criteria=items,
         history=history, competition=competition, similar_cases=cases,

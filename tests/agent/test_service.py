@@ -20,7 +20,7 @@ from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent, revie
     # 화면 대기업 '아니오' + 공고서 재발주 예외(가능) → 공고서 우선으로 끝까지 진행 (2026-10-17, 사람 확인 규칙 삭제)
     ("fx_forecast_reissue", Status.DONE, AiOpinion.RECOMMEND_REVIEW),
     ("fx_edufine_pmo", Status.EARLY_EXIT, AiOpinion.RECOMMEND_EXCLUDE),
-    # 33.1억(코드) + ISMP 10억 이상(코드) + SW 아닌 용역(가짜 LLM), 과거 데이터 없음 → 52.5 / 70 = 75점 높음
+    # 33.1억(코드) + ISMP 10억 이상(코드) + SW 아닌 용역(가짜 LLM), 과거 데이터 없음 → 60 / 80 = 75점 높음
     ("fx_kosaf_ismp", Status.DONE, AiOpinion.RECOMMEND_REVIEW),
     ("fx_kimst_maint", Status.WAITING_HUMAN, AiOpinion.HOLD),
     # 9.9억 + 연구용역: C3는 적합도 LLM이 아니라 자격 확인 Agent의 'SW 사업 아님'을 따라 충족 → 보통 → 정밀 검토 권장
@@ -66,8 +66,9 @@ async def test_scores_are_logged_not_returned(caplog):
     logged = "\n".join(r.getMessage() for r in caplog.records if "[score]" in r.getMessage())
     assert f"notice_id={res.notice_id}" in logged
     assert f"종합 {res.fit_summary.score:g}/100" in logged  # 응답의 최종 점수 = 로그의 종합 점수
-    for part in ("종합 ", "A. 적합도", "B. 과거 이력", "C. 경쟁 강도", "C1 사법·수사 분야", "same_org", "incumbent"):
+    for part in ("종합 ", "A. 적합도", "B. 과거 이력", "C1 사법·수사 분야", "same_org"):
         assert part in logged
+    assert "경쟁 강도" not in logged  # C는 12-03에 점수에서 뺐다
     assert "종합" not in res.reason_summary
 
 
