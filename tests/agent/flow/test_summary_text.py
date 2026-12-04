@@ -24,3 +24,18 @@ async def test_quote_failure_question_has_no_llm_instruction():
     texts = [q.question for q in res.questions if q.source_item == "scope"]
     assert texts and all("인용할 것" not in t and "'scope'" not in t for t in texts)
     assert "사업 범위" in texts[0]
+
+
+async def test_ai_opinion_is_llm_interpretation_with_code_grade():
+    res, runner, _ = await run_done()
+    assert "summarize_fitness" in runner.calls  # 점수·등급이 정해진 뒤 해석 요약을 부른다
+    text = res.fitness.opinion_summary
+    assert text.startswith("50점. 적합도 기준 얻은 점수 40점(")  # 점수 이유는 코드가 사실로(역방향 기준을 거꾸로 읽지 않게)
+    assert "SW 개발·운영 사업" in text and text.endswith("가짜 해석: 등급 보통")  # 해석은 LLM이 뒤에
+    assert res.reason_summary.startswith("적합도 보통: 50점.")
+
+
+async def test_ai_opinion_falls_back_to_score_reason_when_summary_fails():
+    res, _, _ = await run_done(raise_at="summarize_fitness")
+    assert res.status.value == "DONE"
+    assert "점 · 충족" in res.fitness.opinion_summary  # 코드가 쓴 점수 근거로 대신

@@ -25,20 +25,20 @@ def test_collector_models_ignore_raw_pagination_metadata(monkeypatch):
 
 
 def test_pipeline_response_keeps_count_and_items(monkeypatch):
-    from app import main as app_main
+    from app.routers import batch
 
     notice = Notice(bid_no="TEST-001", bid_order="000", title="Test", agency="Test agency")
     monkeypatch.setattr(
-        app_main, "collect_real_notice_models",
+        batch, "collect_real_notice_models",
         lambda **_kwargs: [notice],
     )
     monkeypatch.setattr(
-        app_main, "prepare_real_notice",
+        batch, "prepare_real_notice",
         lambda _notice: SimpleNamespace(model_dump=lambda: {"notice": {"bid_no": "TEST-001"},
                                                             "agent_required": True}),
     )
 
-    response = app_main.run_real_pipeline("202610010000", "202610072359", 2, 20)
+    response = batch.run_real_pipeline("202610010000", "202610072359", 2, 20)
     assert response["count"] == 1
     assert response["items"] == [{"notice": {"bid_no": "TEST-001"}, "agent_required": True}]
     assert set(response) == {"count", "items"}

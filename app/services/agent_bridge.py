@@ -1,7 +1,7 @@
 """서버 데이터(PreparedNotice) → 에이전트 입력(AnalyzeRequest) 변환.
 
 나라장터 조회 등 I/O는 하지 않는다. 필요한 조회 결과(사업 ID, 면허제한, 이전 공고 RFP,
-관련 공고)는 호출하는 쪽(routers/agent_workflow.py)이 미리 구해서 넘긴다.
+관련 공고)는 호출하는 쪽(routers/analysis.py)이 미리 구해서 넘긴다.
 """
 
 import logging

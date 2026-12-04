@@ -1,4 +1,4 @@
-"""단계 함수(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). LangGraph 노드(rag/workflow/graph.py)가 부른다."""
+"""단계 함수(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). LangGraph 노드(workflow/graph.py)가 부른다."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from agent.agents.requirements.output import REQUIREMENT_FIELDS, RequirementsDra
 from agent.agents.runner import AgentRunner
 from agent.agents.verifier.output import VerifyItem, VerifyResult
 from agent.flow.aggregate import aggregate_cases
-from agent.flow.assemble import FIELD_LABELS, api_budget, build_fitness, build_rfp_summary, doc_period
+from agent.flow.assemble import FIELD_LABELS, OPINION_LABEL, api_budget, build_fitness, build_rfp_summary, doc_period, score_reason
+from agent.flow.score import compute_score
 from agent.flow.criteria_rules import judge_by_rules, mark_vat_unknown, sw_project
 from agent.agents.fitness.output import FitnessDraft
 from agent.flow.rag_inputs import candidate_rows, precedent_cases, reference_notes
@@ -69,7 +70,7 @@ STAGE_MESSAGES = {
 
 
 class ReviewState(BaseModel):
-    """그래프 종료 State를 결과 조립(AgentService._result)에 넘기는 모양. rag/workflow/result_adapter.py가 만든다."""
+    """그래프 종료 State를 결과 조립(AgentService._result)에 넘기는 모양. workflow/result_adapter.py가 만든다."""
     request: AnalyzeRequest | None = None
     human_notes: list[str] = Field(default_factory=list)
     stage: Stage = Stage.ELIGIBILITY  # 지금 수행 중인 외부 단계 (실패 시 error.stage)
@@ -387,6 +388,7 @@ class Matching:
     results: list[BidResult]  # 개찰결과 (과거 이력·경쟁 통계, 직전 낙찰자)
     candidates: list[BidResult]  # 매칭 Agent에 보인 후보
     r2_ids: dict[str, str] = field(default_factory=dict)  # 공고번호 → R2 결과 id (R2 후보를 썼을 때만)
+    summaries: dict[str, str] = field(default_factory=dict)  # 공고번호 → R2 과업 요약 (적합도 유사 공고 비교에 씀)
 
     @property
     def selected_ids(self) -> list[str]:
@@ -419,7 +421,7 @@ def match_candidates(
           request.notice.posted_at.date(), len(rows), how, "" if rows else " → 유사 공고 매칭 Agent 생략")
     kw = {"summaries": summaries} if summaries else {}  # R2를 안 쓰면 runner 호출이 원본과 같다
     draft = d.runner.match_similar(request=request, requirements=rfp_summary, candidates=rows, **kw) if rows else MatchDraft()
-    return Matching(draft=draft, results=results, candidates=rows, r2_ids=ids)
+    return Matching(draft=draft, results=results, candidates=rows, r2_ids=ids, summaries=summaries or {})
 
 
 def review_fitness(
@@ -452,6 +454,9 @@ def review_fitness(
     if suitability_refs is not None:
         _nlog(nid, "R2 적합도 참고 %d건 중 검수된 분야 값 있음 %d건", len(suitability_refs), len(references))
     kw = {"references": references} if references else {}  # 참고가 없으면 runner 호출이 원본과 같다
+    picked = {r.bid_no for r, _ in similar}
+    if summaries := {no: s for no, s in matching.summaries.items() if no in picked}:
+        kw["summaries"] = summaries
     draft = d.runner.review_fitness(
         request=req, requirements=rfp_summary, eligibility=eligibility, knowledge=d.knowledge,
         cases=cases, history=history, competition=competition, human_notes=human_notes, decided=rules,
@@ -459,5 +464,22 @@ def review_fitness(
     )
     draft = mark_vat_unknown_criteria(draft, d.knowledge.criteria, rules)
     _nlog(nid, "적합도 Agent 요약(화면에는 점수 근거를 씀): %s", draft.opinion_summary)
-    return build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
-                         allowed={r.bid_no for r, _ in similar})
+    fitness, questions = build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
+                                       allowed=picked)
+    return _interpret(d, req, rfp_summary, eligibility, fitness), questions
+
+
+def _interpret(d: FlowDeps, req: AnalyzeRequest, rfp_summary: RfpSummary, eligibility: Eligibility,
+               fitness: Fitness) -> Fitness:
+    """점수·등급이 정해진 뒤 LLM이 담당자용 해석을 쓴다. 실패하면 코드가 쓴 점수 근거를 그대로 둔다(분석은 계속)."""
+    nid, score_text = req.notice_id, fitness.opinion_summary
+    reason = score_reason(compute_score(fitness.criteria, fitness.history, provisional=False))  # 점수 이유는 코드가
+    try:
+        text = d.runner.summarize_fitness(request=req, requirements=rfp_summary, eligibility=eligibility,
+                                          fitness=fitness.model_copy(update={"opinion_summary": reason}),
+                                          grade=OPINION_LABEL[fitness.opinion]).summary.strip()
+    except Exception as exc:  # noqa: BLE001 해석은 보조 문장이라 실패해도 점수 근거로 대신한다
+        _nlog(nid, "적합도 해석 요약 실패, 점수 근거로 대신함: %s", exc, level=logging.WARNING)
+        return fitness
+    _nlog(nid, "적합도 점수 근거: %s\n  해석: %s", score_text, text)
+    return fitness.model_copy(update={"opinion_summary": f"{reason} {text}".strip()})

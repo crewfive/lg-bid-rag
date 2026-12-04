@@ -9,7 +9,7 @@ from agent.agents.chain_runner import ChainAgentRunner
 from agent.agents.eligibility.output import EligibilityDraft
 from agent.agents.verifier.output import VerificationDraft, VerifyItem
 from agent.knowledge.loader import get_knowledge
-from agent.service import LLMOutputError
+from agent.agents.runner import LLMOutputError
 from tests.fixtures import FixtureDocumentSource, load_fixture_request
 
 
@@ -72,7 +72,7 @@ FORMAT_SHA = {
     "EligibilityDraft": "89c8025e2bae8594",
     "RequirementsDraft": "361619098c70ca26",
     "MatchDraft": "957974c203869ede",
-    "FitnessDraft": "40805cb0cce51d7d",
+    "FitnessDraft": "e5cc2a2e1bd26adb",  # 12-04 이슈 14: 유사 공고 why_similar·why_not_followed 설명 변경(적합도만, 자격 판정 불변)
     "VerificationDraft": "bd0ef1f33912b3d0",
     "RestrictionCheckDraft": "307a0936a0fb93a2",
 }

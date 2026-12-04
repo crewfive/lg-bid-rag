@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from agent.agents.fitness.output import FitnessDraft
-from agent.agents.requirements.output import REQUIREMENT_FIELDS, DraftText, RequirementsDraft
+from agent.agents.requirements.output import DraftText, RequirementsDraft
 from agent.flow.aggregate import US
 from agent.flow.criteria_rules import RuleJudgement
 from agent.flow.guards import evidence_label, to_evidence
@@ -129,15 +129,6 @@ def build_rfp_summary(draft: RequirementsDraft, docs: list[ParsedDocument], noti
     )
 
 
-def unverified_requirement_fields(summary: RfpSummary) -> list[str]:
-    out = []
-    for f in REQUIREMENT_FIELDS:
-        ev = getattr(summary, f).evidence
-        if ev is not None and not ev.verified:
-            out.append(f)
-    return out
-
-
 def _case_result(r: BidResult) -> str:
     if r.winner == US:
         return "LG CNS 낙찰"
@@ -202,6 +193,29 @@ def score_summary(score: Score) -> str:
     if hist:
         parts.append(f"과거 이력 {score.history.score:g}/{score.history.max:g}점({', '.join(hist)})")
     return " · ".join(parts)
+
+
+# 기준 이름이 역방향이라('SW가 아닌 용역', '계획수립 사업이 아니면 충족') 충족·미충족을 사실 문장으로 바꿔 쓴다
+_FACT = {
+    "사법·수사 분야": ("사법·수사 분야", "사법·수사 분야 아님"),
+    "사업금액 20억 이상": ("사업금액 20억 이상", "사업금액 20억 미만"),
+    "SW가 아닌 용역": ("SW가 아닌 용역", "SW 개발·운영 사업"),
+    "ISP·ISMP 계획수립": ("소규모 계획수립 감점 없음", "10억 미만 계획수립 사업"),
+}
+
+
+def score_reason(score: Score) -> str:
+    """등급이 나온 이유를 사실로(코드). LLM은 역방향 기준을 자주 거꾸로 읽어 이 부분은 맡기지 않는다."""
+    got = [i for i in score.fitness.items if i.max and i.result is CriterionResult.MET]
+    lost = [i for i in score.fitness.items if i.max and i.result is not CriterionResult.MET]
+    def part(label, items, k):
+        return f"{label} {sum(i.max for i in items):g}점({', '.join(_FACT.get(i.label, (i.label, i.label))[k] for i in items)})"
+    pieces = [part("얻은 점수", got, 0)] if got else []
+    pieces += [part("못 받은 점수", lost, 1)] if lost else []
+    h = score.history
+    hist = "과거 이력은 비교할 개찰결과가 부족해 점수에서 빠짐" if h.no_data else f"과거 이력 {h.score:g}/{h.max:g}점"
+    head = f"{score.total:g}점" if score.total is not None else "점수 없음"
+    return f"{head}. 적합도 기준 {', '.join(pieces) or '판정 없음'}. {hist}."
 
 
 def fitness_reason_summary(fitness: Fitness, unconfirmed: bool) -> str:

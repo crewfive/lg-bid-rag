@@ -53,7 +53,7 @@ R2·R3 검색 계약은 `retrieve(query, filters, top_k) -> [{id, text, score, m
 | 검색 공통 도구 | `chroma_path`, `make_embedding_client`, `rrf` | R별 retriever에서 저장 경로·임베딩 클라이언트·검색 순위 결합 |
 | 파일 형식 | `detect_format` | 첨부 형식 판별. 본문 파서가 아님 |
 
-위 공용 모듈과 R별 검색 함수는 현재 소스에 구현돼 있습니다. R2 선정 공고의 분야 참고 정보는 `rag.r2.get_suitability_references()`가 담당하며, `rag/workflow/r2_node.py`의 노드를 통해 `build_graph(deps)`에 연결됐습니다. 참고 JSON 경로는 `build_graph(..., r2_reference_path=...)`로 주입하며 특정 PC 경로나 자료 파일명을 고정하지 않습니다. 선정 공고가 있는데 경로가 없으면 참고 조회를 `FAILED`로 기록하고 적합도 분석을 계속합니다.
+위 공용 모듈과 R별 검색 함수는 현재 소스에 구현돼 있습니다. R2 선정 공고의 분야 참고 정보는 `rag.r2.get_suitability_references()`가 담당하며, `workflow/r2_node.py`의 노드를 통해 `build_graph(deps)`에 연결됐습니다. 참고 JSON 경로는 `build_graph(..., r2_reference_path=...)`로 주입하며 특정 PC 경로나 자료 파일명을 고정하지 않습니다. 선정 공고가 있는데 경로가 없으면 참고 조회를 `FAILED`로 기록하고 적합도 분석을 계속합니다.
 
 
 | 경우 | LangGraph 처리 |
@@ -154,11 +154,11 @@ R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에�
 
 | 파일 | 당시 진행한 작업 | 당시 범위 |
 |---|---|---|
-| `rag/workflow/state.py` | 기존 서비스 응답 스키마와 별개인 내부 `WorkflowState` 정의 | 입력 `eligibility`, 내부 `status`·`workflow_step`·`reason_summary`만 포함 |
-| `rag/workflow/routing.py` | `Eligibility.overall`의 세 값에 따라 다음 노드 선택; 값이 없거나 알 수 없으면 오류 | 검증된 Eligibility가 이미 전달됐다고 가정 |
-| `rag/workflow/graph.py` | `eligibility`에서 `rfp_analysis`·`early_exit`·`waiting_human`으로 갈라지는 최소 StateGraph 작성; 분기별 상태와 사유 기록 | 모든 경로가 현재 `END`로 끝남. RAG 검색·CrewAI 분석·실제 담당자 재개는 TODO |
-| `rag/workflow/__init__.py` | `WorkflowState`, `build_graph` 공개 | 그래프의 최소 진입점 |
-| `tests/rag/workflow/test_eligibility_graph.py` | 세 분기와 상태값, 알 수 없는 결과 오류, 두 사유 필드의 혼합 방지 검사 | Codex 보고 기준 워크플로·공통 모듈 테스트 100개 통과 |
+| `workflow/state.py` | 기존 서비스 응답 스키마와 별개인 내부 `WorkflowState` 정의 | 입력 `eligibility`, 내부 `status`·`workflow_step`·`reason_summary`만 포함 |
+| `workflow/routing.py` | `Eligibility.overall`의 세 값에 따라 다음 노드 선택; 값이 없거나 알 수 없으면 오류 | 검증된 Eligibility가 이미 전달됐다고 가정 |
+| `workflow/graph.py` | `eligibility`에서 `rfp_analysis`·`early_exit`·`waiting_human`으로 갈라지는 최소 StateGraph 작성; 분기별 상태와 사유 기록 | 모든 경로가 현재 `END`로 끝남. RAG 검색·CrewAI 분석·실제 담당자 재개는 TODO |
+| `workflow/__init__.py` | `WorkflowState`, `build_graph` 공개 | 그래프의 최소 진입점 |
+| `tests/workflow/test_eligibility_graph.py` | 세 분기와 상태값, 알 수 없는 결과 오류, 두 사유 필드의 혼합 방지 검사 | Codex 보고 기준 워크플로·공통 모듈 테스트 100개 통과 |
 | `docs/rag/LangGraph_설계_공유본.md` | 설계 계약과 현재 구현 범위를 구분하고 이 작업 기록 추가 | 문서 수정본을 해당 경로에 반영해야 함; 구현 완료 보고가 아님 |
 
 ### 함께 맞출 사항
@@ -173,4 +173,4 @@ R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에�
 - 공유 문서 「13주차」 탭 7.0~7.4
 - `docs/rag/RAG_공통규칙_R1_반영사항.md`
 - `docs/rag/RAG_R2_R3_설계_공통규칙_반영사항.md`
-- 별도 기존 저장소 `lg-bid-automation`: `contracts/schemas.py`, `agent/flow/flow.py`, `agent/service.py`, `app/routers/agent_workflow.py`
+- 별도 기존 저장소 `lg-bid-automation`: `contracts/schemas.py`, `agent/flow/flow.py`, `workflow/service.py`, `app/routers/agent_workflow.py`

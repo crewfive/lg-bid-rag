@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from rag import r3
 from rag import retrieval_config as cfg
-from select_r3_default import updated_config
+from scripts.retrieval.select_r3_default import updated_config
 
 
 def test_no_config_selects_weighted(monkeypatch):

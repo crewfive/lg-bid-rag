@@ -61,7 +61,7 @@ async def test_done_result_has_all_sections():
 async def test_scores_are_logged_not_returned(caplog):
     import logging
 
-    with caplog.at_level(logging.INFO, logger="agent.service"):
+    with caplog.at_level(logging.INFO, logger="workflow.service"):
         res, _, _ = await run_done()
     logged = "\n".join(r.getMessage() for r in caplog.records if "[score]" in r.getMessage())
     assert f"notice_id={res.notice_id}" in logged
@@ -97,7 +97,7 @@ async def test_no_candidates_skips_matcher():
 @pytest.mark.parametrize("outcome", ["FOUND", "EMPTY", "FAILED"])
 async def test_service_r2_search_outcome_controls_matching(outcome, monkeypatch):
     """서비스 경로에서 R2 후보만 매칭에 쓰고, 빈 결과와 검색 실패는 매칭을 생략한다."""
-    import rag.workflow.graph as graph
+    import workflow.graph as graph
     from agent.agents.fitness.output import DraftSimilarCase
     from agent.flow.flow import match_candidates
     from agent.sources.bid_results import BidResult, FixtureBidResultSource
@@ -212,7 +212,7 @@ async def test_reanalyze_from_fitness_reuses_previous_sections():
     req = ReanalyzeRequest(request_id="r5", analyze_request=load_request(DONE_FID, DONE_SCREEN),
                            previous_result=first, from_stage=Stage.FITNESS, reason="경쟁사 확인", requested_by="김팀장")
     res = await make_agent(runner).reanalyze(req)
-    assert set(runner.calls) <= {"match_similar", "review_fitness"}
+    assert set(runner.calls) <= {"match_similar", "review_fitness", "summarize_fitness"}  # 적합도 단계 Agent만
     assert res.eligibility.model_dump() == first.eligibility.model_dump()
     assert res.rfp_summary.model_dump() == first.rfp_summary.model_dump()
     assert res.status is Status.DONE
@@ -233,7 +233,7 @@ async def test_runner_exception_becomes_failed_with_partial_sections():
 
 
 async def test_result_assembly_error_becomes_failed(monkeypatch):
-    import agent.service as svc
+    import workflow.service as svc
 
     def boom(*a, **k):
         raise KeyError("x")
