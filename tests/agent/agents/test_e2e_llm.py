@@ -5,7 +5,7 @@ import os
 import pytest
 
 from contracts.schemas import ConditionItem, EvidenceSource, Match, Status
-from agent.service import GraphBidReviewAgent
+from workflow.service import GraphBidReviewAgent
 from agent.sources.bid_results import FixtureBidResultSource
 from tests.fixtures import BID_RESULTS, FixtureDocumentSource, load_fixture_request
 

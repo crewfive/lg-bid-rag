@@ -7,7 +7,7 @@ import pytest
 from agent.agents.matcher.output import MatchDraft, MatchItem
 from agent.sources.bid_results import BidResult
 from contracts.schemas import Budget, RfpSummary, TextItem
-from rag.workflow.graph import _r2_matching
+from workflow.graph import _r2_matching
 from tests.fixtures import load_fixture_request
 
 

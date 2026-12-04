@@ -5,8 +5,8 @@ import pytest
 from contracts.schemas import (
     AnalysisResult, Budget, Eligibility, Overall, Question, RfpSummary, Stage, Status, TextItem,
 )
-from rag.workflow import build_initial_state
-from rag.workflow.graph import _route_entry
+from workflow import build_initial_state
+from workflow.graph import _route_entry
 from tests.fixtures import load_fixture_request
 
 

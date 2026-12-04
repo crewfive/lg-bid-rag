@@ -5,8 +5,8 @@ from copy import deepcopy
 import pytest
 
 from rag.common import RetrievalError
-from rag.workflow.r1_node import search_r1_qualification
-from rag.workflow.r3_node import search_r3
+from workflow.r1_node import search_r1_qualification
+from workflow.r3_node import search_r3
 from tests.fixtures import load_fixture_request
 
 

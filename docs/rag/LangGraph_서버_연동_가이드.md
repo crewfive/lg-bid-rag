@@ -19,12 +19,12 @@
 
 | 항목·위치 | 정확한 시그니처 또는 구조 | 입력·반환 및 사용 |
 |---|---|---|
-| [`build_initial_state`](../../rag/workflow/graph.py) (`rag.workflow` 또는 `rag.workflow.graph`에서 import, 73행) | `build_initial_state(request: AnalyzeRequest, *, entry_stage: Stage = Stage.ELIGIBILITY, previous_result: AnalysisResult \| None = None, eligibility: Eligibility \| None = None, human_notes: list[str] \| None = None) -> WorkflowState` | `request` 필수. 나머지는 키워드 선택 입력. 단계별로 필요한 이전 결과만 새 dict에 담는다. `eligibility`를 주면 `previous_result.eligibility`보다 우선한다. 후속 단계의 필수 결과·자격 조건을 검증하고 `ValueError`를 낸다. |
-| [`build_graph`](../../rag/workflow/graph.py) (`rag.workflow` 또는 `rag.workflow.graph`에서 import, 238행) | `build_graph(deps: FlowDeps \| None = None, *, reference_path: str \| None = None, r2_reference_path: str \| None = None)` | `deps`를 주면 기존 Agent·RAG를 연결한 컴파일된 그래프를 반환한다. 이 경우 R3 `reference_path`는 **그래프 구성 시 필수**다. `deps=None`은 검증된 Eligibility를 호출자가 넣는 분기 전용 그래프이므로 서버의 전체 분석용이 아니다. |
+| [`build_initial_state`](../../workflow/graph.py) (`workflow` 또는 `workflow.graph`에서 import, 73행) | `build_initial_state(request: AnalyzeRequest, *, entry_stage: Stage = Stage.ELIGIBILITY, previous_result: AnalysisResult \| None = None, eligibility: Eligibility \| None = None, human_notes: list[str] \| None = None) -> WorkflowState` | `request` 필수. 나머지는 키워드 선택 입력. 단계별로 필요한 이전 결과만 새 dict에 담는다. `eligibility`를 주면 `previous_result.eligibility`보다 우선한다. 후속 단계의 필수 결과·자격 조건을 검증하고 `ValueError`를 낸다. |
+| [`build_graph`](../../workflow/graph.py) (`workflow` 또는 `workflow.graph`에서 import, 238행) | `build_graph(deps: FlowDeps \| None = None, *, reference_path: str \| None = None, r2_reference_path: str \| None = None)` | `deps`를 주면 기존 Agent·RAG를 연결한 컴파일된 그래프를 반환한다. 이 경우 R3 `reference_path`는 **그래프 구성 시 필수**다. `deps=None`은 검증된 Eligibility를 호출자가 넣는 분기 전용 그래프이므로 서버의 전체 분석용이 아니다. |
 | `graph.invoke` (LangGraph `CompiledStateGraph` 메서드) | `graph.invoke(initial_state)` | `WorkflowState`를 입력하고 정상 종료 시 `WorkflowState`를 반환한다. 동기 실행이므로 기존 async 서비스에서는 스레드 실행 경계를 고려한다. 노드 예외는 5절 참고. 별도 실행 진입 함수·interrupt·checkpointer는 사용하지 않는다. |
-| [`to_review_state`](../../rag/workflow/result_adapter.py) (`rag.workflow.result_adapter`에서 import, 9행) | `to_review_state(state: WorkflowState) -> ReviewState` | 종료 State만 변환. `DONE`에는 문서·자격·RFP 요약·적합도 결과가 필요하다. `WAITING_HUMAN`·`EARLY_EXIT`에는 문서·자격이 필요하다. `FAILED`에는 `state['error']`의 `AgentError`가 필요하다. `retrieval_status`는 변환하지 않는다. |
-| [`WorkflowNodeError`](../../rag/workflow/graph.py) (`rag.workflow.graph`에서 import, 21행) | `WorkflowNodeError(stage: Stage, cause: Exception)`; 속성 `stage`, `cause` | `_at_stage`로 감싼 노드 예외에서 발생. `graph.invoke()`가 반환 State 없이 종료해도 실패 단계와 원인 예외를 확인할 수 있다. 진입 라우팅의 `ValueError` 등 모든 오류가 이 형식인 것은 아니다. |
-| [`WorkflowState`](../../rag/workflow/state.py) (`rag.workflow` 또는 `rag.workflow.state`에서 import, 31행) | `TypedDict`; 모든 필드는 `NotRequired` | 주요 키: `request`, `entry_stage`, `human_notes`, `documents`, `eligibility`, `rfp_summary`, `is_sw_project`, `sw_basis`, `questions`, `fitness`, `stage`, `status`, `error`, `bid_result_queried`, `retrieval_status`, R1·R2·R3 내부 결과. 내부 상태 형식이며 기존 응답 스키마가 아니다. |
+| [`to_review_state`](../../workflow/result_adapter.py) (`workflow.result_adapter`에서 import, 9행) | `to_review_state(state: WorkflowState) -> ReviewState` | 종료 State만 변환. `DONE`에는 문서·자격·RFP 요약·적합도 결과가 필요하다. `WAITING_HUMAN`·`EARLY_EXIT`에는 문서·자격이 필요하다. `FAILED`에는 `state['error']`의 `AgentError`가 필요하다. `retrieval_status`는 변환하지 않는다. |
+| [`WorkflowNodeError`](../../workflow/graph.py) (`workflow.graph`에서 import, 21행) | `WorkflowNodeError(stage: Stage, cause: Exception)`; 속성 `stage`, `cause` | `_at_stage`로 감싼 노드 예외에서 발생. `graph.invoke()`가 반환 State 없이 종료해도 실패 단계와 원인 예외를 확인할 수 있다. 진입 라우팅의 `ValueError` 등 모든 오류가 이 형식인 것은 아니다. |
+| [`WorkflowState`](../../workflow/state.py) (`workflow` 또는 `workflow.state`에서 import, 31행) | `TypedDict`; 모든 필드는 `NotRequired` | 주요 키: `request`, `entry_stage`, `human_notes`, `documents`, `eligibility`, `rfp_summary`, `is_sw_project`, `sw_basis`, `questions`, `fitness`, `stage`, `status`, `error`, `bid_result_queried`, `retrieval_status`, R1·R2·R3 내부 결과. 내부 상태 형식이며 기존 응답 스키마가 아니다. |
 | [`FlowDeps`](../../agent/flow/flow.py) (`agent.flow.flow`에서 import, 87행) | `@dataclass` `FlowDeps(runner: AgentRunner, doc_source: DocumentSource, bid_source: BidResultSource, knowledge: Knowledge, progress: Callable[[Stage, str], None], rework_limit: int = 1)` | 앞 다섯 의존성 필수, `rework_limit` 선택. 서비스의 기존 `self.runner`, `self.doc_source`, `self.bid_source`, `self.knowledge`, `self.settings.rework_limit` 및 기존 진행 callback을 재사용한다. |
 
 `AnalyzeRequest`, `AnalysisResult`, `ResumeRequest`, `ReanalyzeRequest`, `Eligibility`, `Stage`, `Status`, `AgentError`는 [`contracts.schemas`](../../contracts/schemas.py)에 있다. `ResumeRequest`는 `request_id`, `analyze_request`, `previous_result`, `human_review`; `ReanalyzeRequest`는 `request_id`, `analyze_request`, `previous_result`, `from_stage`, `reason`, `requested_by`를 갖는다. 기존 요청·응답 스키마를 바꾸지 않는다.
@@ -34,8 +34,8 @@
 아래 코드는 `GraphBidReviewAgent` 안에서 현재 `self._run()`의 의존성·진행 callback·`_result()` 조립을 재사용한다는 전제다. 공통 실행부는 별도 함수가 필수는 아니며, 개념상 다음 호출로 충분하다.
 
 ```python
-from rag.workflow import build_graph, build_initial_state
-from rag.workflow.result_adapter import to_review_state
+from workflow import build_graph, build_initial_state
+from workflow.result_adapter import to_review_state
 
 # deps = FlowDeps(runner=self.runner, doc_source=self.doc_source,
 #                 bid_source=self.bid_source, knowledge=self.knowledge,
@@ -105,7 +105,7 @@ initial_state = build_initial_state(
         req=reanalyze_request))
 ```
 
-`_apply_human_review()`와 `_human_notes()`는 [`agent.service`](../../agent/service.py)의 기존 함수다. 유진님이 `resume()`·`reanalyze()`의 현행 검증과 `_invalid()` 반환을 유지해 호출해야 한다. 후속 단계의 Eligibility는 `overall == ELIGIBLE` **또는** `unconfirmed=True`여야 하며, FITNESS에는 `previous_result.rfp_summary`가 필요하다. `build_initial_state()`도 동일한 단계 진입 조건을 검증하지만 서비스의 기존 `FAILED` 결과 정책을 대체하지 않는다.
+`_apply_human_review()`와 `_human_notes()`는 [`workflow.service`](../../workflow/service.py)의 기존 함수다. 유진님이 `resume()`·`reanalyze()`의 현행 검증과 `_invalid()` 반환을 유지해 호출해야 한다. 후속 단계의 Eligibility는 `overall == ELIGIBLE` **또는** `unconfirmed=True`여야 하며, FITNESS에는 `previous_result.rfp_summary`가 필요하다. `build_initial_state()`도 동일한 단계 진입 조건을 검증하지만 서비스의 기존 `FAILED` 결과 정책을 대체하지 않는다.
 
 | 목적 | 새로 실행 | 생략·재사용 |
 |---|---|---|
@@ -118,7 +118,7 @@ initial_state = build_initial_state(
 
 ## 4. 의존성·검색 설정·데이터 경로
 
-- `FlowDeps`는 현재 [`AgentService._run()`](../../agent/service.py)의 구성값을 재사용한다. 서버의 [`get_agent()`](../../app/services/agent_runtime.py)는 `G2BDocumentSource`를 넘겨 `create_agent()`를 호출한다. 기준 커밋 `8e5b624`에서 `bid_source` 미지정 시 `FixtureBidResultSource()`가 빈 결과를 반환한다. [`agent.sources.bid_results`](../../agent/sources/bid_results.py)는 JSON fixture 또는 전달된 rows를 받는다.
+- `FlowDeps`는 현재 [`AgentService._run()`](../../workflow/service.py)의 구성값을 재사용한다. 서버의 [`get_agent()`](../../app/services/agent_runtime.py)는 `G2BDocumentSource`를 넘겨 `create_agent()`를 호출한다. 기준 커밋 `8e5b624`에서 `bid_source` 미지정 시 `FixtureBidResultSource()`가 빈 결과를 반환한다. [`agent.sources.bid_results`](../../agent/sources/bid_results.py)는 JSON fixture 또는 전달된 rows를 받는다.
 - 기준 커밋 `8e5b624`의 실행 코드에서는 `BID_RESULTS_XLSX`, `BID_RESULTS_CSV`를 참조하지 않는다. 실제 개찰 데이터 공급 방식은 관련 Agent 변경사항의 병합 여부 및 서버 연동 시 확인한다. 기존 `match_candidates()`는 공급자의 `search(before=대상 게시일)`로 독립 개찰 조회를 수행한다.
 - `reference_path`는 R3 선례 참고 JSON의 실제 경로로 `build_graph(deps)`에 명시 전달한다. `r2_reference_path`는 선정된 R2 공고의 검수 분야 참고 JSON 경로다. 활성 RAG 설정의 `reference_file`을 그래프가 자동 주입하지 않는다. 경로를 생략하고 선정 공고가 있으면 해당 참고 조회를 `FAILED`로 기록한 뒤 적합도 분석을 계속한다. 실제 배포 경로는 코드만으로 확정할 수 없다.
 - [`rag.paths`](../../rag/paths.py)는 `RAG_DATA_ROOT`를 우선 사용하고, 없으면 `RAG_CHROMA_PATH`의 부모를 데이터 루트로 사용한다. [`rag.common.config`](../../rag/common/config.py)의 Chroma 경로는 `RAG_CHROMA_PATH` 또는 Windows `%LOCALAPPDATA%\lg-bid-rag\chroma`다. Windows Chroma 경로에는 영문 경로가 필요하다. 임베딩은 `OPENAI_API_KEY`를 환경 변수에서 읽는다. `AGENT_DATA_DIR`(기본 저장소 `data/`) 아래 자격·기준표·회사·`leak_fields.csv`를 [`agent.config`](../../agent/config.py)가 지정한다.
@@ -132,7 +132,7 @@ initial_state = build_initial_state(
 
 노드 실패 시 `WorkflowNodeError.stage`와 `.cause`를 확인한다. 기존 서비스는 예외를 던지지 않고 `_error_for(exc, stage)`로 `AgentError`를 만든 뒤 `_result(..., error)`로 `FAILED`를 반환한다. 이때 오류 분류에는 **원인 예외**를 전달해야 `BidResultError`, timeout, LLM 오류 등의 기존 분류가 유지된다. 예를 들면 `except WorkflowNodeError as exc: error = _error_for(exc.cause, exc.stage)`이다. `_error_for`는 현재 private 서비스 함수이며 실제 전환은 유진님 범위다. `build_initial_state()`/진입 라우팅의 `ValueError`는 서비스의 기존 입력 검증·`_invalid()` 정책과 함께 처리한다. `graph.invoke()` 예외가 부분 State를 반환하지 않으므로, `FAILED`에 어떤 기존 결과를 담을지는 기존 서비스 반환 정책을 먼저 확인하고 필요할 경우 협의한다. 부분 State 보존을 확정 요구사항으로 보지 않는다.
 
-`retrieval_status`는 `WorkflowState`에서 검색별 `FOUND`·`EMPTY`·`FAILED`·`FALLBACK`·`NOT_RUN`과 시도 횟수·사유를 기록한다. [`to_review_state()`](../../rag/workflow/result_adapter.py)와 기존 `AnalysisResult`에는 이 필드가 없어 최종 응답·저장까지 자동 전달되지 않는다. R2 정상 0건, 검색 실패, 검색 후 최종 매칭 0건을 최종 응답 필드만으로 확실히 구분할 수 없다.
+`retrieval_status`는 `WorkflowState`에서 검색별 `FOUND`·`EMPTY`·`FAILED`·`FALLBACK`·`NOT_RUN`과 시도 횟수·사유를 기록한다. [`to_review_state()`](../../workflow/result_adapter.py)와 기존 `AnalysisResult`에는 이 필드가 없어 최종 응답·저장까지 자동 전달되지 않는다. R2 정상 0건, 검색 실패, 검색 후 최종 매칭 0건을 최종 응답 필드만으로 확실히 구분할 수 없다.
 
 ## 6. 서버 연동 및 추가 확인 사항
 

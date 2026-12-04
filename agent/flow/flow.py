@@ -1,4 +1,4 @@
-"""단계 함수(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). LangGraph 노드(rag/workflow/graph.py)가 부른다."""
+"""단계 함수(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). LangGraph 노드(workflow/graph.py)가 부른다."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ STAGE_MESSAGES = {
 
 
 class ReviewState(BaseModel):
-    """그래프 종료 State를 결과 조립(AgentService._result)에 넘기는 모양. rag/workflow/result_adapter.py가 만든다."""
+    """그래프 종료 State를 결과 조립(AgentService._result)에 넘기는 모양. workflow/result_adapter.py가 만든다."""
     request: AnalyzeRequest | None = None
     human_notes: list[str] = Field(default_factory=list)
     stage: Stage = Stage.ELIGIBILITY  # 지금 수행 중인 외부 단계 (실패 시 error.stage)

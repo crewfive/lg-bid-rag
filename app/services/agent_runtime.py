@@ -12,7 +12,7 @@ from typing import Awaitable, Callable
 from contracts.interface import BidReviewAgent, ProgressListener
 from contracts.schemas import AnalysisResult, ProgressEvent
 
-from agent.factory import create_agent
+from workflow.factory import create_agent
 
 from app.services.agent_bridge import WORKFLOW_STATUS
 from app.services.agent_sources import G2BDocumentSource

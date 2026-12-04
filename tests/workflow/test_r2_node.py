@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 
 from rag.common import RetrievalError
-from rag.workflow.r2_node import get_r2_suitability_references, search_r2_candidates
+from workflow.r2_node import get_r2_suitability_references, search_r2_candidates
 
 
 FILTERS = {"mode": "EVALUATION", "target_posted_at": 20261129,

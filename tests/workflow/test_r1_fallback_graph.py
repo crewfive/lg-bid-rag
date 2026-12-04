@@ -19,7 +19,7 @@ from contracts.schemas import AttachmentKind
 from rag.r1 import index as r1_index
 from rag.r1 import search as r1_search
 from rag.r1.queries import RFP_CHAR_LIMIT, RFP_QUERIES
-from rag.workflow import build_graph
+from workflow import build_graph
 from tests.fakes import fake_for
 from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent
 
@@ -64,8 +64,8 @@ def run(tmp_path, monkeypatch, caplog):
         monkeypatch.delenv("INCLUDE_RFP_INFO", raising=False)
         monkeypatch.setattr(r1_index, "make_embedding_client", lambda: embedding_client(index_fail))
         monkeypatch.setattr(r1_search, "make_embedding_client", lambda: embedding_client(search_fail))
-        monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_args, **_kw: {})  # R3는 이 테스트의 대상이 아니다
-        monkeypatch.setattr("rag.workflow.graph.search_r2_candidates", lambda state, **_kw: {
+        monkeypatch.setattr("workflow.graph.search_r3", lambda *_args, **_kw: {})  # R3는 이 테스트의 대상이 아니다
+        monkeypatch.setattr("workflow.graph.search_r2_candidates", lambda state, **_kw: {
             "r2_candidates": [], "retrieval_status": {
                 **state.get("retrieval_status", {}), "r2_candidates": {
                     "outcome": "EMPTY", "attempts": 1, "error": None, "fallback": None}}})
@@ -79,7 +79,7 @@ def run(tmp_path, monkeypatch, caplog):
         deps = FlowDeps(runner=agent.runner, doc_source=agent.doc_source, bid_source=agent.bid_source,
                         knowledge=agent.knowledge, progress=lambda *_: None)
         caplog.clear()
-        with caplog.at_level(logging.WARNING, logger="rag.workflow.r1_node"):
+        with caplog.at_level(logging.WARNING, logger="workflow.r1_node"):
             out = build_graph(deps, reference_path="unused-in-mock.json").invoke(
                 {"request": request, "documents": docs})
         assert out["workflow_step"] == "fitness"

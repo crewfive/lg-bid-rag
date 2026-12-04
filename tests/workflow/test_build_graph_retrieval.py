@@ -6,7 +6,7 @@ import pytest
 
 from contracts.schemas import AttachmentKind, Budget, Domain, Eligibility, RfpSummary, TextItem
 from rag.common import RetrievalError
-from rag.workflow import build_graph
+from workflow import build_graph
 from tests.fixtures import load_fixture_request
 
 
@@ -21,7 +21,7 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
     docs = [SimpleNamespace(kind=AttachmentKind.NOTICE_DOC)]
     filters = {"mode": request.mode.value, "target_posted_at": 20261129,
                "target_business_group_id": "BG-1"}
-    monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **kw: calls.append(("filters", kw)) or filters)
+    monkeypatch.setattr("workflow.graph.target_filters", lambda **kw: calls.append(("filters", kw)) or filters)
 
     class Source:
         def fetch(self, attachment):
@@ -75,7 +75,7 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
         calls.append(("judge", passed_docs, qualification_pages, precedents))
         return SimpleNamespace(model_dump=lambda **_: {"overall": overall}), True, ""
 
-    monkeypatch.setattr("rag.workflow.graph.judge_eligibility", judge)
+    monkeypatch.setattr("workflow.graph.judge_eligibility", judge)
     def analyze(_deps, _request, passed_docs, _notes, _is_sw, _basis, *, rfp_text):
         calls.append(("analyze", passed_docs, rfp_text))
         absent = TextItem(text="기재 없음")
@@ -83,19 +83,19 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
                           budget=Budget(), staffing=absent, track_record=absent,
                           evaluation=absent, cautions=absent, domains=[Domain.AI_INTELLIGENT]), []
 
-    monkeypatch.setattr("rag.workflow.graph.analyze_requirements", analyze)
+    monkeypatch.setattr("workflow.graph.analyze_requirements", analyze)
     def match(_deps, _request, _summary, *, candidates):
         calls.append(("match", candidates))
         return SimpleNamespace(draft=SimpleNamespace(similar=[]), results=[],
                                selected_ids=[], candidate_ids=[])
 
-    monkeypatch.setattr("rag.workflow.graph.match_candidates", match)
+    monkeypatch.setattr("workflow.graph.match_candidates", match)
     def review(*args, **kwargs):
         if fitness_calls is not None:
             fitness_calls.append((args, kwargs))
         return SimpleNamespace(opinion="HIGH"), []
 
-    monkeypatch.setattr("rag.workflow.graph.review_fitness", review)
+    monkeypatch.setattr("workflow.graph.review_fitness", review)
     initial = {"request": request}
     if entry:
         initial.update(entry)
@@ -473,9 +473,9 @@ def test_no_core_documents_records_selection_without_running_agent_search(monkey
     error = RetrievalError("R1", "config_error", "index failed")
     monkeypatch.setattr("rag.r1.index_notice", lambda *_: (_ for _ in ()).throw(error))
     monkeypatch.setattr("rag.r3.retrieve_for_agent", lambda *_a, **_kw: pytest.fail("R3 must not run"))
-    monkeypatch.setattr("rag.workflow.graph.target_filters", lambda **_kw: {
+    monkeypatch.setattr("workflow.graph.target_filters", lambda **_kw: {
         "mode": "EVALUATION", "target_posted_at": 20261129, "target_business_group_id": "BG-1"})
-    monkeypatch.setattr("rag.workflow.graph.judge_eligibility", real_judge)
+    monkeypatch.setattr("workflow.graph.judge_eligibility", real_judge)
     monkeypatch.setattr("agent.agents.eligibility.agent.find_qualification_pages",
                         lambda *_: pytest.fail("original search must not run"))
     deps = SimpleNamespace(progress=lambda *_: None)

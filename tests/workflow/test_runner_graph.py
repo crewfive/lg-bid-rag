@@ -6,7 +6,7 @@ import pytest
 
 from agent.flow.flow import FlowDeps, analyze_requirements, judge_eligibility
 from contracts.schemas import Eligibility, Overall
-from rag.workflow import build_graph
+from workflow import build_graph
 from tests.fakes import fake_for
 from tests.helpers import DONE_FID, DONE_SCREEN, load_request, make_agent
 
@@ -21,10 +21,10 @@ CASES = [
 @pytest.mark.parametrize(("fid", "screen", "step"), CASES)
 async def test_graph_matches_flow(fid, screen, step, monkeypatch):
     # 기존 Agent 비교 테스트에서는 검색을 격리한다. 검색 연결 계약은 별도 테스트가 검증한다.
-    monkeypatch.setattr("rag.workflow.graph.search_r1_qualification", lambda *_args, **_kw: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r3", lambda *_args, **_kw: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r1_rfp", lambda *_args, **_kw: {})
-    monkeypatch.setattr("rag.workflow.graph.search_r2_candidates", lambda *_args, **_kw: {
+    monkeypatch.setattr("workflow.graph.search_r1_qualification", lambda *_args, **_kw: {})
+    monkeypatch.setattr("workflow.graph.search_r3", lambda *_args, **_kw: {})
+    monkeypatch.setattr("workflow.graph.search_r1_rfp", lambda *_args, **_kw: {})
+    monkeypatch.setattr("workflow.graph.search_r2_candidates", lambda *_args, **_kw: {
         "r2_candidates": [], "retrieval_status": {"r2_candidates": {"outcome": "EMPTY"}}})
     req = load_request(fid, screen)
 

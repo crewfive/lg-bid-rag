@@ -6,10 +6,10 @@ import pytest
 from langgraph.graph import END, START, StateGraph
 
 from rag.common import RetrievalError
-from rag.workflow.r1_node import search_r1_qualification
-from rag.workflow.r3_node import search_r3
-from rag.workflow.routing import ROUTES, route_eligibility
-from rag.workflow.state import WorkflowState
+from workflow.r1_node import search_r1_qualification
+from workflow.r3_node import search_r3
+from workflow.routing import ROUTES, route_eligibility
+from workflow.state import WorkflowState
 from tests.fixtures import load_fixture_request
 
 

@@ -7,8 +7,8 @@ import pytest
 
 from contracts.schemas import AttachmentKind
 from rag.common import RetrievalError
-from rag.workflow.r1_node import search_r1_qualification, search_r1_rfp
-from rag.workflow.r3_node import r3_queries_from_r1
+from workflow.r1_node import search_r1_qualification, search_r1_rfp
+from workflow.r3_node import r3_queries_from_r1
 from tests.fixtures import load_fixture_request
 
 
@@ -295,7 +295,7 @@ def test_index_success_search_failure_keeps_distinct_status(analyze_request):
 def test_rfp_search_is_not_run_after_index_failure(analyze_request, caplog):
     error = RetrievalError("R1", "config_error", "index unavailable").to_state()
     previous = {"r1_index": {"outcome": "FAILED", "attempts": 1, "error": error, "fallback": None}}
-    with caplog.at_level("WARNING", logger="rag.workflow.r1_node"):
+    with caplog.at_level("WARNING", logger="workflow.r1_node"):
         result = search_r1_rfp(
             {"request": analyze_request, "documents": [], "retrieval_status": previous}, filters=FILTERS,
             retrieve=lambda *_, **_kw: pytest.fail("search must not run"))
@@ -322,7 +322,7 @@ def test_only_fallback_is_logged(analyze_request, caplog):
         raise RetrievalError("R1", "config_error", "search unavailable")
 
     state = {"request": analyze_request, "documents": []}
-    with caplog.at_level("WARNING", logger="rag.workflow.r1_node"):
+    with caplog.at_level("WARNING", logger="workflow.r1_node"):
         search_r1_qualification(state, filters=FILTERS, index=lambda *_: {}, retrieve=lambda *_, **_kw: [])
         search_r1_rfp(state, filters=FILTERS, retrieve=lambda *_, **_kw: "")
         assert caplog.records == []  # 정상 0건은 대체가 아니다

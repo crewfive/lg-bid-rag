@@ -1,7 +1,7 @@
 """RFP 요약 기반 R2 검색 질의 구성."""
 
 from contracts.schemas import Budget, Domain, RfpSummary, TextItem
-from rag.workflow.r2_query import build_r2_query
+from workflow.r2_query import build_r2_query
 from tests.fixtures import load_fixture_request
 
 
