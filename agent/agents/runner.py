@@ -16,6 +16,10 @@ from agent.sources.bid_results import BidResult
 from agent.sources.documents import ParsedDocument
 
 
+class LLMOutputError(RuntimeError):
+    """LLM 출력이 Draft 모델로 검증되지 않음 (재시도 후에도)."""
+
+
 class AgentRunner(Protocol):
     def judge_eligibility(
         self, *, request: AnalyzeRequest, docs: list[ParsedDocument], knowledge: Knowledge,

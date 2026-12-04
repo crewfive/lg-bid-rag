@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import pytest
 
-SPEC=importlib.util.spec_from_file_location('r3_expanded_eval',Path(__file__).resolve().parents[2]/'evaluate_r3_expanded.py')
+SPEC=importlib.util.spec_from_file_location('r3_expanded_eval',Path(__file__).resolve().parents[2]/'scripts'/'retrieval'/'evaluate_r3_expanded.py')
 e=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(e)
 
 def docs(n):

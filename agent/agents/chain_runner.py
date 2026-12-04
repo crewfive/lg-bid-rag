@@ -35,6 +35,7 @@ from agent.agents.requirements import agent as requirements
 from agent.agents.requirements.output import RequirementsDraft
 from agent.agents.verifier import agent as verifier
 from agent.agents.verifier.output import RestrictionCheckDraft, VerificationDraft
+from agent.agents.runner import LLMOutputError
 from agent.config import get_settings
 from agent.tools.search_tool import document_search_tool, r1_scope_for
 
@@ -133,7 +134,6 @@ def _run_tools(chat, output, messages, tools, max_iter: int) -> tuple[BaseModel,
 
 def _invoke(agent, role: str, output: type[BaseModel], task: str, tools=(), max_iter: int = 1, retries: int = 1):
     """출력이 Draft 모델로 검증되지 않으면 1회 재시도하고, 그래도 안 되면 LLMOutputError."""
-    from agent.service import LLMOutputError
 
     chat = build_chat(role)
     last: Exception | None = None

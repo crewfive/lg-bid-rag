@@ -99,7 +99,7 @@ def verify_index(manifest_path, documents_path, source):
         raise ValueError("색인 모델 또는 입력 해시 불일치")
     storage = chroma_path(source)
     if not (storage / "chroma.sqlite3").is_file():
-        raise FileNotFoundError("Chroma DB 없음; build_retrieval_index.py로 최초 색인을 생성하세요.")
+        raise FileNotFoundError("Chroma DB 없음; python -m scripts.retrieval.build_retrieval_index로 최초 색인을 생성하세요.")
     c = chromadb.PersistentClient(path=str(storage)).get_collection(manifest["collection_name"], embedding_function=None)
     got = c.get(include=["documents", "metadatas"])
     indexed = {i: (t, m) for i, t, m in zip(got["ids"], got["documents"], got["metadatas"])}

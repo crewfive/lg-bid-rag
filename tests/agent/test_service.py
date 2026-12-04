@@ -61,7 +61,7 @@ async def test_done_result_has_all_sections():
 async def test_scores_are_logged_not_returned(caplog):
     import logging
 
-    with caplog.at_level(logging.INFO, logger="agent.service"):
+    with caplog.at_level(logging.INFO, logger="workflow.service"):
         res, _, _ = await run_done()
     logged = "\n".join(r.getMessage() for r in caplog.records if "[score]" in r.getMessage())
     assert f"notice_id={res.notice_id}" in logged
@@ -153,7 +153,7 @@ async def test_runner_exception_becomes_failed_with_partial_sections():
 
 
 async def test_result_assembly_error_becomes_failed(monkeypatch):
-    import agent.service as svc
+    import workflow.service as svc
 
     def boom(*a, **k):
         raise KeyError("x")

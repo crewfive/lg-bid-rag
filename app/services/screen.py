@@ -164,34 +164,3 @@ def get_real_screen_fields(
         exception_reason=None,
         query_status="request_failed",
     )
-    
-def self_check():
-    """
-    나라장터 내부 화면 조회가 정상 동작하는지 확인한다.
-    """
-
-    test_cases = {
-        "R26BK01454082": "아니오",
-        "R26BK01357934": "예",
-        "R26BK01547046": "칸 없음",
-    }
-
-    print("\n===== 나라장터 화면 조회 Self Check =====")
-
-    for bid_no, expected in test_cases.items():
-
-        screen = get_real_screen_fields(bid_no)
-
-        actual = screen.large_company_allowed
-
-        if actual == expected:
-            result = "OK"
-        else:
-            result = "확인 필요"
-
-        print("------------------------------")
-        print("공고번호:", bid_no)
-        print("기대값:", expected)
-        print("실제값:", actual)
-        print("조회상태:", screen.query_status)
-        print("결과:", result)

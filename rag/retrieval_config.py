@@ -34,7 +34,7 @@ def load_active(root=None, required=True):
     path = root / "processed" / CONFIG_NAME
     if not path.is_file():
         if required:
-            raise FileNotFoundError("먼저 activate_r2_r3.py로 새 색인을 연결하세요: " + str(path))
+            raise FileNotFoundError("먼저 python -m scripts.retrieval.activate_r2_r3로 새 색인을 연결하세요: " + str(path))
         return None
     config = json.loads(load_json(path))
     if config.get("schema_version") != 1:
