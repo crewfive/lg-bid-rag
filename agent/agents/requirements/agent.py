@@ -16,30 +16,22 @@ from contracts.schemas import AnalyzeRequest, AttachmentKind
 from agent.sources.documents import ParsedDocument
 
 
+# ============================================================================
+# 프롬프트 원문: Role → Goal → Backstory → Task (CrewAI Agent·Task와 같은 네 칸)
+# 문구를 바꾸면 판정 결과가 달라질 수 있어, 고치면 측정을 다시 한다
+# ============================================================================
+
+# Role: 이 Agent는 누구인가
 ROLE = "제안요청서(RFP) 분석가"
+
+# Goal: 끝내야 할 결과
 GOAL = "정밀 검토에 필요한 사업 요구사항과 평가 기준을 원문 근거와 함께 추출한다. 응찰 여부는 판단하지 않는다"
-MAX_ITER = 8
 
-
-def task_description(
-    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str],
-    rfp_text: str | None = None, **_
-) -> str:
-    """rfp_text: 그래프 노드가 미리 구한 문서 입력(R1 rfp_context). 없으면 원본 documents_text(제안요청서 먼저)."""
-    if rfp_text is None:
-        ordered = sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)  # 제안요청서 먼저
-        rfp_text = documents_text(ordered)
-    return TASK_DESCRIPTION.safe_substitute(
-        **notice_values(request), documents=rfp_text,
-        human_notes=human_notes_text(human_notes), feedback=feedback_text(feedback),
-    )
-
-
-# ---------------------------------------------------------------- 프롬프트 원문
-
+# Backstory: 판단 기준과 하지 않는 일
 BACKSTORY = """\
 당신은 공공 SW 사업 제안요청서(RFP) 분석가입니다. 긴 제안요청서에서 정밀 검토에 필요한 사업 요구사항과 평가 기준을 원문 근거와 함께 뽑습니다. 응찰 여부는 판단하지 않습니다."""
 
+# Task: 할 일과 출력. 출력 형식은 output.py의 RequirementsDraft
 TASK_DESCRIPTION = Template("""\
 # 대상 공고
 - 공고명: $name ($org)
@@ -64,3 +56,25 @@ $feedback
 3. 각 항목 evidence에 source(RFP 또는 NOTICE_DOC), file_id, page, quote를 넣습니다. quote는 원문 문장을 그대로 복사합니다(요약 금지, 길면 ' … '로 생략).
 4. 문서에 없는 항목은 text='기재 없음', evidence=null.
 5. domains: 해당하는 분야와 근거(basis)를 모두 넣습니다. 없으면 빈 배열.""")
+
+# 문서 검색 도구를 쓰며 반복할 최대 횟수
+MAX_ITER = 8
+
+
+# ============================================================================
+# Task의 $이름 칸을 채우는 함수 (프롬프트 문구 아님)
+# ============================================================================
+
+
+def task_description(
+    *, request: AnalyzeRequest, docs: list[ParsedDocument], feedback: list[VerifyResult], human_notes: list[str],
+    rfp_text: str | None = None, **_
+) -> str:
+    """rfp_text: 그래프 노드가 미리 구한 문서 입력(R1 rfp_context). 없으면 원본 documents_text(제안요청서 먼저)."""
+    if rfp_text is None:
+        ordered = sorted(docs, key=lambda d: 0 if d.kind is AttachmentKind.RFP else 1)  # 제안요청서 먼저
+        rfp_text = documents_text(ordered)
+    return TASK_DESCRIPTION.safe_substitute(
+        **notice_values(request), documents=rfp_text,
+        human_notes=human_notes_text(human_notes), feedback=feedback_text(feedback),
+    )

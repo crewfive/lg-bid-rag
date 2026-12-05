@@ -7,44 +7,23 @@ from string import Template
 
 from agent.agents.verifier.output import VerifyItem
 
-CONTEXT = {"eligibility": "입찰 참가자격 판정", "requirements": "제안요청서 요구사항 요약"}
 
+# ============================================================================
+# 프롬프트 원문: Role → Goal → Backstory → Task (CrewAI Agent·Task와 같은 네 칸)
+# 문구를 바꾸면 판정 결과가 달라질 수 있어, 고치면 측정을 다시 한다
+# ============================================================================
 
-def _items(items: list[VerifyItem]) -> str:
-    return "\n\n".join(
-        f"## key={i.key}\n- 주장: {i.claim}\n- 인용 (file_id={i.file_id}, p.{i.page}): {i.quote}\n- 해당 쪽 원문:\n{i.page_text}"
-        for i in items
-    )
-
-
+# Role: 이 Agent는 누구인가
 ROLE = "독립 검증자"
+
+# Goal: 끝내야 할 결과
 GOAL = "인용이 주장을 의미상 실제로 뒷받침하는지 확인한다"
 
-
-def task_description(*, items: list[VerifyItem], context: str) -> str:
-    return TASK_DESCRIPTION.safe_substitute(context=CONTEXT.get(context, context), items=_items(items))
-
-
-ITEM_TITLE = {
-    "LARGE_COMPANY": "대기업 참여 제한 (소프트웨어 진흥법 48조)",
-    "SME_COMPETITION": "중소기업·소상공인 참여 제한",
-}
-
-
-def restriction_description(*, groups: dict[str, list[tuple[str, str]]], clause: str = "") -> str:
-    """groups: 조건 → [(문장 번호, 문장)]. 코드가 첨부 문서 전체에서 뽑은 문장과 입찰참가자격 조항을 함께 보여 준다."""
-    sentences = "\n\n".join(
-        f"## item={item} ({ITEM_TITLE[item]})\n" + "\n".join(f"- [{sid}] {text}" for sid, text in rows)
-        for item, rows in groups.items()
-    )
-    return RESTRICTION_TASK.safe_substitute(sentences=sentences, clause=clause or "(참가자격 조항을 찾지 못함)")
-
-
-# ---------------------------------------------------------------- 프롬프트 원문
-
+# Backstory: 판단 기준과 하지 않는 일
 BACKSTORY = """\
 당신은 독립 검증자입니다. 다른 사람이 쓴 주장과 인용을 원문과 대조해, 인용이 주장을 실제로 뒷받침하는지만 판단합니다. 주장을 만든 사람의 추론은 보지 않으며, 원문에 없는 내용을 추측으로 메우지 않습니다."""
 
+# Task 1 (인용 검증): 출력 형식은 output.py의 VerificationDraft
 TASK_DESCRIPTION = Template("""\
 # 검증 대상 ($context)
 $items
@@ -56,6 +35,7 @@ $items
 - reason에는 판정 이유를 한 문장으로 씁니다. PASS면 비워도 됩니다.
 - 모든 key에 대해 결과를 하나씩 냅니다.""")
 
+# Task 2 (제한 문장 판단, 같은 역할로 부르는 두 번째 일): 출력 형식은 output.py의 RestrictionCheckDraft
 RESTRICTION_TASK = Template("""\
 # 대상 회사
 LG CNS: 상호출자제한기업집단(LG) 소속 대기업. 중소기업·소상공인이 아니므로 중소기업(소상공인) 확인서를 낼 수 없음.
@@ -78,3 +58,37 @@ item마다, LG CNS가 이 입찰에 '참가할 수 없게' 만드는 문장이 �
 - 참가자격 조항과 문장을 모두 보고도 판단할 수 없을 때만 restricted=true로 답합니다 (사람이 확인).
 - reason에는 판단 이유를 한 문장으로 씁니다. 확인서 문장이면 '필수 서류인지, 해당자 제출인지'를 밝힙니다.
 - 위에 나온 item마다 결과를 하나씩 냅니다.""")
+
+
+# ============================================================================
+# Task의 $이름 칸을 채우는 함수 (프롬프트 문구 아님)
+# ============================================================================
+
+
+def task_description(*, items: list[VerifyItem], context: str) -> str:
+    return TASK_DESCRIPTION.safe_substitute(context=CONTEXT.get(context, context), items=_items(items))
+
+
+def restriction_description(*, groups: dict[str, list[tuple[str, str]]], clause: str = "") -> str:
+    """groups: 조건 → [(문장 번호, 문장)]. 코드가 첨부 문서 전체에서 뽑은 문장과 입찰참가자격 조항을 함께 보여 준다."""
+    sentences = "\n\n".join(
+        f"## item={item} ({ITEM_TITLE[item]})\n" + "\n".join(f"- [{sid}] {text}" for sid, text in rows)
+        for item, rows in groups.items()
+    )
+    return RESTRICTION_TASK.safe_substitute(sentences=sentences, clause=clause or "(참가자격 조항을 찾지 못함)")
+
+
+CONTEXT = {"eligibility": "입찰 참가자격 판정", "requirements": "제안요청서 요구사항 요약"}
+
+
+def _items(items: list[VerifyItem]) -> str:
+    return "\n\n".join(
+        f"## key={i.key}\n- 주장: {i.claim}\n- 인용 (file_id={i.file_id}, p.{i.page}): {i.quote}\n- 해당 쪽 원문:\n{i.page_text}"
+        for i in items
+    )
+
+
+ITEM_TITLE = {
+    "LARGE_COMPANY": "대기업 참여 제한 (소프트웨어 진흥법 48조)",
+    "SME_COMPETITION": "중소기업·소상공인 참여 제한",
+}
