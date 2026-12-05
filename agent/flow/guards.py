@@ -417,6 +417,49 @@ def absence_outcome(
     return Verdict.NEEDS_CHECK, f"{what}으로 보이는 문장이 있어 확인 필요 (근거 검증 Agent 판단)", _candidate_evidence(cand, docs), None
 
 
+# G12 지역 제한: 원문 전체를 코드로 훑는다(R1 검색 상위 몇 개로 '있다/없다'를 정하지 않음).
+# 소재지 표시어 + 지역명 + 위치 표현 + 대상이 200자 안에 차례로 나오면 지역 제한 문장으로 본다.
+# 예) "본점소재지가 전라남도에 있는 업체", "주된 영업소가 순천시(관내)에 위치한 업체", "대구광역시 또는 경상북도에 소재하고 있는 업체"
+# 앞뒤 60자 안에 가점·우대·공동수급·하도급·평가 같은 말이 있으면 참여 제한이 아니라 우대·구성 조건으로 보고 뺀다.
+# 회사 소재지와 비교하지 않으므로 불가로 정하지 않고, 최종 '가능'만 '확인 필요'로 바꾼다.
+REGION_LABEL = "지역 제한"
+REGION_REASON = "LG CNS 사업장 소재지 확인 필요"
+_REGION_PLACE = (r"(?:[가-힣]{1,10}(?:특별자치도|특별자치시|특별시|광역시|도|시|군|구)|수도권)(?:\s*\([^)]{0,40}\))?"
+                 r"(?:\s*(?:또는|및|·|,)\s*[가-힣]{1,10}(?:특별자치도|광역시|도|시|군))?")
+_REGION_SITE = r"(?:본점|본사|주된\s*(?:영업소|사무소)|사업장)"
+REGION_RULE = re.compile(
+    r"(?:" + _REGION_SITE + r"|소재지)[^。]{0,200}?" + _REGION_PLACE
+    + r"\s*(?:에|내에)\s*(?:소재|있|위치|두|둔)[가-힣]*(?:\s*있는)?\s*(?:업체|자|사업자|기업)"
+    # 지역명이 앞에 오는 형태: "전북특별자치도에 주된 영업소를 둔 업체"
+    + r"|" + _REGION_PLACE + r"\s*(?:에|내에)\s*" + _REGION_SITE + r"\s*[을를]\s*(?:둔|두고\s*있는)\s*(?:업체|자|사업자|기업)")
+REGION_EXCLUDE = re.compile(r"공동수급|구성원|가점|우대|하도급|배점|평가|부치는\s*경우")
+REGION_EXCLUDE_WINDOW = 60
+
+
+def region_restriction(docs: list[ParsedDocument]) -> Candidate | None:
+    """공고서·제안요청서에서 지역 제한 문장(G12)을 찾는다. 쪽 단위로 보고, 인용은 원문 그대로(띄어쓰기만 하나로)."""
+    for d in docs:
+        if not d.ok or d.kind not in (AttachmentKind.NOTICE_DOC, AttachmentKind.RFP):
+            continue
+        for p in d.pages:
+            text = " ".join(p.text.split())
+            for m in REGION_RULE.finditer(text):
+                near = text[max(0, m.start() - REGION_EXCLUDE_WINDOW):m.end() + REGION_EXCLUDE_WINDOW]
+                if REGION_EXCLUDE.search(near):
+                    continue
+                return Candidate("R1", d.file_id, p.page, m.group(0).strip(), d.kind)
+    return None
+
+
+def _region_condition(cand: Candidate, docs: list[ParsedDocument]) -> Condition:
+    ev = _candidate_evidence(cand, docs)
+    return Condition(
+        item=ConditionItem.OTHER, item_label=REGION_LABEL, screen_value=None, screen_text=None,
+        doc_text=f"지역 제한 문장이 있음 → {REGION_REASON} (코드 확인)", verdict=Verdict.NEEDS_CHECK,
+        match=compute_match(ConditionItem.OTHER, None, Verdict.NEEDS_CHECK, ev, docs), evidence=ev,
+    )
+
+
 def _candidate_evidence(cand: Candidate, docs: list[ParsedDocument]) -> Evidence:
     src = EvidenceSource.RFP if cand.kind is AttachmentKind.RFP else EvidenceSource.NOTICE_DOC
     doc = next((d for d in docs if d.file_id == cand.file_id), None)
@@ -582,8 +625,10 @@ def _with_skips(conditions: list[Condition], overall: Overall) -> list[Condition
 
 
 def finalize_eligibility(
-    conditions: list[Condition], request: AnalyzeRequest, notes: dict[str, str], mismatched: set[str] = frozenset()
+    conditions: list[Condition], request: AnalyzeRequest, notes: dict[str, str], mismatched: set[str] = frozenset(),
+    reasons: dict[str, str] | None = None,
 ) -> Eligibility:
+    """reasons: 확인 필요 행의 근거 요약 문장을 행 이름별로 직접 줄 때(기본은 불일치·근거 부족 문장)."""
     filled = _fill_fixed_rows(conditions, _overall(conditions), request)
     overall = _overall(filled)
     conditions = _with_skips(filled, overall)
@@ -600,7 +645,7 @@ def finalize_eligibility(
             if c.match is Match.UNVERIFIABLE:
                 parts.append(f"{c.item_label}: {UNREADABLE_REASON}")
             elif c.verdict is Verdict.NEEDS_CHECK:
-                reason = MISMATCH_REASON if c.item_label in mismatched else INSUFFICIENT_REASON
+                reason = (reasons or {}).get(c.item_label) or (MISMATCH_REASON if c.item_label in mismatched else INSUFFICIENT_REASON)
                 parts.append(f"{c.item_label}: {reason}")
         waiting = " / ".join(parts)
     return Eligibility(overall=overall, early_exit_reason=early, waiting_reason=waiting, conditions=conditions)
@@ -689,7 +734,17 @@ def apply_eligibility_guards(
             conditions = [c for c in conditions if c.item is not conflict.item] + [conflict]
             notes[conflict.item_label] = "화면은 중기간경쟁제품 '아니오', 첨부 파일명은 '중기간'"
             mismatched.add(conflict.item_label)
-    return finalize_eligibility(conditions, request, notes, mismatched)
+    e = finalize_eligibility(conditions, request, notes, mismatched)
+    if e.overall is Overall.ELIGIBLE:  # G12: 최종 '가능'일 때만. 불가·확인 필요는 그대로 둔다
+        region = region_restriction(docs)
+        if region is not None:
+            log.info("[%s] 가드(지역 제한 문장): 가능 → 확인 필요 (%s p.%s) \"%s\"", request.notice_id, region.file_id,
+                     region.page, region.text[:80])
+            # 이미 채운 행(고정 4행 포함)은 그대로 두고 지역 제한 행만 더한다. Agent가 낸 지역 OTHER 행은 이 행으로 바꾼다
+            kept = [c for c in e.conditions if not (c.item is ConditionItem.OTHER and "지역" in (c.item_label or ""))]
+            e = finalize_eligibility(kept + [_region_condition(region, docs)], request, notes, mismatched,
+                                     reasons={REGION_LABEL: REGION_REASON})
+    return e
 
 
 def no_documents_eligibility(request: AnalyzeRequest, docs: list[ParsedDocument]) -> Eligibility:
