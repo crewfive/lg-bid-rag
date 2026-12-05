@@ -71,31 +71,34 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
 
     monkeypatch.setattr("rag.r2.retrieve_candidates", r2)
 
-    def judge(_deps, _request, passed_docs, _notes, *, qualification_pages, precedents):
-        calls.append(("judge", passed_docs, qualification_pages, precedents))
-        return SimpleNamespace(model_dump=lambda **_: {"overall": overall}), True, ""
+    # 자격·RFP·적합도 서브그래프는 build_graph가 만들 때 가짜로 바꾼다 (노드가 넘기는 입력만 본다)
+    def judge(inp):
+        calls.append(("judge", inp["docs"], inp["qualification_pages"], inp["precedents"]))
+        return {"eligibility": SimpleNamespace(model_dump=lambda **_: {"overall": overall}),
+                "is_sw_project": True, "sw_basis": ""}
 
-    monkeypatch.setattr("workflow.graph.judge_eligibility", judge)
-    def analyze(_deps, _request, passed_docs, _notes, _is_sw, _basis, *, rfp_text):
-        calls.append(("analyze", passed_docs, rfp_text))
+    monkeypatch.setattr("workflow.graph.eligibility_graph", lambda _deps: SimpleNamespace(invoke=judge))
+    def analyze(inp):
+        calls.append(("analyze", inp["docs"], inp["rfp_text"]))
         absent = TextItem(text="기재 없음")
-        return RfpSummary(scope=TextItem(text=scope), period=absent,
-                          budget=Budget(), staffing=absent, track_record=absent,
-                          evaluation=absent, cautions=absent, domains=[Domain.AI_INTELLIGENT]), []
+        return {"rfp_summary": RfpSummary(scope=TextItem(text=scope), period=absent,
+                                          budget=Budget(), staffing=absent, track_record=absent,
+                                          evaluation=absent, cautions=absent, domains=[Domain.AI_INTELLIGENT]),
+                "questions": []}
 
-    monkeypatch.setattr("workflow.graph.analyze_requirements", analyze)
+    monkeypatch.setattr("workflow.graph.rfp_graph", lambda _deps: SimpleNamespace(invoke=analyze))
     def match(_deps, _request, _summary, *, candidates):
         calls.append(("match", candidates))
         return SimpleNamespace(draft=SimpleNamespace(similar=[]), results=[],
                                selected_ids=[], candidate_ids=[])
 
     monkeypatch.setattr("workflow.graph.match_candidates", match)
-    def review(*args, **kwargs):
+    def review(inp):
         if fitness_calls is not None:
-            fitness_calls.append((args, kwargs))
-        return SimpleNamespace(opinion="HIGH"), []
+            fitness_calls.append(inp)
+        return {"fitness": SimpleNamespace(opinion="HIGH"), "questions": []}
 
-    monkeypatch.setattr("workflow.graph.review_fitness", review)
+    monkeypatch.setattr("workflow.graph.fitness_graph", lambda _deps: SimpleNamespace(invoke=review))
     initial = {"request": request}
     if entry:
         initial.update(entry)
@@ -264,14 +267,14 @@ def test_fitness_entry_passes_reused_sections_and_new_documents(monkeypatch):
 
     assert [call[0] for call in calls] == ["fetch"] * len(request.attachments) + ["filters", "r2", "match"]
     assert len(fitness_calls) == 1
-    args, kwargs = fitness_calls[0]
-    assert args[1] == request
-    assert args[2] == result["documents"] == [docs[0]] * len(request.attachments)
-    assert args[3] == eligibility
-    assert args[4] == summary
-    assert args[5:8] == (False, "기존 SW 판단", notes)
-    assert args[8] == result["r2_matching"]
-    assert kwargs == {"suitability_refs": None}
+    passed = fitness_calls[0]
+    assert passed["request"] == request
+    assert passed["docs"] == result["documents"] == [docs[0]] * len(request.attachments)
+    assert passed["eligibility"] == eligibility
+    assert passed["rfp_summary"] == summary
+    assert (passed["is_sw_project"], passed["sw_basis"], passed["human_notes"]) == (False, "기존 SW 판단", notes)
+    assert passed["matching"] == result["r2_matching"]
+    assert passed["suitability_refs"] is None
 
 
 @pytest.mark.parametrize("entry", [
@@ -467,15 +470,12 @@ def test_fallback_selection_and_r2_rerun_replace_old_values(monkeypatch):
 
 
 def test_no_core_documents_records_selection_without_running_agent_search(monkeypatch):
-    from agent.flow.flow import judge_eligibility as real_judge
-
     request = load_fixture_request("fx_forecast_reissue")
     error = RetrievalError("R1", "config_error", "index failed")
     monkeypatch.setattr("rag.r1.index_notice", lambda *_: (_ for _ in ()).throw(error))
     monkeypatch.setattr("rag.r3.retrieve_for_agent", lambda *_a, **_kw: pytest.fail("R3 must not run"))
     monkeypatch.setattr("workflow.graph.target_filters", lambda **_kw: {
         "mode": "EVALUATION", "target_posted_at": 20261129, "target_business_group_id": "BG-1"})
-    monkeypatch.setattr("workflow.graph.judge_eligibility", real_judge)
     monkeypatch.setattr("agent.agents.eligibility.agent.find_qualification_pages",
                         lambda *_: pytest.fail("original search must not run"))
     deps = SimpleNamespace(progress=lambda *_: None)
