@@ -102,7 +102,7 @@ R2 **검색 후보는 있었으나 최종 매칭 결과가 0건**인 경우에�
 
 ## 5. 자격 근거 검증·담당자 분기
 
-인용 대조(`check_quote`), 근거 검증 Agent, 가드와 조건 행 재작업은 기존 `judge_eligibility` Flow 함수에 구현돼 있습니다. `build_graph(deps)`는 이 함수를 호출해 최종 `Eligibility.overall`로 분기합니다. `build_graph()`를 deps 없이 호출하는 경로는 호출자가 검증된 Eligibility를 입력했다고 가정하고 분기만 수행합니다. 검색 재시도 횟수와 조건 행 재작업 횟수는 별개입니다.
+인용 대조(`check_quote`), 근거 검증 Agent, 가드와 조건 행 재작업은 자격 서브그래프(`agent/flow/flow.py`의 `eligibility_graph`)에 있습니다. `build_graph(deps)`의 `eligibility` 노드가 이 서브그래프를 부르고 최종 `Eligibility.overall`로 분기합니다(이슈 #21. 이전에는 `judge_eligibility` 함수 안의 반복문). `build_graph()`를 deps 없이 호출하는 경로는 호출자가 검증된 Eligibility를 입력했다고 가정하고 분기만 수행합니다. 검색 재시도 횟수와 조건 행 재작업 횟수는 별개입니다.
 
 | 최종 결과 | 다음 단계 |
 |---|---|

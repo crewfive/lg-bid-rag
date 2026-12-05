@@ -1,11 +1,16 @@
-"""단계 함수(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). LangGraph 노드(workflow/graph.py)가 부른다."""
+"""단계(자격 확인·RFP 분석·유사 공고 매칭·적합도 검토). 자격·RFP·적합도는 서브그래프로, 그래프 노드(workflow/graph.py)가 부른다.
+
+서브그래프는 검증 → 재작업 루프와 판단 분기를 그래프에 드러낼 뿐, LLM 호출 순서·입력과 판정 로직은 이전 단계 함수와 같다(이슈 #21)."""
 
 from __future__ import annotations
 
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Callable
+from functools import partial
+from typing import Callable, TypedDict
+
+from langgraph.graph import END, START, StateGraph
 
 from pydantic import BaseModel, Field
 
@@ -221,20 +226,41 @@ def _nlog(notice_id: str, msg: str, *args, level: int = logging.INFO) -> None:
     log.log(level, "[%s] " + msg, notice_id, *args)
 
 
-def judge_eligibility(
-    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
-    qualification_pages: list[dict] | None = None, precedents: list[dict] | None = None,
-) -> tuple[Eligibility, bool | None, str]:
-    """자격 확인 단계 (LangGraph 노드가 부른다). (Eligibility, SW 사업 판단, 그 근거)를 돌려준다.
-    qualification_pages: 노드가 미리 구한 참가자격 근거(R1). 주어질 때만 runner에 넘긴다(없으면 원본 find_qualification_pages).
-    precedents: 노드가 구한 R3 retrieve_for_agent 결과. None이면 기존 사례 선택(knowledge + 누출 방지), []이면 선례 없음.
-    누출 방지는 R3 검색이 filters로 이미 걸었다."""
-    d, nid = deps, request.notice_id
-    core = [x for x in docs if x.ok and x.kind is not AttachmentKind.ETC]
-    if not core:  # G5 / 보류-3
-        _nlog(nid, "공고서·제안요청서를 받지 못함 → 사람 확인 대기 (보류-3)", level=logging.WARNING)
-        return no_documents_eligibility(request, docs), None, ""
-    k = d.knowledge
+class EligibilityState(TypedDict, total=False):
+    """자격 확인 서브그래프 State. 초안·실패 목록·재작업 횟수는 여기에만 두고 바깥 WorkflowState에는 결과만 넘긴다."""
+    request: AnalyzeRequest
+    docs: list[ParsedDocument]
+    human_notes: list[str]
+    qualification_pages: list[dict] | None
+    precedents: list[dict] | None
+    agent_input: dict  # runner.judge_eligibility에 1차·재작업 모두 같은 입력을 넘긴다
+    draft: EligibilityDraft
+    failed: list[VerifyResult]  # 인용 대조·근거 검증 실패
+    gaps: list[VerifyResult]  # 근거를 비운 행: 재작업만 시키고 판정은 가드가 정한다
+    redo: set[str]  # 재작업을 시킨 행
+    taken: set[str] | None  # 재작업에서 새로 받은 행. None이면 1차 초안(전부 검증)
+    reworks: int
+    restriction_review: dict
+    eligibility: Eligibility
+    is_sw_project: bool | None
+    sw_basis: str
+
+
+def _route_documents(s: EligibilityState) -> str:
+    core = [x for x in s["docs"] if x.ok and x.kind is not AttachmentKind.ETC]
+    return "draft" if core else "no_documents"
+
+
+def _eligibility_no_documents(s: EligibilityState) -> dict:
+    """G5 / 보류-3: 공고서·제안요청서를 받지 못하면 Agent 없이 사람 확인."""
+    _nlog(s["request"].notice_id, "공고서·제안요청서를 받지 못함 → 사람 확인 대기 (보류-3)", level=logging.WARNING)
+    return {"eligibility": no_documents_eligibility(s["request"], s["docs"]), "is_sw_project": None, "sw_basis": ""}
+
+
+def _eligibility_draft(s: EligibilityState, deps: FlowDeps) -> dict:
+    """선례를 고르고 자격 판정 Agent 1차 초안을 받는다. 인용은 원문 문장으로 보정한다."""
+    request, docs, human_notes, precedents = s["request"], s["docs"], s["human_notes"], s.get("precedents")
+    nid, k = request.notice_id, deps.knowledge
     if precedents is None:
         cases = filter_eligibility_cases(
             k.eligibility_cases, mode=request.mode, bid_no=request.notice.bid_no, posted_at=request.notice.posted_at,
@@ -248,37 +274,97 @@ def judge_eligibility(
             f"\n  - 뺌 {x['id']}: {x['reference_status']} (빠진 필드 {x['case_missing_fields']})" for x in skipped))
         if precedents and not cases:
             _nlog(nid, "R3 검색 성공, Agent 입력 자료 미준비 (선례 없이 진행)", level=logging.WARNING)
-    kwargs = dict(request=request, docs=docs, knowledge=k, cases=cases, human_notes=human_notes)
-    if qualification_pages is not None:
-        kwargs["qualification_pages"] = qualification_pages
-    draft = _fallback_restriction_quotes(_snap_quotes(d.runner.judge_eligibility(feedback=[], **kwargs), docs, nid), docs, nid)
+    agent_input = dict(request=request, docs=docs, knowledge=k, cases=cases, human_notes=human_notes)
+    if s.get("qualification_pages") is not None:
+        agent_input["qualification_pages"] = s["qualification_pages"]
+    draft = _fallback_restriction_quotes(
+        _snap_quotes(deps.runner.judge_eligibility(feedback=[], **agent_input), docs, nid), docs, nid)
     _log_eligibility_draft(nid, draft, "1차")
-    failed = _verify(d.runner, docs, _eligibility_claims(draft, request), "eligibility", nid)
-    gaps = evidence_gaps(draft, request)  # 근거를 비운 행: 재작업만 시키고 판정은 가드가 정한다
-    for i in range(d.rework_limit):
-        if not (failed or gaps):
-            break
-        redo = {f.key for f in failed + gaps}
-        _nlog(nid, "근거 검증 실패 %d건, 근거 누락 %d건 → 자격 판정 재작업 %d회차 (해당 행만 교체)%s", len(failed), len(gaps),
-              i + 1, "".join(f"\n  - {g.key}: {g.reason}" for g in gaps))
-        reworked = _fallback_restriction_quotes(
-            _snap_quotes(d.runner.judge_eligibility(feedback=failed + gaps, **kwargs), docs, nid), docs, nid)
-        _log_eligibility_draft(nid, reworked, f"재작업 {i + 1}회차")
-        draft, taken = _merge_rework(draft, reworked, redo)
-        # 재작업에서 받지 못한 행은 이전 실패를 그대로 둔다
-        failed = [f for f in failed if f.key not in taken]
-        failed += _verify(d.runner, docs, _eligibility_claims(draft, request, taken), "eligibility", nid)
-        gaps = [g for g in evidence_gaps(draft, request) if g.key in taken or g.key in redo]
-    review = _review_restrictions(d.runner, request, draft, docs)
+    return {"agent_input": agent_input, "draft": draft, "taken": None, "reworks": 0}
+
+
+def _eligibility_verify(s: EligibilityState, deps: FlowDeps) -> dict:
+    """인용 대조(코드) → 근거 검증 Agent. 재작업 뒤에는 새로 받은 행만 다시 본다."""
+    request, docs, draft, taken = s["request"], s["docs"], s["draft"], s.get("taken")
+    nid = request.notice_id
+    if taken is None:
+        failed = _verify(deps.runner, docs, _eligibility_claims(draft, request), "eligibility", nid)
+        return {"failed": failed, "gaps": evidence_gaps(draft, request)}
+    # 재작업에서 받지 못한 행은 이전 실패를 그대로 둔다
+    failed = [f for f in s["failed"] if f.key not in taken]
+    failed += _verify(deps.runner, docs, _eligibility_claims(draft, request, taken), "eligibility", nid)
+    gaps = [g for g in evidence_gaps(draft, request) if g.key in taken or g.key in s["redo"]]
+    return {"failed": failed, "gaps": gaps}
+
+
+def _route_eligibility_rework(s: EligibilityState, deps: FlowDeps) -> str:
+    return "rework" if (s["failed"] or s["gaps"]) and s["reworks"] < deps.rework_limit else "restrictions"
+
+
+def _eligibility_rework(s: EligibilityState, deps: FlowDeps) -> dict:
+    """실패·누락 행만 다시 받아 바꾼다. 이미 통과한 행은 유지한다."""
+    nid, docs, failed, gaps, i = s["request"].notice_id, s["docs"], s["failed"], s["gaps"], s["reworks"]
+    redo = {f.key for f in failed + gaps}
+    _nlog(nid, "근거 검증 실패 %d건, 근거 누락 %d건 → 자격 판정 재작업 %d회차 (해당 행만 교체)%s", len(failed), len(gaps),
+          i + 1, "".join(f"\n  - {g.key}: {g.reason}" for g in gaps))
+    reworked = _fallback_restriction_quotes(
+        _snap_quotes(deps.runner.judge_eligibility(feedback=failed + gaps, **s["agent_input"]), docs, nid), docs, nid)
+    _log_eligibility_draft(nid, reworked, f"재작업 {i + 1}회차")
+    draft, taken = _merge_rework(s["draft"], reworked, redo)
+    return {"draft": draft, "taken": taken, "redo": redo, "reworks": i + 1}
+
+
+def _eligibility_restrictions(s: EligibilityState, deps: FlowDeps) -> dict:
+    return {"restriction_review": _review_restrictions(deps.runner, s["request"], s["draft"], s["docs"])}
+
+
+def _eligibility_guards(s: EligibilityState) -> dict:
+    """판정은 코드가 정한다 (가드·지역 제한)."""
+    request, draft = s["request"], s["draft"]
     e = apply_eligibility_guards(
-        draft, request=request, docs=docs, failed_keys={f.key for f in failed}, restriction_review=review
+        draft, request=request, docs=s["docs"], failed_keys={f.key for f in s["failed"]},
+        restriction_review=s["restriction_review"]
     )
-    _nlog(nid, "자격 확인 최종: %s%s%s", e.overall.value, "".join(
+    _nlog(request.notice_id, "자격 확인 최종: %s%s%s", e.overall.value, "".join(
         f"\n  - {c.item_label}: {c.verdict.value} (일치={c.match.value if c.match else '-'}, "
         f"근거={c.evidence.label if c.evidence else '-'}{'' if not c.evidence or c.evidence.verified else ', 미검증'})"
         for c in e.conditions
     ), f"\n  사유: {e.waiting_reason or e.early_exit_reason}" if (e.waiting_reason or e.early_exit_reason) else "")
-    return e, draft.is_sw_project, draft.sw_basis
+    return {"eligibility": e, "is_sw_project": draft.is_sw_project, "sw_basis": draft.sw_basis}
+
+
+def eligibility_graph(deps: FlowDeps):
+    """자격 확인 서브그래프: 초안 → 검증 → (실패 행 있고 재작업 횟수 남으면) 재작업 → 다시 검증 → 제한 문장 판단 → 가드."""
+    g = StateGraph(EligibilityState)
+    g.add_node("no_documents", _eligibility_no_documents)
+    g.add_node("draft", partial(_eligibility_draft, deps=deps))
+    g.add_node("verify", partial(_eligibility_verify, deps=deps))
+    g.add_node("rework", partial(_eligibility_rework, deps=deps))
+    g.add_node("restrictions", partial(_eligibility_restrictions, deps=deps))
+    g.add_node("guards", _eligibility_guards)
+    g.add_conditional_edges(START, _route_documents, ["draft", "no_documents"])
+    g.add_edge("draft", "verify")
+    g.add_conditional_edges("verify", partial(_route_eligibility_rework, deps=deps), ["rework", "restrictions"])
+    g.add_edge("rework", "verify")
+    g.add_edge("restrictions", "guards")
+    g.add_edge("guards", END)
+    g.add_edge("no_documents", END)
+    return g.compile()
+
+
+def judge_eligibility(
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
+    qualification_pages: list[dict] | None = None, precedents: list[dict] | None = None,
+) -> tuple[Eligibility, bool | None, str]:
+    """자격 확인 서브그래프를 한 번 돌린다 (측정 스크립트·테스트용. 그래프 노드는 서브그래프를 직접 부른다).
+    (Eligibility, SW 사업 판단, 그 근거)를 돌려준다.
+    qualification_pages: 노드가 미리 구한 참가자격 근거(R1). 주어질 때만 runner에 넘긴다(없으면 원본 find_qualification_pages).
+    precedents: 노드가 구한 R3 retrieve_for_agent 결과. None이면 기존 사례 선택(knowledge + 누출 방지), []이면 선례 없음.
+    누출 방지는 R3 검색이 filters로 이미 걸었다."""
+    out = eligibility_graph(deps).invoke({
+        "request": request, "docs": docs, "human_notes": human_notes,
+        "qualification_pages": qualification_pages, "precedents": precedents})
+    return out["eligibility"], out["is_sw_project"], out["sw_basis"]
 
 
 def _review_restrictions(
@@ -324,29 +410,57 @@ def _log_eligibility_draft(notice_id: str, draft: EligibilityDraft, label: str) 
     ))
 
 
-def analyze_requirements(
-    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
-    is_sw_project: bool | None, sw_basis: str, rfp_text: str | None = None,
-) -> tuple[RfpSummary, list[Question]]:
-    """제안요청서 분석 단계 (LangGraph 노드가 부른다). (요약, 근거 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
-    rfp_text: 노드가 미리 구한 문서 입력(R1 rfp_context). 주어질 때만 runner에 넘긴다(없으면 원본 documents_text)."""
-    d, nid = deps, request.notice_id
-    kwargs = dict(request=request, docs=docs, knowledge=d.knowledge, human_notes=human_notes)
-    if rfp_text is not None:
-        kwargs["rfp_text"] = rfp_text
+class RfpState(TypedDict, total=False):
+    """제안요청서 분석 서브그래프 State. 초안·실패 목록·재작업 횟수는 여기에만 둔다."""
+    request: AnalyzeRequest
+    docs: list[ParsedDocument]
+    human_notes: list[str]
+    is_sw_project: bool | None
+    sw_basis: str
+    rfp_text: str | None
+    agent_input: dict
+    draft: RequirementsDraft
+    failed: list[VerifyResult]
+    reworks: int
+    rfp_summary: RfpSummary
+    questions: list[Question]
+
+
+def _rfp_draft(s: RfpState, deps: FlowDeps) -> dict:
+    request, docs = s["request"], s["docs"]
+    agent_input = dict(request=request, docs=docs, knowledge=deps.knowledge, human_notes=s["human_notes"])
+    if s.get("rfp_text") is not None:
+        agent_input["rfp_text"] = s["rfp_text"]
     rfp_ok = any(x.ok and x.kind is AttachmentKind.RFP for x in docs)
-    _nlog(nid, "제안요청서 %s", "파싱 성공" if rfp_ok else "없음 또는 파싱 실패 → 공고서로 분석 (기재 없음 항목이 많을 수 있음)",
+    _nlog(request.notice_id, "제안요청서 %s", "파싱 성공" if rfp_ok else "없음 또는 파싱 실패 → 공고서로 분석 (기재 없음 항목이 많을 수 있음)",
           level=logging.INFO if rfp_ok else logging.WARNING)
-    draft = d.runner.analyze_requirements(feedback=[], **kwargs)
-    failed = _verify(d.runner, docs, _requirement_claims(draft, request, docs), "requirements", nid)
-    for i in range(d.rework_limit):
-        if not failed:
-            break
-        _nlog(nid, "근거 검증 실패 %d건 → 제안요청서 분석 재작업 %d회차", len(failed), i + 1)
-        draft = d.runner.analyze_requirements(feedback=failed, **kwargs)
-        failed = _verify(d.runner, docs, _requirement_claims(draft, request, docs), "requirements", nid)
-    summary = build_rfp_summary(draft, docs, request.notice)
-    sw, sw_where = sw_project(request.notice, is_sw_project, sw_basis)
+    return {"agent_input": agent_input, "draft": deps.runner.analyze_requirements(feedback=[], **agent_input),
+            "reworks": 0}
+
+
+def _rfp_verify(s: RfpState, deps: FlowDeps) -> dict:
+    request, docs = s["request"], s["docs"]
+    return {"failed": _verify(deps.runner, docs, _requirement_claims(s["draft"], request, docs), "requirements",
+                              request.notice_id)}
+
+
+def _route_rfp_rework(s: RfpState, deps: FlowDeps) -> str:
+    return "rework" if s["failed"] and s["reworks"] < deps.rework_limit else "summarize"
+
+
+def _rfp_rework(s: RfpState, deps: FlowDeps) -> dict:
+    """제안요청서 분석은 초안 전체를 다시 받는다 (자격 확인과 달리 행 단위 교체 없음)."""
+    i = s["reworks"]
+    _nlog(s["request"].notice_id, "근거 검증 실패 %d건 → 제안요청서 분석 재작업 %d회차", len(s["failed"]), i + 1)
+    return {"draft": deps.runner.analyze_requirements(feedback=s["failed"], **s["agent_input"]), "reworks": i + 1}
+
+
+def _rfp_summarize(s: RfpState) -> dict:
+    """요약 조립·SW 사업 판단(코드), 검증에 실패한 항목은 담당자 질문으로 남긴다. 질문 번호는 아직 없다."""
+    request, docs, failed = s["request"], s["docs"], s["failed"]
+    nid = request.notice_id
+    summary = build_rfp_summary(s["draft"], docs, request.notice)
+    sw, sw_where = sw_project(request.notice, s.get("is_sw_project"), s.get("sw_basis", ""))
     domains = [x for x in summary.domains if x is not Domain.NON_SW] + ([Domain.NON_SW] if sw is False else [])
     summary = summary.model_copy(update={"domains": domains})  # SW가 아닌 용역 분야는 C3와 같은 판정을 쓴다
     _nlog(nid, "SW 사업 판단: %s (%s)", sw, sw_where or "판단 근거 없음")
@@ -369,7 +483,34 @@ def analyze_requirements(
                                                   f"확인해 주세요: {f.reason.removesuffix(QUOTE_HINT)}",
                      source_item=f.key)
         )
-    return summary, questions
+    return {"rfp_summary": summary, "questions": questions}
+
+
+def rfp_graph(deps: FlowDeps):
+    """제안요청서 분석 서브그래프: 초안 → 검증 → (실패 있고 재작업 횟수 남으면) 재작업 → 다시 검증 → 요약."""
+    g = StateGraph(RfpState)
+    g.add_node("draft", partial(_rfp_draft, deps=deps))
+    g.add_node("verify", partial(_rfp_verify, deps=deps))
+    g.add_node("rework", partial(_rfp_rework, deps=deps))
+    g.add_node("summarize", _rfp_summarize)
+    g.add_edge(START, "draft")
+    g.add_edge("draft", "verify")
+    g.add_conditional_edges("verify", partial(_route_rfp_rework, deps=deps), ["rework", "summarize"])
+    g.add_edge("rework", "verify")
+    g.add_edge("summarize", END)
+    return g.compile()
+
+
+def analyze_requirements(
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], human_notes: list[str],
+    is_sw_project: bool | None, sw_basis: str, rfp_text: str | None = None,
+) -> tuple[RfpSummary, list[Question]]:
+    """제안요청서 분석 서브그래프를 한 번 돌린다 (측정 스크립트·테스트용). (요약, 근거 확인 질문)을 돌려준다.
+    rfp_text: 노드가 미리 구한 문서 입력(R1 rfp_context). 주어질 때만 runner에 넘긴다(없으면 원본 documents_text)."""
+    out = rfp_graph(deps).invoke({
+        "request": request, "docs": docs, "human_notes": human_notes, "is_sw_project": is_sw_project,
+        "sw_basis": sw_basis, "rfp_text": rfp_text})
+    return out["rfp_summary"], out["questions"]
 
 
 def mark_vat_unknown_criteria(draft: FitnessDraft, criteria, decided: dict) -> FitnessDraft:
@@ -424,15 +565,30 @@ def match_candidates(
     return Matching(draft=draft, results=results, candidates=rows, r2_ids=ids, summaries=summaries or {})
 
 
-def review_fitness(
-    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], eligibility: Eligibility,
-    rfp_summary: RfpSummary, is_sw_project: bool | None, sw_basis: str, human_notes: list[str], matching: Matching,
-    suitability_refs: list[dict] | None = None,
-) -> tuple[Fitness, list[Question]]:
-    """적합도 검토 단계 (LangGraph 노드가 부른다). (적합도, 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
-    suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
-    d, nid = deps, request.notice_id
-    req, results = request, matching.results
+class FitnessState(TypedDict, total=False):
+    """적합도 서브그래프 State. 기준 판정 초안·과거 이력은 여기에만 둔다."""
+    request: AnalyzeRequest
+    docs: list[ParsedDocument]
+    eligibility: Eligibility
+    rfp_summary: RfpSummary
+    is_sw_project: bool | None
+    sw_basis: str
+    human_notes: list[str]
+    matching: Matching
+    suitability_refs: list[dict] | None
+    history: object  # aggregate_cases 결과 (과거 이력·경쟁)
+    competition: object
+    rules: dict  # 공고 정보로 코드가 정한 기준
+    draft: FitnessDraft
+    picked: set[str]  # 적합도 Agent가 유사 사업으로 고른 공고번호
+    fitness: Fitness
+    questions: list[Question]
+
+
+def _fitness_criteria(s: FitnessState, deps: FlowDeps) -> dict:
+    """과거 이력 집계·코드 판정 뒤 남은 기준을 적합도 Agent가 판정한다."""
+    d, req, matching, suitability_refs = deps, s["request"], s["matching"], s.get("suitability_refs")
+    nid, rfp_summary, results = req.notice_id, s["rfp_summary"], matching.results
     # 대행 공고는 공고기관이 '조달청'이라 수요기관으로 비교한다
     history, competition = aggregate_cases(matching.draft, results, org=req.notice.demand_org or req.notice.org)
     _nlog(nid, "과거 이력: 표본 %d건, 동일 기관=%s, 유사 사업=%s / 경쟁: 표본 %d건, 평균 응찰 %s곳, 직전 낙찰자=%s",
@@ -444,7 +600,7 @@ def review_fitness(
         d.knowledge.project_cases, mode=req.mode, bid_no=req.notice.bid_no, posted_at=req.notice.posted_at
     )
     _nlog(nid, "기준표 사업 사례 %d/%d건 사용 (누출 방지 %s)", len(cases), len(d.knowledge.project_cases), req.mode.value)
-    rules = judge_by_rules(req.notice, rfp_summary, is_sw_project, sw_basis)
+    rules = judge_by_rules(req.notice, rfp_summary, s.get("is_sw_project"), s.get("sw_basis", ""))
     _nlog(nid, "적합도 기준 코드 판정 %d건:%s", len(rules), "".join(
         f"\n  - {name}: {j.result.value} | {j.basis}" for name, j in rules.items()
     ))
@@ -455,18 +611,54 @@ def review_fitness(
         _nlog(nid, "R2 적합도 참고 %d건 중 검수된 분야 값 있음 %d건", len(suitability_refs), len(references))
     kw = {"references": references} if references else {}  # 참고가 없으면 runner 호출이 원본과 같다
     picked = {r.bid_no for r, _ in similar}
-    if summaries := {no: s for no, s in matching.summaries.items() if no in picked}:
+    if summaries := {no: x for no, x in matching.summaries.items() if no in picked}:
         kw["summaries"] = summaries
     draft = d.runner.review_fitness(
-        request=req, requirements=rfp_summary, eligibility=eligibility, knowledge=d.knowledge,
-        cases=cases, history=history, competition=competition, human_notes=human_notes, decided=rules,
+        request=req, requirements=rfp_summary, eligibility=s["eligibility"], knowledge=d.knowledge,
+        cases=cases, history=history, competition=competition, human_notes=s["human_notes"], decided=rules,
         similar=similar, **kw,
     )
     draft = mark_vat_unknown_criteria(draft, d.knowledge.criteria, rules)
     _nlog(nid, "적합도 Agent 요약(화면에는 점수 근거를 씀): %s", draft.opinion_summary)
-    fitness, questions = build_fitness(draft, d.knowledge.criteria, history, competition, results, docs, rules,
-                                       allowed=picked)
-    return _interpret(d, req, rfp_summary, eligibility, fitness), questions
+    return {"history": history, "competition": competition, "rules": rules, "draft": draft, "picked": picked}
+
+
+def _fitness_score(s: FitnessState, deps: FlowDeps) -> dict:
+    """점수·등급은 코드가 계산한다. 확인 질문도 여기서 만든다 (번호는 아직 없다)."""
+    fitness, questions = build_fitness(s["draft"], deps.knowledge.criteria, s["history"], s["competition"],
+                                       s["matching"].results, s["docs"], s["rules"], allowed=s["picked"])
+    return {"fitness": fitness, "questions": questions}
+
+
+def _fitness_summary(s: FitnessState, deps: FlowDeps) -> dict:
+    return {"fitness": _interpret(deps, s["request"], s["rfp_summary"], s["eligibility"], s["fitness"])}
+
+
+def fitness_graph(deps: FlowDeps):
+    """적합도 서브그래프: 기준 판정(LLM) → 점수(코드) → 해석(LLM, 실패하면 점수 근거만)."""
+    g = StateGraph(FitnessState)
+    g.add_node("criteria", partial(_fitness_criteria, deps=deps))
+    g.add_node("score", partial(_fitness_score, deps=deps))
+    g.add_node("summary", partial(_fitness_summary, deps=deps))
+    g.add_edge(START, "criteria")
+    g.add_edge("criteria", "score")
+    g.add_edge("score", "summary")
+    g.add_edge("summary", END)
+    return g.compile()
+
+
+def review_fitness(
+    deps: FlowDeps, request: AnalyzeRequest, docs: list[ParsedDocument], eligibility: Eligibility,
+    rfp_summary: RfpSummary, is_sw_project: bool | None, sw_basis: str, human_notes: list[str], matching: Matching,
+    suitability_refs: list[dict] | None = None,
+) -> tuple[Fitness, list[Question]]:
+    """적합도 서브그래프를 한 번 돌린다 (테스트용). (적합도, 확인 질문)을 돌려준다. 질문 번호는 아직 없다.
+    suitability_refs: 노드가 구한 R2 get_suitability_references 결과. 검수된 분야 값만 참고로 붙는다."""
+    out = fitness_graph(deps).invoke({
+        "request": request, "docs": docs, "eligibility": eligibility, "rfp_summary": rfp_summary,
+        "is_sw_project": is_sw_project, "sw_basis": sw_basis, "human_notes": human_notes, "matching": matching,
+        "suitability_refs": suitability_refs})
+    return out["fitness"], out["questions"]
 
 
 def _interpret(d: FlowDeps, req: AnalyzeRequest, rfp_summary: RfpSummary, eligibility: Eligibility,

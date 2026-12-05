@@ -74,23 +74,22 @@ def test_reference_outcomes_and_fitness_continues(monkeypatch, case, outcome, at
             raise RetrievalError("R2", "timeout", "temporary")
         return [] if case == "empty" else refs
 
-    def review(*args, **kw):
-        passed.append((args, kw))
-        return Fitness(opinion=FitnessOpinion.HIGH, opinion_summary="검토 가능"), [
-            Question(question_id="", question="적합도 근거 확인", source_item="fitness")]
+    def review(inp):
+        passed.append(inp)
+        return {"fitness": Fitness(opinion=FitnessOpinion.HIGH, opinion_summary="검토 가능"), "questions": [
+            Question(question_id="", question="적합도 근거 확인", source_item="fitness")]}
 
     monkeypatch.setattr("rag.r2.get_suitability_references", retrieve)
-    monkeypatch.setattr("workflow.graph.review_fitness", review)
     monkeypatch.setattr("workflow.graph.target_filters", lambda **kw: {
         "mode": "EVALUATION", "target_posted_at": 20261129, "target_business_group_id": "BG-1"})
     deps = SimpleNamespace(progress=lambda *_: None)
     state.update(_r2_references(state, reference_path="references.json"))
-    result = _fitness(state, deps)
+    result = _fitness(state, deps, SimpleNamespace(invoke=review))
 
     assert len(calls) == attempts
     assert state["retrieval_status"]["r2_suitability_references"]["outcome"] == outcome
-    assert passed[0][0][8] is state["r2_matching"]
-    assert passed[0][1]["suitability_refs"] == ([] if outcome == "EMPTY" else refs if outcome == "FOUND" else None)
+    assert passed[0]["matching"] is state["r2_matching"]
+    assert passed[0]["suitability_refs"] == ([] if outcome == "EMPTY" else refs if outcome == "FOUND" else None)
     assert result["fitness"].opinion is FitnessOpinion.HIGH
     assert [q.question_id for q in result["questions"]] == ["q1", "q2"]
     assert [q.question for q in result["questions"]] == ["RFP 근거 확인", "적합도 근거 확인"]

@@ -5,7 +5,7 @@ from typing import Callable
 
 from langgraph.graph import END, START, StateGraph
 
-from agent.flow.flow import STAGE_MESSAGES, FlowDeps, analyze_requirements, judge_eligibility, match_candidates, review_fitness
+from agent.flow.flow import STAGE_MESSAGES, FlowDeps, eligibility_graph, fitness_graph, match_candidates, rfp_graph
 from agent.knowledge.leakage import target_filters
 from contracts.schemas import AnalysisResult, AnalyzeRequest, Eligibility, Overall, RfpSummary, Stage
 from rag.common import RetrievalError
@@ -27,10 +27,11 @@ class WorkflowNodeError(Exception):
         super().__init__(f"{stage.value}: {cause}")
 
 
-def _at_stage(node: Callable[[WorkflowState], dict], stage: Stage) -> Callable[[WorkflowState], dict]:
+def _at_stage(node: Callable[..., dict], stage: Stage, sub=None) -> Callable[[WorkflowState], dict]:
+    """sub: 노드가 부르는 서브그래프. run 본문이 sub를 직접 참조해야 get_graph(xray=True)가 안쪽 단계를 그린다."""
     def run(state: WorkflowState) -> dict:
         try:
-            update = node(state)
+            update = node(state) if sub is None else node(state, sub=sub)
         except Exception as exc:
             raise WorkflowNodeError(stage, exc) from exc
         return {**update, "stage": stage}
@@ -138,7 +139,13 @@ def _r2_candidates(state: WorkflowState) -> dict:
         agency=request.notice.demand_org or request.notice.org)}
 
 
+def _route_r2(state: WorkflowState) -> str:
+    found = state["retrieval_status"]["r2_candidates"]["outcome"] == "FOUND"
+    return "r2_matching" if found else "bid_results"
+
+
 def _r2_matching(state: WorkflowState, deps: FlowDeps) -> dict:
+    """R2 후보가 없으면(bid_results 노드) 매칭 Agent 없이 개찰결과만 조회한다. 적합도가 이 결과로 동일 기관 이력(B)을 센다."""
     outcome = state["retrieval_status"]["r2_candidates"]["outcome"]
     candidates = state["r2_candidates"] if outcome == "FOUND" else []
     matching = match_candidates(deps, state["request"], state["rfp_summary"], candidates=candidates)
@@ -157,21 +164,23 @@ def _r2_references(state: WorkflowState, *, reference_path: str | None) -> dict:
         reference_path=reference_path or "", allowed_candidate_ids=matching.candidate_ids)
 
 
-def _fitness(state: WorkflowState, deps: FlowDeps) -> dict:
+def _fitness(state: WorkflowState, deps: FlowDeps, sub) -> dict:
     deps.progress(Stage.FITNESS, STAGE_MESSAGES[Stage.FITNESS])
     reference_status = state.get("retrieval_status", {}).get("r2_suitability_references", {})
     refs = state.get("r2_suitability_references", []) if reference_status.get("outcome") in {"FOUND", "EMPTY"} else None
-    fitness, questions = review_fitness(
-        deps, state["request"], _documents(state, deps), Eligibility.model_validate(state["eligibility"]),
-        state["rfp_summary"], state.get("is_sw_project"), state.get("sw_basis", ""),
-        state.get("human_notes", []), state["r2_matching"], suitability_refs=refs)
+    out = sub.invoke({
+        "request": state["request"], "docs": _documents(state, deps),
+        "eligibility": Eligibility.model_validate(state["eligibility"]), "rfp_summary": state["rfp_summary"],
+        "is_sw_project": state.get("is_sw_project"), "sw_basis": state.get("sw_basis", ""),
+        "human_notes": state.get("human_notes", []), "matching": state["r2_matching"], "suitability_refs": refs})
+    fitness, questions = out["fitness"], out["questions"]
     combined = [*state.get("questions", []), *questions]
     return {"fitness": fitness, "questions": [
         question.model_copy(update={"question_id": f"q{i}"}) for i, question in enumerate(combined, 1)],
         "workflow_step": "fitness", "status": "DONE"}
 
 
-def _eligibility(state: WorkflowState, deps: FlowDeps | None = None) -> dict:
+def _eligibility(state: WorkflowState, deps: FlowDeps | None = None, sub=None) -> dict:
     if deps is None:  # 호출자가 검증된 Eligibility를 넣은 경우
         route_eligibility(state)
         return {}
@@ -186,10 +195,9 @@ def _eligibility(state: WorkflowState, deps: FlowDeps | None = None) -> dict:
         selected_status["fallback"] = (
             "original_qualification_pages_selected" if pages is None else None
         )
-    eligibility, is_sw, sw_basis = judge_eligibility(
-        deps, state["request"], docs, state.get("human_notes", []),
-        qualification_pages=pages, precedents=precedents,
-    )
+    out = sub.invoke({"request": state["request"], "docs": docs, "human_notes": state.get("human_notes", []),
+                      "qualification_pages": pages, "precedents": precedents})
+    eligibility, is_sw, sw_basis = out["eligibility"], out["is_sw_project"], out["sw_basis"]
     update = {"documents": docs, "eligibility": eligibility.model_dump(mode="json"),
               "is_sw_project": is_sw, "sw_basis": sw_basis}
     if selected_status:
@@ -197,7 +205,7 @@ def _eligibility(state: WorkflowState, deps: FlowDeps | None = None) -> dict:
     return update
 
 
-def _rfp_analysis(state: WorkflowState, deps: FlowDeps | None = None) -> dict:
+def _rfp_analysis(state: WorkflowState, deps: FlowDeps | None = None, sub=None) -> dict:
     update = {"workflow_step": "rfp_analysis", "status": "RUNNING"}
     if deps is None:
         return update
@@ -209,11 +217,10 @@ def _rfp_analysis(state: WorkflowState, deps: FlowDeps | None = None) -> dict:
     selected_status = dict(rfp_status)
     if selected_status:
         selected_status["fallback"] = "original_documents_text_selected" if rfp_text is None else None
-    summary, questions = analyze_requirements(
-        deps, state["request"], _documents(state, deps), state.get("human_notes", []),
-        state.get("is_sw_project"), state.get("sw_basis", ""),
-        rfp_text=rfp_text,
-    )
+    out = sub.invoke({"request": state["request"], "docs": _documents(state, deps),
+                      "human_notes": state.get("human_notes", []), "is_sw_project": state.get("is_sw_project"),
+                      "sw_basis": state.get("sw_basis", ""), "rfp_text": rfp_text})
+    summary, questions = out["rfp_summary"], out["questions"]
     update.update(rfp_summary=summary, questions=questions)
     if selected_status:
         update["retrieval_status"] = {**retrieval, "r1_rfp": selected_status}
@@ -251,10 +258,13 @@ def build_graph(deps: FlowDeps | None = None, *, reference_path: str | None = No
         graph.add_node("r1_rfp", _at_stage(_r1_rfp, Stage.RFP_ANALYSIS))
         graph.add_node("r2_candidates", _at_stage(_r2_candidates, Stage.FITNESS))
         graph.add_node("r2_matching", _at_stage(partial(_r2_matching, deps=deps), Stage.FITNESS))
+        graph.add_node("bid_results", _at_stage(partial(_r2_matching, deps=deps), Stage.FITNESS))
         graph.add_node("r2_references", _at_stage(partial(_r2_references, reference_path=r2_reference_path), Stage.FITNESS))
-        graph.add_node("fitness", _at_stage(partial(_fitness, deps=deps), Stage.FITNESS))
-    graph.add_node("eligibility", _eligibility if deps is None else _at_stage(partial(_eligibility, deps=deps), Stage.ELIGIBILITY))
-    graph.add_node("rfp_analysis", partial(_rfp_analysis, deps=deps) if deps is None else _at_stage(partial(_rfp_analysis, deps=deps), Stage.RFP_ANALYSIS))
+        graph.add_node("fitness", _at_stage(partial(_fitness, deps=deps), Stage.FITNESS, fitness_graph(deps)))
+    graph.add_node("eligibility", _eligibility if deps is None else _at_stage(
+        partial(_eligibility, deps=deps), Stage.ELIGIBILITY, eligibility_graph(deps)))
+    graph.add_node("rfp_analysis", partial(_rfp_analysis, deps=deps) if deps is None else _at_stage(
+        partial(_rfp_analysis, deps=deps), Stage.RFP_ANALYSIS, rfp_graph(deps)))
     graph.add_node("early_exit", _at_stage(_early_exit, Stage.ELIGIBILITY))
     graph.add_node("waiting_human", _at_stage(_waiting_human, Stage.ELIGIBILITY))
     if deps is None:
@@ -276,8 +286,9 @@ def build_graph(deps: FlowDeps | None = None, *, reference_path: str | None = No
             "rfp_analysis": "r1_rfp", "early_exit": "early_exit", "waiting_human": "waiting_human"})
         graph.add_edge("r1_rfp", "rfp_analysis")
         graph.add_edge("rfp_analysis", "r2_candidates")
-        graph.add_edge("r2_candidates", "r2_matching")
+        graph.add_conditional_edges("r2_candidates", _route_r2, ["r2_matching", "bid_results"])
         graph.add_edge("r2_matching", "r2_references")
+        graph.add_edge("bid_results", "r2_references")
         graph.add_edge("r2_references", "fitness")
         graph.add_edge("fitness", END)
     for route in ROUTES.values() if deps is None else ("early_exit", "waiting_human"):
