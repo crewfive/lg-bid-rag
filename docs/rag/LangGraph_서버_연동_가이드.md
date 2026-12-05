@@ -1,7 +1,7 @@
 # LangGraph 서버 연동 가이드
 
-> 기준: 초기 설계 2026-12-02, `langgraph-main-integration` `8e5b624`; 서버 실행 경로는 2026-12-04 현재 구현 기준
-> 검증: 2026-12-02 `tests/rag/workflow` 196개 통과. 이후 실제 검색·서버 실행 확인은 6-1에 기록한다.
+> 초기 설계 기준: 2026-12-02, `langgraph-main-integration` `8e5b624`. 아래의 서버 실행·그래프 구조 설명은 2026-12-06 `d01a8b3` 기준이다.
+> 과거 검증 기록: 2026-12-02 `tests/rag/workflow` 196개 통과. 당시 실제 검색·서버 실행 확인은 6-1에 기록한다. 이 수치는 현재 HEAD의 검증 결과가 아니다.
 > 역할: 수현 — LangGraph 내부 분기·재개·단계별 진입. 유진 — `AgentService` 실행 경로 전환 및 서버 API 연결. 입력·반환 계약은 공동 협의.
 
 ## 1. 서버 연동에 필요한 핵심 함수
@@ -14,6 +14,10 @@
 | 내부 형식 | `WorkflowState` | 그래프 입력·출력 State. 서버가 필드를 직접 조립할 필요 없이 `build_initial_state()` 사용 |
 
 현재 서비스는 `BidReviewFlow.kickoff()` 대신 LangGraph를 실행한다. 아래 예시는 현재 서버 실행 경로의 **핵심 호출 형태**다. 상세 구조는 [설계 공유본](LangGraph_설계_공유본.md)을 참고한다.
+
+전체 `WorkflowState`는 단계 간 전달과 서비스 반환에 필요한 문서, 자격, RFP 요약, R2 매칭, 적합도, 검색 상태를 담는다. 자격·RFP·적합도 분석은 각각 `eligibility_graph()`·`rfp_graph()`·`fitness_graph()` 서브그래프에서 실행된다. 초안, 검증 실패 항목, 재작업 횟수 등은 각 서브그래프의 내부 State에 두고, 완성된 결과만 전체 그래프의 `WorkflowState`로 돌려준다. 따라서 서비스는 내부 초안 State를 직접 조립하거나 반환하지 않는다.
+
+자격 서브그래프는 초안의 근거를 검증하고 누락·검증 실패 항목이 있으며 `rework_limit`에 도달하지 않았을 때 해당 항목을 재작업한 뒤 다시 검증한다. 그 외에는 제한 조건 판정으로 진행한다. RFP 서브그래프도 초안 근거 검증에 실패한 항목이 있고 재작업 가능할 때만 재작성·재검증한 뒤 요약한다. 적합도 서브그래프는 과거 이력·경쟁 정보와 기준을 모아 기준 판정(LLM) → 점수 계산(코드) → 해석(LLM) 순서로 실행한다. 적합도에는 위의 근거 재작업 분기가 없다.
 
 ## 2. 상세 함수 계약
 
@@ -124,15 +128,17 @@ initial_state = build_initial_state(
 |---|---|---|
 | 최초/자격 재분석 | 문서 → R1 자격 색인·검색 → R3 → 자격 판정 → 자격 결과에 따라 RFP·R2·적합도 | 자격 재분석은 기존 결과를 복사하지 않음 |
 | HITL 계속/RFP 재분석 | 문서 → **R1 RFP 색인 준비** → R1 RFP 검색 → RFP Agent → R2·매칭·적합도 | 기존 Eligibility 사용; R1 자격 검색·R3·자격 Agent 생략 |
-| 적합도 재분석 | 문서 → R2 후보 → 매칭·독립 개찰 조회 → 분야 참고 → 적합도 Agent | 기존 Eligibility·RfpSummary 사용; 자격 및 RFP 분석 경로 생략 |
+| 적합도 재분석 | 문서 → R2 후보 → 조건부 매칭 또는 개찰 조회 → 분야 참고 → 적합도 서브그래프 | 기존 Eligibility·RfpSummary 사용; 자격 및 RFP 분석 경로 생략 |
 | HITL 제외/보류 | 그래프 실행 없음 | 기존 서비스/API의 즉시 종료·대기 처리 |
 
 매번 새 State에는 요청·진입 단계·메모와 단계별 필수 이전 결과만 들어간다. 이전 문서, 검색 상태·후보, 질문, 적합도 등 후속 결과는 복사하지 않는다. 문서는 그래프에서 다시 준비한다. RFP 재진입의 R1 색인 실패 시 R1 검색을 건너뛰고 기존 원문 입력으로 RFP Agent를 실행한다.
 
+R2 후보 검색 상태가 `FOUND`이면 `r2_matching` 노드로, `EMPTY`·`FAILED`·`NOT_RUN`이면 `bid_results` 노드로 이동한다. 현재 두 노드는 같은 `match_candidates()`를 호출한다. 이 함수는 양쪽 모두 대상 공고일 이전 개찰결과를 독립 조회한다. 후보가 없는 경로에서는 빈 후보 목록을 전달해 매칭 Agent를 생략한다. `FOUND`여도 R2 후보에 연결할 개찰결과가 없으면 매칭 Agent를 생략할 수 있다. 양쪽 경로는 `r2_references`를 거쳐 적합도 서브그래프로 이어지며, 검색 실패만으로 전체 분석이 실패하지는 않는다.
+
 ## 4. 의존성·검색 설정·데이터 경로
 
-- `FlowDeps`는 현재 [`AgentService._run()`](../../workflow/service.py)의 구성값을 재사용한다. 서버의 [`get_agent()`](../../app/services/agent_runtime.py)는 `G2BDocumentSource`를 넘겨 `create_agent()`를 호출한다. 기준 커밋 `8e5b624`에서 `bid_source` 미지정 시 `FixtureBidResultSource()`가 빈 결과를 반환한다. [`agent.sources.bid_results`](../../agent/sources/bid_results.py)는 JSON fixture 또는 전달된 rows를 받는다.
-- 기준 커밋 `8e5b624`의 실행 코드에서는 `BID_RESULTS_XLSX`, `BID_RESULTS_CSV`를 참조하지 않는다. 실제 개찰 데이터 공급 방식은 관련 Agent 변경사항의 병합 여부 및 서버 연동 시 확인한다. 기존 `match_candidates()`는 공급자의 `search(before=대상 게시일)`로 독립 개찰 조회를 수행한다.
+- `FlowDeps`는 현재 [`GraphBidReviewAgent._run()`](../../workflow/service.py)의 구성값을 재사용한다. 서버의 [`get_agent()`](../../app/services/agent_runtime.py)는 `G2BDocumentSource`를 넘겨 `create_agent()`를 호출한다. [`agent.sources.bid_results`](../../agent/sources/bid_results.py)는 전달된 개찰결과 행을 공급자에 담는다.
+- 현재 [`agent.config`](../../agent/config.py)는 `BID_RESULTS_XLSX`와 `BID_RESULTS_CSV`를 읽는다. [`GraphBidReviewAgent`](../../workflow/service.py)는 `bid_source`를 명시적으로 받지 않은 경우 XLSX 경로가 설정되어 있으면 `load_bid_results(xlsx, csv_paths)`로 행을 불러와 `FixtureBidResultSource`를 구성한다. XLSX 경로가 없으면 빈 결과 공급자를 구성하므로 CSV 경로만 설정한 경우에는 이 경로에서 CSV를 로드하지 않는다. `match_candidates()`는 구성된 공급자의 `search(before=대상 게시일)`로 독립 개찰 조회를 수행한다. 2026-12-02 기준 커밋 `8e5b624`에서는 두 환경변수를 참조하지 않았다는 내용은 당시 기록으로만 취급한다.
 - `reference_path`는 R3 선례 참고 JSON의 실제 경로로 `build_graph(deps)`에 명시 전달한다. `r2_reference_path`는 선정된 R2 공고의 검수 분야 참고 JSON 경로다. 활성 RAG 설정의 `reference_file`을 그래프가 자동 주입하지 않는다. 경로를 생략하고 선정 공고가 있으면 해당 참고 조회를 `FAILED`로 기록한 뒤 적합도 분석을 계속한다. 실제 배포 경로는 코드만으로 확정할 수 없다.
 - [`rag.paths`](../../rag/paths.py)는 `RAG_DATA_ROOT`를 우선 사용하고, 없으면 `RAG_CHROMA_PATH`의 부모를 데이터 루트로 사용한다. [`rag.common.config`](../../rag/common/config.py)의 Chroma 경로는 `RAG_CHROMA_PATH` 또는 Windows `%LOCALAPPDATA%\lg-bid-rag\chroma`다. Windows Chroma 경로에는 영문 경로가 필요하다. 임베딩은 `OPENAI_API_KEY`를 환경 변수에서 읽는다. `AGENT_DATA_DIR`(기본 저장소 `data/`) 아래 자격·기준표·회사·`leak_fields.csv`를 [`agent.config`](../../agent/config.py)가 지정한다.
 - R2는 최근 팀 협의에서 가중 Hybrid(vector:BM25 **1:2**)를 기본 검색 방식으로 확정했다. 코드의 `r2_search_defaults()`도 활성 설정이 없으면 `hybrid_weighted` 1:2를 반환하고, 활성 설정이 있으면 그 선택을 따른다. 레거시 R2 `vector` 활성 설정이면 `vector`를 유지한다. R2 후보 호출은 `top_k=5`, 본체 기본 `agency_limit=5`, `pool_size=20`을 유지한다.

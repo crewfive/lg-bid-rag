@@ -13,7 +13,8 @@ from tests.fixtures import load_fixture_request
 def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
         r3_error=None, rfp_text="RFP 조항", rfp_error=None,
         overall="ELIGIBLE", supplied=False, prior_status=None, r2_candidates=None, r2_error=None,
-        entry=None, fitness_calls=None, scope="도시 데이터 플랫폼 구축", org=None):
+        entry=None, fitness_calls=None, scope="도시 데이터 플랫폼 구축", org=None,
+        visited=None):
     calls = []
     request = load_fixture_request("fx_forecast_reissue")
     if org:
@@ -107,7 +108,15 @@ def run(monkeypatch, *, pages=None, hits=None, index_error=None, r1_error=None,
     if supplied:
         initial["documents"] = docs
     deps = SimpleNamespace(doc_source=Source(), progress=lambda *_: None)
-    result = build_graph(deps, reference_path="reference-from-caller.json").invoke(initial)
+    graph = build_graph(deps, reference_path="reference-from-caller.json")
+    if visited is None:
+        result = graph.invoke(initial)
+    else:
+        for mode, chunk in graph.stream(initial, stream_mode=["updates", "values"]):
+            if mode == "updates":
+                visited.extend(chunk)
+            else:
+                result = chunk
     return result, calls, request, docs, filters
 
 
@@ -137,6 +146,25 @@ def test_order_and_state(monkeypatch):
     assert result["workflow_step"] == "fitness"
     assert result["r2_query"] == "도시 데이터 플랫폼 구축"
     assert result["retrieval_status"]["r2_candidates"]["outcome"] == "FOUND"
+
+
+@pytest.mark.parametrize("outcome", ["FOUND", "EMPTY", "FAILED", "NOT_RUN"])
+def test_r2_outcome_visits_correct_node_and_continues_to_fitness(monkeypatch, outcome):
+    visited, fitness_calls = [], []
+    kwargs = {"scope": "기재 없음"} if outcome == "NOT_RUN" else {
+        "r2_candidates": [{"id": "candidate-1"}] if outcome == "FOUND" else [],
+        "r2_error": RetrievalError("R2", "config_error", "unavailable") if outcome == "FAILED" else None,
+    }
+    result, calls, *_ = run(monkeypatch, visited=visited, fitness_calls=fitness_calls, **kwargs)
+
+    selected = "r2_matching" if outcome == "FOUND" else "bid_results"
+    skipped = "bid_results" if outcome == "FOUND" else "r2_matching"
+    assert visited.index("r2_candidates") < visited.index(selected) < visited.index("r2_references") < visited.index("fitness")
+    assert skipped not in visited
+    assert result["retrieval_status"]["r2_candidates"]["outcome"] == outcome
+    assert result["status"] == "DONE" and result["workflow_step"] == "fitness"
+    assert result["bid_result_queried"] is True
+    assert len(fitness_calls) == 1 and len([call for call in calls if call[0] == "match"]) == 1
 
 
 @pytest.mark.parametrize("stage", ["ELIGIBILITY", "RFP_ANALYSIS", "FITNESS"])
