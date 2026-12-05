@@ -1,0 +1,1576 @@
+{
+ "done": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "0f679f75d325a6bf"
+   ],
+   [
+    "summarize_fitness",
+    "227b89631fda21ee"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "f1a80709fb15a226",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "early_exit": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "e98e075595fa8751"
+   ],
+   [
+    "verify",
+    "e014a19fe4d77b1d"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "80억 미만, 매출 8천억 이상 대기업 참여 불가",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "매출액 8천억원 이상인 대기업 소프트웨어 사업자는 본 입찰에 참여할 수 없으며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "INELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": null,
+     "screen_text": "공고서참조",
+     "verdict": "SKIPPED"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": null,
+     "screen_text": "아니오",
+     "verdict": "SKIPPED"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": null,
+     "screen_text": "허용",
+     "verdict": "SKIPPED"
+    }
+   ],
+   "early_exit_reason": "참여 불가. 대기업 참여제한: 80억 미만, 매출 8천억 이상 대기업 참여 불가 (공고서 p.3 \"매출액 8천억원 이상인 대기업 소프트웨어 사업자는 본 입찰에 참여할 수 없으며\")",
+   "human_review": null,
+   "overall": "INELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "eligibility": "7095b9aa21028377",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "r2_results": null,
+   "reason_summary": "cad64575f5c2fd4b",
+   "stage": "a04253827d0062ae",
+   "status": "EARLY_EXIT",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "early_exit"
+  }
+ },
+ "eligibility_rework_failed": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ca29b25f6b155245"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "judge_eligibility",
+    "ef0c59eac29bfa6e"
+   ],
+   [
+    "verify",
+    "42a2f91ce347bda4"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "근거 검증 불일치 (AI 판단: 재발주로 대기업 참여 가능)",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MISMATCH",
+     "screen_text": "아니오",
+     "verdict": "NEEDS_CHECK"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": null,
+     "screen_text": "아니오",
+     "verdict": "PENDING"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "NEEDS_CHECK",
+   "unconfirmed": false,
+   "waiting_reason": "대기업 참여제한: 근거가 부족하므로 확인이 필요합니다"
+  },
+  "result": {
+   "eligibility": "560fdeacee62088b",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "r2_results": null,
+   "reason_summary": "79b2eda3334c9706",
+   "stage": "a04253827d0062ae",
+   "status": "WAITING_HUMAN",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "waiting_human"
+  }
+ },
+ "eligibility_rework_fixed": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "judge_eligibility",
+    "93043bd5894b5678"
+   ],
+   [
+    "verify",
+    "42a2f91ce347bda4"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "0f679f75d325a6bf"
+   ],
+   [
+    "summarize_fitness",
+    "227b89631fda21ee"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "f1a80709fb15a226",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "kosaf": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "58264836df4a7dd6"
+   ],
+   [
+    "verify",
+    "39b67682ff53bdc7"
+   ],
+   [
+    "analyze_requirements",
+    "4b160ec376ce276c"
+   ],
+   [
+    "verify",
+    "ed09152c177a1718"
+   ],
+   [
+    "review_fitness",
+    "e09ccb1f38057ae8"
+   ],
+   [
+    "summarize_fitness",
+    "883f8b5ee9c04187"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "48조 3항 예외인정 고시 사업",
+     "evidence": {
+      "file_id": "f2",
+      "label": "제안요청서 p.6",
+      "page": 6,
+      "quote": "상호출자제한 기업집단 소속회사를 포함한 모든 소프트웨어사업자의 참여가 가능합니다",
+      "source": "RFP"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "칸 없음",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자(업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "참가자격에 중소기업 한정 조항 없음",
+     "evidence": {
+      "file_id": "f2",
+      "label": "제안요청서 p.6",
+      "page": 6,
+      "quote": "국가계약법 시행령 제12조에 따른 경쟁입찰 참가자격을 갖춘 자",
+      "source": "RFP"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "DOC_PRIORITY",
+     "screen_text": "칸 없음",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": null,
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "93130550c56a64c0",
+   "fitness": "e7a7bf7e10ae9ca1",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "bb6d096604b4661a",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 38,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "9eab0dc79bc5706d",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "no_documents": {
+  "calls": [],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "공고서·제안요청서를 받지 못해 본문을 확인할 수 없음",
+     "evidence": null,
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "UNVERIFIABLE",
+     "screen_text": "예",
+     "verdict": "NEEDS_CHECK"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": null,
+     "screen_text": "공고서참조",
+     "verdict": "PENDING"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": null,
+     "screen_text": "아니오",
+     "verdict": "PENDING"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": null,
+     "screen_text": "허용",
+     "verdict": "PENDING"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "NEEDS_CHECK",
+   "unconfirmed": false,
+   "waiting_reason": "공고서·제안요청서를 받지 못해 입찰 참가자격을 확인할 수 없음 (보류-3)"
+  },
+  "result": {
+   "eligibility": "5c7f9a8a9d40902d",
+   "is_sw_project": "74234e98afe7498f",
+   "r2_results": null,
+   "reason_summary": "399dfbba08c9259e",
+   "stage": "a04253827d0062ae",
+   "status": "WAITING_HUMAN",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "waiting_human"
+  }
+ },
+ "patent_non_sw": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "81b7289e09d9d141"
+   ],
+   [
+    "verify",
+    "7f0b5aa1d6fb18f9"
+   ],
+   [
+    "analyze_requirements",
+    "b5af028eb7d8b999"
+   ],
+   [
+    "verify",
+    "498b351e8810e1c7"
+   ],
+   [
+    "review_fitness",
+    "0a30ae3f66ff36f3"
+   ],
+   [
+    "summarize_fitness",
+    "4054fd4d6f59a76e"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "SW 사업 아님, 일반 자격만",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "학술·연구용역(업종코드 1169)으로 등록한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "학술·연구용역 등록 (회사 등록 업종)",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "학술·연구용역(업종코드 1169)으로 등록한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "학술·연구용역(1169)",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": null,
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "825366407b839806",
+   "fitness": "2cb0159b13a3558f",
+   "is_sw_project": "fcbcf165908dd18a",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8d5824da01bc6ed4",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 31,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "e998069c6232268a",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "r2_failed": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "0f679f75d325a6bf"
+   ],
+   [
+    "summarize_fitness",
+    "227b89631fda21ee"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "f1a80709fb15a226",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "ea67ca0028596a46",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "r2_found": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "match_similar",
+    "f39059a7cb3b9f6c"
+   ],
+   [
+    "review_fitness",
+    "788c1c976c7b35bf"
+   ],
+   [
+    "summarize_fitness",
+    "227b89631fda21ee"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "f1a80709fb15a226",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "84acb05f7f1e914b",
+   "r2_matching": "1ebabe649dbdedb0",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "24b948583d6d386c",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "restriction_review": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "58264836df4a7dd6"
+   ],
+   [
+    "verify",
+    "2462bb7126d14256"
+   ],
+   [
+    "check_restrictions",
+    "3cf4ecf381a4c0b9"
+   ],
+   [
+    "analyze_requirements",
+    "4b160ec376ce276c"
+   ],
+   [
+    "verify",
+    "ed09152c177a1718"
+   ],
+   [
+    "review_fitness",
+    "73f28b1de9989063"
+   ],
+   [
+    "summarize_fitness",
+    "0d8ca36228a2f154"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "'대기업'·'상호출자' 문장 2개를 검토했고 대기업 참여 제한 문장 없음 (근거 검증 Agent: 가짜, 가능-6)",
+     "evidence": {
+      "file_id": null,
+      "label": "관련 문장 2개 검토",
+      "page": null,
+      "quote": null,
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "칸 없음",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자(업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공고서·제안요청서 전체에 '중소기업'·'소상공인'·'소기업'·'중기간경쟁' 문구가 없음 → 중소기업 참여 제한 없음 (코드 확인, 가능-7)",
+     "evidence": {
+      "file_id": null,
+      "label": "공고서·제안요청서 전체 검색",
+      "page": null,
+      "quote": null,
+      "source": "NOTICE_DOC"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "DOC_PRIORITY",
+     "screen_text": "칸 없음",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": null,
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "fc0d243e7cd3a4a3",
+   "fitness": "e7a7bf7e10ae9ca1",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "bb6d096604b4661a",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 38,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "9eab0dc79bc5706d",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "resume_rfp": {
+  "calls": [
+   [
+    "analyze_requirements",
+    "e29316d5d147aed4"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "ea84c6fcad2e6709"
+   ],
+   [
+    "summarize_fitness",
+    "56bfbf9a73f48a27"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "entry_stage": "ba0dab27ff9907cb",
+   "fitness": "118e5568ed7ff8a7",
+   "human_notes": "ca55976d482989e5",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "workflow_step": "fitness"
+  }
+ },
+ "rfp_rework": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "analyze_requirements",
+    "ae27e1820a195eaa"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "0f679f75d325a6bf"
+   ],
+   [
+    "summarize_fitness",
+    "227b89631fda21ee"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "f1a80709fb15a226",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "rfp_rework_failed": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "analyze_requirements",
+    "ae27e1820a195eaa"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "6abae796c5cda90e"
+   ],
+   [
+    "summarize_fitness",
+    "c8336f512bcb5b11"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "f1a80709fb15a226",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "22e556e972e79a8f",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "bb624f176fc2b347",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "summary_fails": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "ece51bef1c2b1388"
+   ],
+   [
+    "verify",
+    "4486959851507e45"
+   ],
+   [
+    "analyze_requirements",
+    "3d5daa21c0499d63"
+   ],
+   [
+    "verify",
+    "f5a0d941805440e8"
+   ],
+   [
+    "review_fitness",
+    "0f679f75d325a6bf"
+   ],
+   [
+    "summarize_fitness",
+    "227b89631fda21ee"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "재발주로 대기업 참여 가능",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "소프트웨어사업자를 선정하지 못하여 다시 발주하는 경우로서",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "소프트웨어사업자 신고",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "소프트웨어사업자(컴퓨터관련서비스사업, 업종코드 1468)로 신고한 자",
+      "source": "NOTICE_DOC"
+     },
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": "DOC_PRIORITY",
+     "screen_text": "공고서참조",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": {
+      "file_id": null,
+      "label": "상세 화면",
+      "page": null,
+      "quote": null,
+      "source": "SCREEN"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MATCH",
+     "screen_text": "아니오",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": "공동이행 3개사 이내",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.3",
+      "page": 3,
+      "quote": "공동이행방식에 의한 공동수급을 허용하며",
+      "source": "NOTICE_DOC"
+     },
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": "MATCH",
+     "screen_text": "허용",
+     "verdict": "ELIGIBLE"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "ELIGIBLE",
+   "unconfirmed": false,
+   "waiting_reason": null
+  },
+  "result": {
+   "bid_result_queried": "b5bea41b6c623f7c",
+   "eligibility": "1c89cb8567ec2eac",
+   "fitness": "24de002900edc4d3",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "questions": "dac5380f8bc77f03",
+   "r2_candidates": "4f53cda18c2baa0c",
+   "r2_matching": "8a313ef78e48e8f7",
+   "r2_query": "4eca9dc035ed7d9a",
+   "r2_results": 14,
+   "r2_suitability_references": "4f53cda18c2baa0c",
+   "retrieval_status": "4bdc38475d169c07",
+   "rfp_summary": "45ca7d96b89c6399",
+   "stage": "9af40fba53c92ea9",
+   "status": "DONE",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "fitness"
+  }
+ },
+ "waiting_human": {
+  "calls": [
+   [
+    "judge_eligibility",
+    "758acece28be2658"
+   ],
+   [
+    "verify",
+    "a58fab5fa06023b1"
+   ]
+  ],
+  "eligibility": {
+   "conditions": [
+    {
+     "doc_text": "48조 3항 예외인정",
+     "evidence": {
+      "file_id": "f1",
+      "label": "공고서 p.2",
+      "page": 2,
+      "quote": "모든 소프트웨어사업자가 입찰에 참여할 수 있습니다",
+      "source": "NOTICE_DOC"
+     },
+     "item": "LARGE_COMPANY",
+     "item_label": "대기업 참여제한",
+     "match": "MATCH",
+     "screen_text": "예",
+     "verdict": "ELIGIBLE"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "INDUSTRY",
+     "item_label": "업종제한",
+     "match": null,
+     "screen_text": "공고서참조",
+     "verdict": "PENDING"
+    },
+    {
+     "doc_text": "첨부 파일명에 '중기간' 포함",
+     "evidence": {
+      "file_id": "f3",
+      "label": "첨부 파일명",
+      "page": null,
+      "quote": "붙임3. 중기간경쟁제품 직접생산확인 안내.hwp",
+      "source": "FILE_NAME"
+     },
+     "item": "SME_COMPETITION",
+     "item_label": "중기간경쟁제품",
+     "match": "MISMATCH",
+     "screen_text": "아니오",
+     "verdict": "NEEDS_CHECK"
+    },
+    {
+     "doc_text": null,
+     "evidence": null,
+     "item": "JOINT_CONTRACT",
+     "item_label": "공동수급",
+     "match": null,
+     "screen_text": "허용",
+     "verdict": "PENDING"
+    }
+   ],
+   "early_exit_reason": null,
+   "human_review": null,
+   "overall": "NEEDS_CHECK",
+   "unconfirmed": false,
+   "waiting_reason": "중기간경쟁제품: 화면값과 공고서 본문이 달라 확인이 필요합니다"
+  },
+  "result": {
+   "eligibility": "fd090267bfeb35c7",
+   "is_sw_project": "b5bea41b6c623f7c",
+   "r2_results": null,
+   "reason_summary": "fb689ee5152fa2ef",
+   "stage": "a04253827d0062ae",
+   "status": "WAITING_HUMAN",
+   "sw_basis": "12ae32cb1ec02d01",
+   "workflow_step": "waiting_human"
+  }
+ }
+}
